@@ -8,6 +8,9 @@ Use desktop Chrome or Edge with a mouse and keyboard, and wear headphones.
 Choose **Play solo** to explore alone, or **Host game** and send the invite
 link to up to three friends. **Field manual** in the game lists the controls.
 
+Crouch is **X**. Don’t use Ctrl to crouch: Ctrl+W closes the browser tab.
+During a shift the game asks before the tab closes.
+
 The game uses sudden sounds, chases and flashing lights. Settings can reduce
 flicker and camera bob.
 

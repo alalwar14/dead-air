@@ -4953,6 +4953,7 @@ $('quality').value='0.8';$('sens').value=9;$('vol').value=74
 let muted=false
 function volume(){audio.volume(muted?0:$('vol').value/100);html('sound',icon(muted||!+$('vol').value?'mute':'sound'))}
 $('vol').oninput=()=>{muted=false;volume()};$('sound').onclick=()=>{muted=!muted;volume()}
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)navigator.keyboard?.lock?.().catch(()=>{})})
 $('fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Use F11 to toggle fullscreen'))}
 document.addEventListener('click',e=>{if(e.target.closest('button'))audio.unlock()},true)
 function micUI(){
@@ -5107,7 +5108,7 @@ function begin(advance=false){
 $('solo').onclick=()=>{solo=true;my=0;s={players:[crew(0,'Operator')]};begin()}
 $('start').onclick=()=>begin()
 $('again').onclick=()=>begin(s.phase==='clear')
-let torchHint=true,reelHint=true,explored,atCell
+let torchHint=true,reelHint=true,ctrlHint=true,explored,atCell
 function enter(){
  m=sim?.m||station(s.seed,s.level);m.items=s.items;m.doors=s.doors
  explored=new Uint8Array(m.w*m.w);atCell=-1
@@ -5325,7 +5326,7 @@ function step(dt,now){
  if(canLook)pitch=clamp(pitch+edgeTilt*dt*1.06+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.4,-1.31,1.31)
  p.scanning=free&&!!keys.Tab
  let walkFree=free&&s.time<598.15
- moveCrew(m,s,p,{f:walkFree?(keys.KeyW?1:0)-(keys.KeyS?1:0):0,r:walkFree?(keys.KeyD?1:0)-(keys.KeyA?1:0):0,crouch:free&&(keys.KeyX||keys.ControlLeft),run:free&&(keys.ShiftLeft||keys.ShiftRight)},dt)
+ moveCrew(m,s,p,{f:walkFree?(keys.KeyW?1:0)-(keys.KeyS?1:0):0,r:walkFree?(keys.KeyD?1:0)-(keys.KeyA?1:0):0,crouch:free&&keys.KeyX,run:free&&(keys.ShiftLeft||keys.ShiftRight)},dt)
  if(my&&now-lastSent>42){lastSent=now;sendMove()}
  if(free&&now-lastHold>92){
   lastHold=now
@@ -5355,6 +5356,7 @@ addEventListener('keydown',e=>{
   e.preventDefault();keys={};show('chat');$('msg').value='';$('msg').focus();return
  }
  if(mode!=='play')return
+ if((k==='ControlLeft'||k==='ControlRight')&&ctrlHint&&!document.fullscreenElement){ctrlHint=false;note('Crouch is X  /  Ctrl with W closes the browser tab')}
  if(e.ctrlKey&&!e.metaKey&&$('chat').hidden)e.preventDefault()
  if(!e.repeat&&!e.metaKey&&!e.altKey&&/^Key[WASDF]/.test(k))capture()
  if(k==='KeyO'){if(!panel)menu();return}
@@ -5401,6 +5403,8 @@ document.addEventListener('pointerlockchange',()=>{
 window.addEventListener('blur',resetLook)
 document.addEventListener('mouseleave',resetLook)
 addEventListener('pagehide',()=>{if(s)reset()})
+// Closing the tab mid-shift (Ctrl+W, Ctrl+Shift+W, the X button) asks first.
+addEventListener('beforeunload',e=>{if(mode==='lobby'||mode==='play'&&s?.phase==='play'){e.preventDefault();e.returnValue=''}})
 addEventListener('mousemove',e=>{
  if(inField()){
   edgeTurn=document.pointerLockElement?0:e.clientX<=3?1:e.clientX>=innerWidth-4?-1:0
