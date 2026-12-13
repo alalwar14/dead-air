@@ -1,0 +1,15 @@
+# Dead Air
+
+A 1–4 player co-op horror game that runs in the browser. Version 9.
+
+**Play:** https://alalwar14.github.io/dead-air/
+
+Use desktop Chrome or Edge with a mouse and keyboard, and wear headphones.
+Choose **Play solo** to explore alone, or **Host game** and send the invite
+link to up to three friends. **Field manual** in the game lists the controls.
+
+The game uses sudden sounds, chases and flashing lights. Settings can reduce
+flicker and camera bob.
+
+`index.html` is the whole game in one file. Open-source credits and licences
+are at the end of it.
