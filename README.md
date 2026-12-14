@@ -1,8 +1,12 @@
 # Dead Air
 
-A 1–4 player co-op horror game that runs in the browser. Version 9.
+A 1–4 player co-op horror game that runs in the browser. Version 10.
 
 **Play:** https://alalwar14.github.io/dead-air/
+
+Each shift is one large, dark floor. Search shelves, lockers and drawers for
+hidden tapes, read log cards and evacuation plans, and hide from the Carrier
+in lockers and under desks. Check Brightness under Settings, Picture.
 
 Use desktop Chrome or Edge with a mouse and keyboard, and wear headphones.
 Choose **Play solo** to explore alone, or **Host game** and send the invite

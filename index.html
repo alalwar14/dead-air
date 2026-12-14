@@ -152,6 +152,79 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--red);flex-shrink:
 
 
 #landmark{font-size:.78rem;letter-spacing:.16em;opacity:.9;margin:.12rem 0 .33rem}#landmark:empty{display:none}
+
+/* Hiding: dark slats across the view in a locker, a low dark frame under a desk. */
+#hideview{position:fixed;inset:0;pointer-events:none;display:none;z-index:2}
+body.locker #hideview{display:block;background:
+ linear-gradient(90deg,#000 0 18%,transparent 34% 66%,#000 82%),
+ repeating-linear-gradient(180deg,#000 0 26px,rgba(0,0,0,.55) 30px,transparent 34px 46px,#000 52px)}
+body.desk #hideview{display:block;background:
+ linear-gradient(180deg,#000 0 30%,rgba(0,0,0,.6) 38%,transparent 52%),
+ linear-gradient(90deg,#000 0 8%,transparent 20% 80%,#000 92%)}
+
+/* ── V10 · WBN-9 broadcast theme ───────────────────────────────── */
+/* Title: a slow tracking band rolls over the key art; menu items read as channels. */
+#cover::after{content:'';position:absolute;left:0;right:0;height:11vh;background:linear-gradient(180deg,transparent,#ffffff09 42%,#ffffff14 50%,#ffffff05 58%,transparent);animation:track 9s linear infinite;pointer-events:none}
+@keyframes track{from{top:-12vh}to{top:106vh}}
+nav{counter-reset:ch}
+nav button{counter-increment:ch;position:relative;overflow:hidden}
+nav button::after{content:'CH 0' counter(ch);margin-left:auto;font-size:.68em;letter-spacing:.2em;opacity:.5}
+nav button:hover:enabled::before,nav button:focus-visible::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff1c 0 1px,transparent 1px 3px);animation:tune .32s steps(4) 1 forwards;pointer-events:none}
+@keyframes tune{0%{opacity:1;transform:translateX(-4px)}40%{transform:translateX(3px)}100%{opacity:0;transform:none}}
+
+/* Settings: an engineering patch sheet with tabs. */
+#options{display:flex;flex-direction:column}
+#options .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 12px}
+#options .tabs button{min-height:36px;font-size:.74rem;letter-spacing:.12em;padding:0 6px;justify-content:center;background:#0a1313;border-color:#def3ed24;color:#a9b6b2;margin:0;width:auto}
+#options .tabs button.on{background:#e94333;color:#fff;border-color:transparent}
+#options .pane{min-height:250px}
+#options .pane>button,#options .actions>button{width:100%;margin:8px 0}
+#options .actions{border-top:1px dashed #def3ed2e;margin-top:10px;padding-top:6px}
+#options p.note{font-size:.92rem;color:#b9c4c0}
+label.patch{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;margin:12px 0;padding:10px 12px 12px;border:1px solid #def3ed1f;border-left:3px solid #e9433399;background:#0a1212}
+label.patch>span{letter-spacing:.15em}
+label.patch output{font:1.15rem Anton;color:var(--ice);letter-spacing:.1em;text-align:right}
+label.patch input,label.patch select{grid-column:1/3;margin:0}
+input[type=range]{appearance:none;-webkit-appearance:none;height:14px;padding:0;border:0;cursor:pointer;
+ background:repeating-linear-gradient(90deg,transparent 0 4px,#0a1212 4px 7px),linear-gradient(90deg,#e94333 var(--v,50%),#3d4846 var(--v,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:24px;background:#f6efe2;box-shadow:0 0 0 2px #0a1212,0 0 10px #f1453599}
+input[type=range]::-moz-range-thumb{width:9px;height:24px;background:#f6efe2;border:0;border-radius:0}
+#testcard{border:1px solid #def3ed33;background:#000;padding:10px;margin:2px 0 4px}
+#testcard .bars,.bars{height:30px;background:linear-gradient(90deg,#8c8c8c 0 14.28%,#8f8a24 0 28.57%,#25878c 0 42.85%,#26862a 0 57.14%,#87248a 0 71.42%,#8a2722 0 85.71%,#25288a 0)}
+#testcard .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 8px}
+#testcard .steps i{display:block;height:34px;background:#000}
+#testcard small{display:block;text-transform:none;letter-spacing:.03em;color:#b9c4c0;font-size:.8rem}
+#bindings2 .row{border-bottom:1px solid #ffffff1f;padding:.42rem 0;font-size:.88rem}
+
+/* HUD: a camcorder viewfinder. */
+#viewfinder i{position:fixed;width:46px;height:30px;border:2px solid #eaf6f2;opacity:.42}
+#viewfinder i:nth-child(1){top:2.2vh;left:1.4vw;border-right:0;border-bottom:0}
+#viewfinder i:nth-child(2){top:2.2vh;right:1.4vw;border-left:0;border-bottom:0}
+#viewfinder i:nth-child(3){bottom:2.2vh;left:1.4vw;border-right:0;border-top:0}
+#viewfinder i:nth-child(4){bottom:2.2vh;right:1.4vw;border-left:0;border-top:0}
+#rec{position:fixed;top:4vh;left:50%;transform:translateX(-50%);font:.78rem Plex;letter-spacing:.24em;color:#ffd9d2}
+#rec b{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:9px;box-shadow:0 0 9px var(--red);animation:blink 1.6s steps(1) infinite}
+@keyframes blink{50%{opacity:.12}}
+#timer::before{content:'TIME LEFT';display:block;font:.66rem Plex;letter-spacing:.24em;color:#c9d2cf;opacity:.8}
+#battery{display:inline-block;width:32px;height:13px;border:2px solid #dfe9e5bb;position:relative;margin-left:10px;vertical-align:-2px}
+#battery::after{content:'';position:absolute;right:-6px;top:2px;width:3px;height:5px;background:#dfe9e5bb}
+#battery i{position:absolute;top:1px;bottom:1px;left:1px;width:calc((100% - 2px)*var(--e,1));background:var(--ice)}
+#battery.low i{background:var(--red);animation:blink 1s steps(1) infinite}
+/* Alerts arrive as an emergency crawl. */
+#hud #notice{top:9vh}
+#notice span{background:linear-gradient(90deg,#4d0b06eb,#1c0605e0);border:0;border-left:4px solid var(--red);color:#ffeadf;padding:7px 16px 7px 10px}
+#notice span::before{content:'WBN-9 ALERT';font:.7em Plex;letter-spacing:.2em;background:var(--red);color:#fff;padding:2px 6px;margin-right:12px;vertical-align:1px}
+#use span{border-color:#eaf6f255;background:#030707e0}
+/* The map reads as a photocopied evacuation plan. */
+#map{background:#15140f;border-color:#d9cfb455}
+#map .kicker{color:#e9c46a;letter-spacing:.2em}
+#map .legend{color:#d9cfb4;font-size:.85em}
+#map p{color:#b8ad92}
+/* End cards: colour bars, or a stand-by card when the signal is lost. */
+#end .bars{height:9px;margin:0 0 18px;opacity:.85}
+#end.lost .bars{filter:grayscale(1) brightness(.55)}
+#end.lost h2{color:#f0e6d8;text-shadow:3px 0 #e9433366,-3px 0 #25878c55}
+@media (prefers-reduced-motion:reduce){#cover::after,#rec b,#battery.low i{animation:none}nav button::before{display:none}}
 </style></head>
 <body>
 <div id="scene"></div><div id="cover"></div><div id="shade"></div>
@@ -183,17 +256,18 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--red);flex-shrink:
 <div id="roster"></div><p>Enable your mic for proximity chat. Voice echoes are off by default. Change them in Settings.</p><button id="mic" data-i="mic">Enable proximity mic</button>
 <button class="primary" id="start">Begin shift</button>
 <button class="plain" id="leave">Leave crew</button></section>
-<section id="end" hidden><div class="kicker" id="resulttop"></div><h2 id="result"></h2><p id="reason"></p><div id="scores"></div>
+<section id="end" hidden><div class="bars" aria-hidden="true"></div><div class="kicker" id="resulttop"></div><h2 id="result"></h2><p id="reason"></p><div id="scores"></div>
 <button class="primary" id="again"></button><button class="plain" id="quit">Main menu</button></section>
 </main>
 <footer><span><i class="red"></i> <span id="channel">SIGNAL ONLINE</span></span><span class="right">CH 09 &nbsp;&nbsp; / &nbsp;&nbsp; <time id="counter">00:00:00</time> &nbsp; <em></em></span></footer>
 </div>
 <div id="hud" hidden>
+<div id="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="rec"><b></b>REC</div>
 <div id="damage"></div><div id="gameinfo"><div id="sector"></div><div id="landmark" class="cyan"></div><div id="objective"></div><div id="party"></div></div>
 <div id="timer"></div><div id="dot"></div><div id="notice"></div><div id="caption" hidden></div><div id="markers"></div>
-<div id="use"></div><div id="gear"><span id="kit"></span><div id="bar"><div></div></div><small id="stance"></small></div>
+<div id="hideview"></div><div id="use"></div><div id="gear"><span id="kit"></span><div id="bar"><div></div></div><small id="stance"></small><div id="battery" aria-hidden="true"><i></i></div></div>
 <div id="controls"><div id="talk"></div><span id="keys"></span></div>
-<div id="map" hidden><div class="kicker">WBN-9 / POCKET RECEIVER</div><canvas width="640" height="640" id="floorplan"></canvas><div><b>L</b> Lift &nbsp; <span class="gold">■ Tape</span> &nbsp; <span class="cyan">+ Gear</span> &nbsp; <span class="danger">◆ Carrier</span></div><p id="scaninfo"></p></div>
+<div id="map" hidden><div class="kicker" id="maptitle">EVACUATION PLAN / POCKET RECEIVER</div><canvas width="640" height="640" id="floorplan"></canvas><div class="legend"><b>L</b> Lift &nbsp; <span class="gold">◎ Logged tape</span> &nbsp; <span class="gold">▤ Plan</span> &nbsp; <span class="cyan">+ Gear</span> &nbsp; <span class="danger">◆ Carrier</span></div><p id="scaninfo"></p></div>
 <div id="tuner" hidden><div class="kicker" id="deck"></div><canvas width="420" height="120" id="tracking" hidden></canvas><h3 id="freq"></h3><div class="track"><div id="band"></div><div id="needle"></div></div><div id="matching"></div><p id="tunehint"></p></div>
 </div>
 <div id="drawer" hidden><div id="contents"></div></div>
@@ -201,15 +275,17 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--red);flex-shrink:
 <div id="modal" hidden><article>
 <button id="close" class="icons" aria-label="Close" data-i="close"></button>
 <div id="manual" hidden><div class="kicker">WBN-9 &nbsp; / &nbsp; FIELD MANUAL</div><h2>Recovery orders</h2>
-<p>Three shifts. Ten minutes each. Split supplies in the lift. Each operator starts with three belt tools, a flash and a glowstick. Return belt tools or claim spares at the crate. Batteries power your lamp, radio and scanner together. Mic access and voice echoes are separate opt-ins under Settings. Follow signs to the studio, tune a yellow machine and bring its tape into the lift to bank the airtime. Everyone can do every job.</p>
-<h3>Listen before you leave</h3><p>Hold Tab for a local scan. Space sends a loud pulse that reveals the whole floor for four seconds. Press E at a recorder and follow its prompts. Grab a quick copy or keep the machine running loudly for a clean grade and more airtime. Clean copies earn gear picks. Reels occupy both hands. A lit LIVE tape calls the Carrier unless you have a lead case.</p>
+<p>Three shifts, one floor each, twelve minutes per shift. Split supplies in the lift. Each operator starts with three belt tools, a flash and a glowstick. Return belt tools or claim spares at the crate. Batteries power your lamp, radio and scanner together. Mic access and voice echoes are separate opt-ins under Settings. Follow signs to the studio, tune a yellow machine and bring its tape into the lift to bank the airtime. Everyone can do every job.</p>
+<h3>Search the floor</h3><p>Only a few machines on each floor still hold a recording. Tune one with E, then carry the tape to the lift. Most airtime is hidden: hold E at shelves, lockers, drawers, racks and filing trays to search them. Searching rattles, and the Carrier can hear it. Each floor hides five cassettes and one master reel. The master reel takes both hands, so your lamp stays off on the way back.</p>
+<p>Log cards name the room and the shelf where a tape was filed. Reading one marks that tape on your map. The bright lamp picks out drawer labels, log cards, plans and tapes lying under water.</p>
 <p>Play a tape with P <b>before banking it</b>. Headphones keep it private. Shift + P uses the speaker. Hear at least one story from each shift to unlock another choice at the mast on shift three.</p>
+<h3>No floor plan</h3><p>Your receiver only remembers where you have been. Read the evacuation plans in the halls to chart a wing. Space sends a loud pulse that sketches the rooms around you and shows the Carrier for a moment. Some doors are jammed and open only from the far side: they are shortcuts back.</p>
 <h3>Call out landmarks</h3><p>Your display names a landmark in each room. The control room overlooks the studio through glass. The Carrier can see your light through the windows and must travel around them to reach you. On the map, thin teal lines mark glass and gold marks the pump catwalk. A teammate can stay dry on the catwalk during a power surge. The studio floor is lower than the hall and floods first.</p>
-<h3>Watch the water</h3><p>The corner breakers affect every room on the same grid. Restoring power takes a fuse. Get out of the water within three seconds. Flooded rooms then stay electrified for six seconds. Lure the Carrier in to stun it. Use the pump to drain a grid. Hold crouch in deep water to hide until you need air. Dropped tapes lose quality in water.</p>
+<h3>Watch the water</h3><p>The corner breakers affect every room on the same grid. Restoring power takes a fuse. Get out of the water within three seconds. Flooded rooms then stay electrified for six seconds. Lure the Carrier in to stun it. The pumps drain the whole floor by almost a metre, then need a minute to prime. Hold crouch in deep water to hide until you need air. Dropped tapes lose quality in water.</p>
 <h3>Work in pairs</h3><p>On later shifts, hold E together on heavy doors or use an override learned from a recording. At a mainframe, one player holds H while the other threads the reel. In the control room, check cameras and broadcast a decoy. No one needs to stay there.</p>
-<h3>Stay quiet</h3><p>Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Gear hiss, tracking lines and flickering lights mean it’s near. It stands still during transmission. Dark vocal booths block sound. The Carrier can see your light.</p>
+<h3>Stay quiet</h3><p>The Carrier walks. It only runs at someone it can see up close, and it searches for a while after losing you. A torch on bright can be seen from far away. Hide in a locker or under a desk with E, but not while it is watching you. Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Rising static, stuttering lights, glitching screens and creaks in the ducts mean it is near. Dark vocal booths block sound.</p>
 <h3>Get out</h3><p>Walk up to the side panel in the lift once you meet quota. The bell calls the Carrier. Survive 25 seconds, then use the panel again. Only people inside get out. Downed crew can crawl, whisper and wave a light. If your signal is lost, press F to flicker the screens. Left-behind crew return next shift, but their gear stays in a helmet recording. Anyone left on the final floor misses the ending.</p>
-<h3>First shift</h3><p>Your receiver remembers explored rooms. A loud pulse maps the whole floor and tracks the Carrier for four seconds. Both lift exits are clear and a recorder is one room away. While tuning you can look around and press Q to break away. A bright lamp gives away your position.</p>
+<h3>First shift</h3><p>The floors are big. Mark your route with chalk, read the plans, and keep the lift in mind. While tuning you can look around and press Q to break away. A bright lamp gives away your position.</p>
 <p>Solo operators get one automatic revive per shift. If the crew goes down, choose Retry to return to the start of that shift. Your earlier shifts are safe.</p>
 <h3>Controls</h3><div id="bindings"></div>
 <details><summary>Sound credits and licenses</summary><p id="audioCredits">WBN-9  /  SOUND ARCHIVE
@@ -248,14 +324,27 @@ pa3  /  2428-83699-0035  /  Stephen Kinford  /  Amusement Only
 pa4  /  1272-135031-0003  /  John Rose  /  Tik-Tok of Oz
 ten  /  1272-141231-0016  /  John Rose  /  Planet of the Damned
 </p></details></div>
-<div id="options" hidden><div class="kicker">WBN-9 &nbsp; / &nbsp; SYSTEM</div><h2 id="optTitle">Settings</h2>
-<label>Master volume<input id="vol" type="range" min="0" max="100"></label>
-<label>Look sensitivity<input id="sens" type="range" min="1" max="20"></label>
-<label>Render resolution<select id="quality"><option value="0.55">Low</option><option value="0.8">Medium</option><option value="1">High</option></select></label>
+<div id="options" hidden><div class="kicker">WBN-9 &nbsp; / &nbsp; ENGINEERING PATCH SHEET</div><h2 id="optTitle">Settings</h2>
+<div class="tabs" role="tablist"><button data-tab="picture" role="tab">01 Picture</button><button data-tab="sound" role="tab">02 Sound</button><button data-tab="controls" role="tab">03 Controls</button><button data-tab="voice" role="tab">04 Voice</button></div>
+<div class="pane" data-pane="picture">
+<div id="testcard" aria-hidden="true"><div class="bars"></div><div class="steps"><i></i><i></i><i></i><i></i></div><small>Raise brightness until the second square is just visible. The first should stay black.</small></div>
+<label class="patch"><span>Brightness</span><output id="brightOut"></output><input id="bright" type="range" min="0" max="90"></label>
+<label class="patch"><span>Render resolution</span><select id="quality"><option value="0.55">Low</option><option value="0.8">Medium</option><option value="1">High</option></select></label>
 <label class="check"><input type="checkbox" id="reduce"> Reduce flicker and camera bob</label>
+</div>
+<div class="pane" data-pane="sound" hidden>
+<label class="patch"><span>Master volume</span><output id="volOut"></output><input id="vol" type="range" min="0" max="100"></label>
+<p class="note">Headphones help. The Carrier is loudest in the ducts, the static on your receiver rises as it nears, and the screens and lights around it stutter.</p>
+</div>
+<div class="pane" data-pane="controls" hidden>
+<label class="patch"><span>Look sensitivity</span><output id="sensOut"></output><input id="sens" type="range" min="1" max="20"></label>
+<div id="bindings2"></div>
+</div>
+<div class="pane" data-pane="voice" hidden>
 <button id="openmic" data-i="mic">Enable proximity mic</button>
 <label class="check"><input type="checkbox" id="consent"> Allow the Carrier to copy my voice. Clips stay in crew memory for this session. Uncheck to clear them.</label>
-<button id="instructions" data-i="book">Field manual</button><button id="resume" class="primary">Done</button><button class="plain" id="exit">Leave game</button>
+</div>
+<div class="actions"><button id="instructions" data-i="book">Field manual</button><button id="resume" class="primary">Done</button><button class="plain" id="exit">Leave game</button></div>
 </div>
 </article></div>
 <div id="toast" hidden role="status"></div>
@@ -287,66 +376,107 @@ function rnd(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/429
 function shuffle(a,r=Math.random){for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // A destination keeps its ID across shifts. Its address and footprint come
 // from the seed, so the host and every client can rebuild the same station.
+// Shift one is a 7x7 pad broadcast floor. Later shifts are 8x8 plant levels.
 function footprints(seed,level){
- const n=level===3?6:5,count=(n-1)**2,r=rnd(seed^0x4938ac37)
- const cells=Array.from({length:n*n},(_,i)=>i),row=i=>Math.floor(i/n)
+ const n=level===1?7:8,r=rnd(seed^0x4938ac37)
+ const cells=Array.from({length:n*n},(_,i)=>i),row=i=>Math.floor(i/n),col=i=>i%n
  const near=cells.map(i=>[i+1,i-1,i+n,i-n].filter(k=>k>=0&&k<n*n&&Math.abs(k%n-i%n)<=1))
- const sector=i=>+(i%n>=n/2)+2*(row(i)>=n/2)
- // Reserve neighbouring pads for the studio window. Grow gallery, archive
- // and office wings before cutting courtyards out of the perimeter.
+ const sector=i=>+(col(i)>=n/2)+2*(row(i)>=n/2)
+ const joined=owner=>{
+  const reached=new Set([0])
+  for(let j of reached)for(let k of near[j])if(owner[k]!==-2)reached.add(k)
+  return reached.size===owner.filter(k=>k!==-2).length
+ }
  for(;;){
-  const owner=Array(n*n).fill(-1),pads=Array.from({length:count},()=>[])
-  const give=(id,...indices)=>{for(let i of indices){owner[i]=id;pads[id].push(i)}}
+  const owner=Array(n*n).fill(-1),pads=[]
+  const give=(id,...indices)=>{pads[id]??=[];for(let i of indices){owner[i]=id;pads[id].push(i)}}
   const free=()=>cells.filter(i=>owner[i]===-1)
   give(0,0)
-  const pair=shuffle(free().filter(i=>row(i)<n-1&&(level>1||i%n+row(i)<=3)),r)[0]
+  // The studio sits directly above the control room: they share the glass bays.
+  const pair=shuffle(free().filter(i=>row(i)<n-1&&i!==1&&i!==n&&owner[i+n]===-1&&(level>1||col(i)+row(i)<=4)),r)[0]
   give(1,pair);give(4,pair+n)
-  if(level===3)give(count-1,shuffle(free().filter(i=>i%n+row(i)>=n*2-5),r)[0])
-  // A first-time solo player can find a recorder one door from the lift.
-  const start=level===1&&pair!==1&&pair!==n
-  const bend=shuffle([8,14,7,10,11,13,12],r)
-  const shapes=level===3?[2,3,3,2,2]:[2,3,2]
-  for(let k=0;k<shapes.length;k++){
-   const choices=[]
-   for(let i of start&&k===0?[1,n]:free()){
-    if(owner[i]!==-1)continue
-    for(let j of near[i])if(owner[j]===-1){
-     if(shapes[k]===2)choices.push([i,j])
-     else for(let h of near[j])if(owner[h]===-1&&Math.abs(h-j)!==Math.abs(j-i))choices.push([i,j,h])
-    }
-   }
-   if(!choices.length)break
-   give(k?bend[k-1]:2,...choices[Math.floor(r()*choices.length)])
-  }
-  const singles=pads.map((a,i)=>i).filter(i=>!pads[i].length)
-  let gaps=free().length-singles.length
+  // Courtyards break up the grid. The floor always stays in one piece.
+  let gaps=Math.round(n*n*.21)
   for(let i of shuffle(free(),r)){
    if(!gaps)break
    if(i===1||i===n)continue
    owner[i]=-2
-   const reached=new Set([0])
-   for(let j of reached)for(let k of near[j])if(owner[k]!==-2)reached.add(k)
-   if(reached.size===owner.filter(k=>k!==-2).length)gaps--
+   if(joined(owner))gaps--
    else owner[i]=-1
   }
   if(gaps)continue
-  const rest=shuffle(free(),r)
-  for(let id of singles)give(id,rest.pop())
+  const count=3+Math.round(free().length*.62),last=count-1
+  let ids=[2,3]
+  for(let id=5;id<count;id++)ids.push(id)
+  if(level===3){
+   const far=shuffle(free().filter(i=>col(i)+row(i)>=n*2-5),r)[0]
+   if(far==null)continue
+   give(last,far);ids=ids.filter(id=>id!==last)
+  }
+  // A first-time solo player can find a recorder one door from the lift.
+  if(level===1){
+   const first=[1,n].filter(i=>owner[i]===-1)
+   if(first.length){give(2,first[Math.floor(r()*first.length)]);ids=ids.filter(id=>id!==2)}
+  }
+  let ok=true
+  for(let id of ids){
+   const f=free()
+   if(!f.length){ok=false;break}
+   give(id,f[Math.floor(r()*f.length)])
+  }
+  if(!ok)continue
+  // Grow the rest into long rooms and L-shapes, never a straight run of three.
+  const single=new Set([0,1,3,4,level===3?last:-1])
+  const fits=(id,c)=>{
+   const a=pads[id]
+   if(single.has(id)||a.length>=3)return false
+   if(a.length===1)return near[a[0]].includes(c)
+   const [p,q]=a
+   if(near[p].includes(c))return Math.abs(c-p)!==Math.abs(p-q)
+   if(near[q].includes(c))return Math.abs(c-q)!==Math.abs(q-p)
+   return false
+  }
+  for(;;){
+   const f=shuffle(free(),r)
+   if(!f.length)break
+   const c=f.find(c=>near[c].some(k=>owner[k]>=0&&fits(owner[k],c)))
+   if(c==null){
+    if(f.includes(1)||f.includes(n)){ok=false;break}
+    for(let k of f)owner[k]=-2
+    if(!joined(owner))ok=false
+    break
+   }
+   const opts=near[c].map(k=>owner[k]).filter(id=>id>=0&&fits(id,c))
+   give(opts[Math.floor(r()*opts.length)],c)
+  }
+  if(!ok||pads.length!==count||!pads.every(a=>a?.length))continue
   // Every electrical grid needs a reachable breaker and at least one fuse.
   if(new Set(pads.slice(1).map(a=>sector(a[0]))).size!==4)continue
   return {n,owner,pads,sector}
  }
 }
+// Room programmes per floor. Templates index the furniture layouts below.
+const programs=[
+ [5,6,7,8,10,11,13,14,16,17,19,20,22],
+ [9,10,12,13,15,18,21,23,14,20,7,17],
+ [15,21,12,9,23,19,18,10,22,13,20]
+]
 function station(seed,level){
  const {n,owner,pads,sector}=footprints(seed,level),w=n*5
- const r=rnd(seed^0x71db32),features=rnd(seed^0x671955)
+ const r=rnd(seed^0x71db32),features=rnd(seed^0x671955),pr=rnd(seed^0x2bd17)
  const g=Array.from({length:w},()=>Array(w).fill(0)),links=[],sections=[],annexes=[]
+ const programme=shuffle(programs[level-1].slice(),pr),used={}
  const rooms=pads.map((slots,id)=>{
+  let t=id<6?id:level===3&&id===pads.length-1?24:programme[(id-6)%programme.length]
+  // Pipe chases fill every corner of a tunnel, so tunnels stay one pad.
+  if(t===15&&slots.length>1)t=12
+  used[names[t]]=(used[names[t]]||0)+1
+  const name=names[t]+(used[names[t]]>1?' '+used[names[t]]:'')
   const [core,...extensions]=slots.map(i=>{
    let a=2+i%n*5,b=2+Math.floor(i/n)*5
-   return {...world(a,b),a,b,id,name:names[id]}
+   return {...world(a,b),a,b,id,t,name}
   })
-  Object.assign(core,{sector:sector(slots[0]),entries:[],wings:extensions,bays:[],
+  Object.assign(core,{sector:sector(slots[0]),entries:[],wings:extensions,bays:[],y:0,
     shape:extensions.length===2?'L':extensions.length?'long':'single'})
   for(let section of [core,...extensions]){
    sections.push(section)
@@ -361,6 +491,32 @@ function station(seed,level){
   }
   return core
  })
+ // Floors step up and down between rooms, following one smooth slope across
+ // the level. Neighbouring rooms differ by at most 1.2 m so every hall is a
+ // walkable ramp or stair. Studio and control share the glass bays.
+ const er=rnd(seed^0x5ee1d),ph=[0,1,2].map(()=>er()*6.283),fq=[.55+er()*.4,.5+er()*.4]
+ const field=(a,b)=>Math.sin(a/5*fq[0]+ph[0])+Math.cos(b/5*fq[1]+ph[1])+.6*Math.sin((a+b)/5*.41+ph[2])
+ // Levels are handed out by rank along the slope, so every floor gets the
+ // same share of low, flooded rooms whatever the seed.
+ const plan=[[[-1.2,.14],[-.6,.18],[0,.34],[.6,.34]],[[-1.8,.14],[-1.2,.18],[-.6,.2],[0,.24],[.6,.24]],[[-2.4,.16],[-1.8,.2],[-1.2,.22],[-.6,.22],[0,.2]]][level-1]
+ const order=rooms.slice(1).sort((p,q)=>field(p.a,p.b)-field(q.a,q.b)),step=.6
+ let rank=0
+ for(const [y,share] of plan)for(let c=Math.round(share*order.length);c>0&&rank<order.length;c--)order[rank++].y=y
+ while(rank<order.length)order[rank++].y=plan.at(-1)[0]
+ rooms[1].y=rooms[4].y=-.6;rooms[3].y=-1.2
+ const tie=q=>q===rooms[1]||q===rooms[4]?[rooms[1],rooms[4]]:[q],fixed=new Set([rooms[0],rooms[1],rooms[3],rooms[4]])
+ for(let guard=0,changed=true;changed&&guard<200;guard++){
+  changed=false
+  for(let i=0;i<n*n;i++)for(let k of [i+1,i+n]){
+   if(k>=n*n||k===i+1&&i%n===n-1)continue
+   const A=rooms[owner[i]],B=rooms[owner[k]]
+   if(!A||!B||A===B||Math.abs(A.y-B.y)<1.21)continue
+   const [hi,lo]=A.y>B.y?[A,B]:[B,A],down=!fixed.has(hi)
+   for(const q of down?tie(hi):tie(lo))q.y=+(q.y+(down?-step:step)).toFixed(2)
+   changed=true
+  }
+ }
+ for(const q of rooms)for(const v of q.wings)v.y=q.y
  // Adjacent pads belonging to one room merge across the full width. Between
  // distinct rooms only a single-tile hall can cut through the concrete.
  const connect=(a,b,dx,dz)=>{
@@ -374,13 +530,21 @@ function station(seed,level){
   if(i%n)connect(i-1,i,1,0)
   if(i>=n)connect(i-n,i,0,1)
  }
- let team=rooms.map(o=>o.id)
+ let team=rooms.map(o=>o.id),kept=[]
+ const ramps=new Array(w*w).fill(null)
  // Keep both lift exits and the central glass gallery corridor open. Joining
  // disjoint components first guarantees a route even with optional loops cut.
+ // A bigger floor keeps more loops, so a chase can break line of sight.
  for(let {A,B,x,z,dx,dz} of shuffle(links,r)){
-  if(team[A]===team[B]&&A!==0&&!(A===1&&B===4)&&r()>.46)continue
+  if(team[A]===team[B]&&A!==0&&!(A===1&&B===4)&&r()>.58)continue
   let old=team[B];team=team.map(v=>v===old?team[A]:v)
-  for(let i=2;i<=3;i++)g[z+dz*i][x+dx*i]=-1
+  const yA=rooms[A].y,yB=rooms[B].y
+  for(let i=2;i<=3;i++){
+   g[z+dz*i][x+dx*i]=-1
+   // The slope runs from the threshold of A (offset 1.5) to B (offset 3.5).
+   ramps[(z+dz*i)*w+x+dx*i]={axis:dx?'x':'z',y0:+(yA+(yB-yA)*(i-2)/2).toFixed(3),y1:+(yA+(yB-yA)*(i-1)/2).toFixed(3),stairs:Math.abs(yB-yA)>.9}
+  }
+  kept.push({A,B,tiles:[(z+dz*2)*w+x+dx*2,(z+dz*3)*w+x+dx*3]})
   rooms[A].entries.push(world(x+dx*1.5,z+dz*1.5))
   rooms[B].entries.push(world(x+dx*3.5,z+dz*3.5))
  }
@@ -396,7 +560,9 @@ function station(seed,level){
  }
  let tiles=[]
  g.forEach((row,z)=>row.forEach((id,x)=>{if(id)tiles.push({...world(x,z),i:x,j:z,id,bay:!base[z][x]})}))
- return {seed,w,g,base,walls,rooms,sections,annexes,tiles,lift:rooms[0],studio,doors:[],items:[],bays}
+ // One waterline per floor, set by the deepest room: the flood pumps.
+ const water=[-.5,-.3,-.5][level-1],crest=-.06
+ return {seed,level,w,g,base,walls,rooms,sections,annexes,tiles,ramps,links:kept,lift:rooms[0],studio,doors:[],items:[],bays,water,crest}
 }
 function dressWing(room,wing){
  const add=(kind,x,z,w,d,h)=>room.blocks.push({kind,x:wing.x+x,z:wing.z+z,w,d,h})
@@ -418,7 +584,7 @@ function dressWing(room,wing){
  }
 }
 function roomLayout(room,r){
- const i=room.id
+ const i=room.t
  room.kind=['lift','studio','archive','pump','control','booth','booth','archive','office','utility','utility','studio','utility','control','office','utility','studio','control','utility','archive','archive','utility','booth','archive','mast'][i]
  room.landmark=['Freight lift','On-air stage','Tape stacks','Flood pumps','Mixing bridge','Isolation booth','L-shaped baffles','Index stacks','Splicing bay','Air intake','Storage lockers','Curtain stage','Generator cage','Relay banks','Newsroom desks','Pipe gallery','Rehearsal stage','Mix room','Freight columns','Vault stacks','Reel towers','Fan columns','Foley screens','Signal vault','Broadcast mast'][i]
  room.floor=i===1?'stage':i===3?'pit':i===4?'bridge':'flat'
@@ -485,16 +651,26 @@ function terrainVertex(m,r,X,Z){
  const edge=clamp((tile*1.5-Math.max(Math.abs(X),Math.abs(Z)))/(tile*.5),0,1)
  if(r.floor==='stage')return -.46*edge
  if(r.floor==='bridge')return .42*(Z<-3.975?clamp((-Z-3.975)/1.325,0,1):edge)
- if(r.floor==='pit')return -.32*edge+1.80*Math.min(edge,clamp((1.30-Math.abs(X+1.70))/.8,0,1))
+ if(r.floor==='pit')return -.9*edge+1.80*Math.min(edge,clamp((1.30-Math.abs(X+1.70))/.8,0,1))
  return 0
 }
+// Rooms sit at their own level. Halls ramp or step between two levels.
 function floorY(m,x,z){
- let r=m.rooms[m.g[cell(z)]?.[cell(x)]-1]
- return r?terrainVertex(m,r,x-r.x,z-r.z):0
+ const i=cell(x),j=cell(z),id=m.g[j]?.[i]
+ if(id<0){
+  const h=m.ramps?.[j*m.w+i]
+  if(!h)return 0
+  const u=clamp((h.axis==='x'?x/tile-i:z/tile-j)+.5,0,1)
+  return h.y0+(h.y1-h.y0)*u
+ }
+ let r=m.rooms[id-1]
+ return r?(r.y||0)+terrainVertex(m,r,x-r.x,z-r.z):0
 }
+function lowest(r){return (r.y||0)+(r.floor==='stage'?-.46:r.floor==='pit'?-.9:0)}
+// One waterline per floor. A room's depth is measured at its lowest point.
+function soak(m,s){for(let i=0;i<s.zones.length;i++)s.zones[i].water=Math.max(0,+(s.waterline-lowest(m.rooms[i])).toFixed(3))}
 function waterDepth(m,s,p){
- const y=s.zones[roomID(m,p)]?.water
- return y>0?Math.max(0,y-floorY(m,p.x,p.z)):0
+ return Math.max(0,(s.waterline??-9)-floorY(m,p.x,p.z))
 }
 function inside(a){return Math.abs(a.x-tile*2)<3.88&&Math.abs(a.z-tile*2)<3.88}
 function inBayWall(m,x,z,pad=0,through=false){
@@ -551,7 +727,8 @@ function sight(m,a,b,glass=false){
    const eye=q=>floorY(m,q.x,q.z)+(q.mode?2.17:q.crouch?.94:1.45)
    yA=eye(a);yB=eye(b)
    const y=yA+(yB-yA)*(window.front-a.z)/(b.z-a.z)
-   if(y<.7||y>2.87)return false
+   const sill=m.studio.y||0
+   if(y-sill<.7||y-sill>2.87)return false
   }
  }
  for(let i=1;i<n;i++){
@@ -639,7 +816,7 @@ const belt=['Flashlight','Scanner','Walkie']
 const equipment=['Battery','Flash','Fuse','Glowstick','Chalk','Headphones','Lead case','Waders','Recorder']
 const machine=['radio','reel','vhs','mainframe']
 function airtime(q,clean){return Math.round(({radio:65,reel:105,vhs:85,mainframe:145})[q.type]*(clean?1:.54)*(q.live?1.8:1))}
-const titles={radio:'Radio receiver',reel:'Reel-to-reel',vhs:'VHS deck',mainframe:'Mainframe archive',helmet:'Helmet camera',gear:'Supply',crate:'Split supplies',lift:'Call lift',breaker:'Breaker',pa:'Camera desk',pump:'Drain sector',source:'Signal source',tape:'Take recording'}
+const titles={radio:'Radio receiver',reel:'Reel-to-reel',vhs:'VHS deck',mainframe:'Mainframe archive',helmet:'Helmet camera',gear:'Supply',crate:'Split supplies',lift:'Call lift',breaker:'Breaker',pa:'Camera desk',pump:'Drain sector',source:'Signal source',tape:'Take recording',cassette:'Cassette',cache:'Search',note:'Log card',plan:'Evacuation plan',hide:'Hide'}
 const stories=[
  ['We moved the midnight show below ground. The humming followed.','The children on the weather line are reading tomorrow’s forecast.','Nobody was in the booth when the host said goodnight.'],
  ['The flood reached the transmission coils at 02:16. Every microphone opened.','We cut the power. The signal switched to the voices on our rescue channel.','It built a body from the mast and came looking for the engineers.'],
@@ -717,10 +894,10 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  // host, outside the snapshots sent to the crew every few frames.
  const checkpoint=structuredClone({players,prev:prev&&{crate:prev.crate,picked:prev.picked,helmets:prev.helmets,knowledge:prev.knowledge,adapt:prev.adapt}})
  const m=station(seed,level),r=rnd(seed+21),sh=shuffle(m.rooms.slice(1),r)
- let quota=[0,105,150,210][level]+(players.length-1)*20,items=m.items,doors=m.doors
+ let quota=[0,200,280,360][level]+(players.length-1)*30,items=m.items,doors=m.doors
  const add=(room,type,x=0,z=0,other={})=>{
   if(room.blocks[0]?.kind==='chase'&&type==='breaker')x=-.91
-  if(type==='gear'||type==='helmet'){
+  if(type==='gear'||type==='helmet'||type==='note'){
    const spots=[[x,z],[.43,z],[-.61,z],[2.34,.68],[-2.32,.77],[0,-1.42],[0,1.28],[1.35,0],[-1.35,0]]
    ;[x,z]=spots.find(([u,v])=>{
     const p=coords(room.x+u,room.z+v)
@@ -751,12 +928,7 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  add(m.lift,'crate',0,-2.6);add(m.lift,'lift',-2.95)
  add(m.rooms[3],'pump');add(m.rooms[4],'pa')
  if(level===3)add(m.rooms.at(-1),'source')
- let zones=m.rooms.map(room=>({on:true,water:room.kind!=='lift'&&room.kind!=='booth'&&(room.floor==='stage'||r()<.38)?.18+r()*.4:0,shock:0}))
- // The stage starts submerged. The high-side bridge opens dry.
- zones[1].water=Math.max(.29,zones[1].water)
- zones[3].water=1.38
- // Water fills the apron below the console first. The bridge has a dry or wet crest by seed.
- zones[4].water=rnd(seed^872)()>.39?.43+.19*m.rooms[4].damage:.24
+ let zones=m.rooms.map(()=>({on:true,water:0,shock:0}))
  let fuseRooms=[]
  for(let a=0;a<4;a++){
   let rooms=sh.filter(v=>v.sector===a)
@@ -765,15 +937,75 @@ function newShift(players,level,seed,prev,condition,attempt=0){
   for(let q of rooms)add(q,'breaker',-2.7,-2.7,{sector:a})
  }
  let pool=[m.rooms[1],m.rooms[2],...sh.filter(q=>q.id>=6&&q.id!==m.rooms.length-1)]
- let total=level===3?12:9
+ let total=[3,4,5][level-1]
+ // The two-person mainframe always starts on a powered grid.
+ if(level>1){const k=pool.findIndex((q,i)=>i>=1&&zones[q.id].on);if(k>1)[pool[1],pool[k]]=[pool[k],pool[1]]}
  for(let i=0;i<total;i++){
   let type=['radio','reel','vhs','radio','vhs','reel','radio','vhs','reel','radio','vhs','reel'][i]
   if(i===1&&players.length>1&&level>1)type='mainframe'
   let q=pool[i],at=recorderSpot(m,q,level===1)
-  add(q,type,0,0,{...at,hz:20+Math.floor(r()*60),live:i===4||i===8&&level>1,story:i%3,info:i%4})
+  add(q,type,0,0,{...at,hz:20+Math.floor(r()*60),live:i===(level===1?2:3),story:i%3,info:i%4})
   if(i%2===0)add(q,'gear',2.3,-1.8,{gear:equipment[Math.floor(r()*equipment.length)]})
  }
  for(let [i,h] of (prev?.helmets||[]).entries())add(sh[i],'helmet',-1.7,1.8,{helmet:h})
+ // Hidden airtime. Shelves, lockers and desks in every room can be searched.
+ // Five cassettes and one master reel hide among them. Log cards nearer the
+ // lift point to each one, and evacuation plans in the halls map their wing.
+ const fronts={shelf:'shelf',cabinet:'locker',desk:'desk drawer',rack:'rack',partition:'filing tray'},caches=[]
+ for(const room of m.rooms.slice(1)){
+  let n=0
+  for(const o of shuffle(room.blocks.filter(o=>fronts[o.kind]),r)){
+   if(n>=2)break
+   const sec=closest([room,...room.wings],o),dx=sec.x-o.x,dz=sec.z-o.z
+   const side=Math.abs(dx)/(o.w*.5+.01)>Math.abs(dz)/(o.d*.5+.01)
+   const x=side?o.x+Math.sign(dx)*(o.w*.5+.34):o.x,z=side?o.z:o.z+Math.sign(dz)*(o.d*.5+.34)
+   if(!clearance(m,x,z,.25)||items.some(q=>dist(q,{x,z})<1.25))continue
+   const c={id:items.length,type:'cache',x,z,yaw:Math.atan2(o.x-x,o.z-z),label:fronts[o.kind],room:room.id,searched:false,dig:0}
+   items.push(c);caches.push(c);n++
+  }
+ }
+ const byRoom=new Map()
+ for(const c of shuffle(caches.slice(),r))if(!byRoom.has(c.room))byRoom.set(c.room,c)
+ const spread=[...byRoom.values()].sort((a,b)=>dist(a,m.lift)-dist(b,m.lift))
+ const far=spread.slice(Math.floor(spread.length*.65))
+ const master=far[Math.floor(r()*far.length)]
+ let hidden=[]
+ if(master){master.tape={type:'reel',grade:'A',value:120,live:false,level,story:2,info:2,room:m.rooms[master.room].name,master:true};hidden.push(master)}
+ for(const c of shuffle(spread.filter(c=>c!==master),r).slice(0,5)){
+  const k=hidden.length
+  c.tape={type:'cassette',grade:'B',value:45,live:false,level,story:k%3,info:(k+1)%4,room:m.rooms[c.room].name}
+  hidden.push(c)
+ }
+ for(const c of caches)if(!c.tape&&r()<.22)c.gear=equipment[Math.floor(r()*equipment.length)]
+ // A log card for each hidden recording, in a room closer to the lift.
+ for(const [k,c] of hidden.entries()){
+  const room=m.rooms[c.room],d=dist(room,m.lift)
+  const near=sh.filter(q=>q!==room&&dist(q,m.lift)<d-6)
+  const at=c.tape.master&&m.rooms[4]!==room?m.rooms[4]:near[Math.floor(r()*near.length)]||sh.find(q=>q!==room)
+  const text=(c.tape.master?'MASTER REEL':'TAPE '+k)+' · filed in '+room.name+' · '+c.label
+  add(at,'note',0,0,{text,target:c.id})
+ }
+ // Hiding places: a locker or the space under a desk in most rooms that have one.
+ for(const room of shuffle(m.rooms.slice(1),r)){
+  if(room.kind==='booth')continue
+  for(const o of shuffle(room.blocks.filter(o=>o.kind==='cabinet'||o.kind==='desk'),r)){
+   const sec=closest([room,...room.wings],o),dx=sec.x-o.x,dz=sec.z-o.z
+   const side=Math.abs(dx)/(o.w*.5+.01)>Math.abs(dz)/(o.d*.5+.01)
+   const x=side?o.x+Math.sign(dx)*(o.w*.5+.36):o.x,z=side?o.z:o.z+Math.sign(dz)*(o.d*.5+.36)
+   if(!clearance(m,x,z,.25)||items.some(q=>dist(q,{x,z})<1.05))continue
+   items.push({id:items.length,type:'hide',x,z,yaw:Math.atan2(o.x-x,o.z-z),spot:o.kind==='desk'?'desk':'locker',room:room.id})
+   break
+  }
+ }
+ // Evacuation plans on the hall walls, away from doors and each other.
+ const plans=[]
+ for(const t of shuffle(m.tiles.filter(t=>t.id<0&&(m.base[t.j][t.i-1]===-1||m.base[t.j-1][t.i]===-1)),r)){
+  if(plans.some(q=>dist(q,t)<24)||dist(t,m.lift)<8)continue
+  const alongX=m.base[t.j][t.i-1]===-1,side=r()<.5?-1:1
+  const x=t.x+(alongX?0:side*.82),z=t.z+(alongX?side*.82:0)
+  const p={id:items.length,type:'plan',x,z,yaw:alongX?(side>0?Math.PI:0):(side>0?-Math.PI/2:Math.PI/2)}
+  items.push(p);plans.push(p)
+ }
  let code=String(Math.floor(1000+r()*9000))
  let heavySet=false
  for(let t of m.tiles)if(t.id<0){
@@ -781,6 +1013,25 @@ function newShift(players,level,seed,prev,condition,attempt=0){
   if(!axis||r()<.28||level===1&&dist(t,m.lift)<6)continue
   let heavy=players.length>1&&!heavySet&&level>1&&t.i>7
   doors.push({id:doors.length,x:t.x,z:t.z,axis,open:!heavy&&r()<.58,broken:false,heavy});if(heavy)heavySet=true
+ }
+ // A few doors are jammed from one side: shortcuts that open from the far
+ // side only. Never on a link that is the only way into part of the floor.
+ const jammed=new Set()
+ const bridge=link=>{
+  const seen=new Set([0])
+  for(const id of seen)for(const l of m.links)if(l!==link&&!jammed.has(l)){
+   if(l.A===id)seen.add(l.B)
+   if(l.B===id)seen.add(l.A)
+  }
+  return seen.size<m.rooms.length
+ }
+ let jams=0
+ for(const d of shuffle(doors.slice(),r)){
+  if(jams>=level||d.heavy)continue
+  const tile=cell(d.z)*m.w+cell(d.x),link=m.links.find(l=>l.tiles.includes(tile))
+  if(!link||link.A===0||link.B===0||bridge(link))continue
+  const a=m.rooms[link.A],b=m.rooms[link.B],farther=dist(a,m.lift)>dist(b,m.lift)?a:b
+  d.oneway=Math.sign(farther[d.axis]-d[d.axis]);d.open=false;jams++;jammed.add(link)
  }
  // Sample a distant room for each floor. Keep the first recording sites
  // clear, and don't let the sleeping body clip through a deck or a wall.
@@ -791,25 +1042,27 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  const b=[[0,0],[0,1.45],[0,-1.45],[1.45,0],[-1.45,0]].map(([x,z])=>coords(nest.x+x,nest.z+z)).find(v=>
   clearance(m,v.x,v.z,.5)&&!items.some(o=>solid.includes(o.type)&&dist(v,o)<1.24))||nest
  let beast={x:b.x,z:b.z,yaw:0,mode:'dormant',sleep:level===1?85:37-level*6,stun:0,target:null}
- let state={phase:'play',seed,level,quota,items,players,bank:0,time:600,duration:600,beast,pings:[],zones,doors,crate,code,fuseRooms,
+ let state={phase:'play',seed,level,quota,items,players,bank:0,time:720,duration:720,waterline:m.water,pumpWait:0,beast,pings:[],zones,doors,crate,code,fuseRooms,
   mod:level===1?'':condition??pick(conditions),lift:-1,tv:0,sweep:0,records:[],knowledge:prev?.knowledge?.slice()||[],adapt:prev?.adapt||'',habits:{flash:0,decoy:0,dark:0},
-  source:'',nextID:200,logs:[],bell:0,selfRevive:players.length===1,attempt}
+  source:'',nextID:200,logs:[],bell:0,selfRevive:players.length===1,attempt,marks:[],plans:[]}
+ soak(m,state)
  return new Simulation(state,m,checkpoint)
 }
 function closest(list,p,limit=Infinity){let best=null;for(let x of list){let d=dist(p,x);if(d<limit){limit=d;best=x}}return best}
 function action(s,m,p){
  if(p.down||p.lost)return null
+ if(p.hide!=null){const h=s.items.find(i=>i.id===p.hide);if(h)return {kind:'hide',q:h,label:'Leave the '+h.spot}}
  let q=closest(s.players.filter(t=>t.down&&!t.lost&&sight(m,p,t)),p,2.25)
  if(q)return {kind:'revive',q,label:'Hold E to revive '+q.name+(q.held==null?'   /   H carry':'')}
  let d=closest(s.doors.filter(v=>!v.broken),p,1.85)
  // A full pack or occupied hands must not mask the lift panel, supply
  // crate, breaker, or something underneath a stack of dropped equipment.
  let free=!p.carry&&p.drag==null
- let nearby=s.items.filter(i=>!['chalk','glow','decoy','husk'].includes(i.type)&&dist(i,p)<2.12&&sight(m,p,i))
+ let nearby=s.items.filter(i=>!['chalk','glow','decoy','husk'].includes(i.type)&&!(i.type==='cache'&&i.searched)&&dist(i,p)<2.12&&sight(m,p,i))
  let usable=nearby.filter(i=>i.type==='gear'?(!p.bag||p.bag.length<6):i.type==='tape'||i.type==='helmet'?free:true)
  let o=closest(usable,p)
  if(d&&(!d.open||!o||!['gear','tape'].includes(o.type)||dist(p,o)>1.15))
-  return {kind:'door',q:d,label:d.open?'Close door':d.heavy?(s.override?'Use override '+s.code:'Hold E together · heavy door'):'Open door'}
+  return {kind:'door',q:d,label:d.open?'Close door':d.oneway&&Math.sign(p[d.axis]-d[d.axis])!==d.oneway?'Jammed · opens from the other side':d.heavy?(s.override?'Use override '+s.code:'Hold E together · heavy door'):'Open door'}
  if(!o)o=closest(nearby,p)
  if(!o)return null
  let kind=o.type,label=titles[kind]
@@ -819,12 +1072,21 @@ function action(s,m,p){
  if(kind==='breaker')label='Grid '+(o.sector+1)+(s.zones[roomID(m,o)].on?' · switch off':' · restore with fuse')
  if(machine.includes(kind)&&!s.zones[roomID(m,o)].on)label='No power · repair grid'
  if(kind==='mainframe')label+=' · partner hold H'
+ if(kind==='cache')label='Hold E · search '+o.label+(o.dig?'  '+Math.floor(o.dig/2.4*100)+'%':'')
+ if(kind==='note')label='Read log card'
+ if(kind==='plan')label='Read evacuation plan'
+ if(kind==='hide')label=s.players.some(t=>t!==p&&t.hide===o.id)?'Taken':o.spot==='desk'?'Hide under the desk':'Hide in the locker'
+ if(kind==='hide'&&!free)label='Hands full · put down your load'
  return {kind,q:o,label}
 }
 function isDry(p){return has(p,'Waders')}
 function moveCrew(m,s,p,i,dt){
  let water=waterDepth(m,s,p)
  if(p.lost||p.held!=null){p.move=p.run=false;return}
+ if(p.hide!=null){
+  if(!(i.f||i.r)){p.move=p.run=false;return}
+  p.hide=null;p.hideSeen=false
+ }
  p.move=!!(i.f||i.r);p.crouch=!!i.crouch
  p.under=water>=1.24&&p.crouch&&!p.gasp&&p.breath>.1&&!p.down
  if(p.under||heavy(p)&&!p.down)p.light=0
@@ -836,12 +1098,12 @@ function moveCrew(m,s,p,i,dt){
 function req(s){return s.bank+s.players.reduce((a,p)=>a+(!p.lost&&inside(p)&&p.carry?p.carry.value:0),0)}
 function unlocked(s){return [1,2,3].every(i=>s.knowledge.some(k=>k.startsWith(i+'.')))}
 function cue(s,t){
- return stories[t.level-1][t.story]+' '+['Override for heavy doors is '+s.code+'.','Spare fuses in '+s.fuseRooms.join(', ')+'.','Blueprint added to receiver.','Kill your lamp and crouch in the booth. It listens at the glass.'][t.info]
+ return stories[t.level-1][t.story]+' '+['Override for heavy doors is '+s.code+'.','Spare fuses in '+s.fuseRooms.join(', ')+'.','Master reel location marked on the map.','Kill your lamp and crouch in the booth. It listens at the glass.'][t.info]
 }
 class Simulation{
  constructor(s,m,checkpoint){
-  this.s=s;this.m=m;this.checkpoint=checkpoint;this.path=[];this.hunt=0;this.wait=0;this.windup=0;this.repath=0;this.dark=s.level===1?120:70;this.next=58;this.tx=70;this.air=28;this.show=20;this.trace=0;this.history={};this.note=()=>{}
-  this.switches=new Map()
+  this.s=s;this.m=m;this.checkpoint=checkpoint;this.path=[];this.hunt=0;this.wait=0;this.windup=0;this.repath=0;this.dark=s.level===1?150:100;this.next=58;this.tx=70;this.air=28;this.show=20;this.trace=0;this.history={};this.note=()=>{}
+  this.switches=new Map();this.peek=0;this.room=null;this.lastSeen=null
  }
  retry(){
   const {s}=this,{players,prev}=structuredClone(this.checkpoint)
@@ -852,7 +1114,7 @@ class Simulation{
  remove(q){let a=this.s.items,i=a.indexOf(q);if(i>=0)a.splice(i,1)}
  hear(p,range,force=false){
   let {s,m}=this,b=s.beast
-  if(!force&&(p.under||m.rooms[roomID(m,p)]?.kind==='booth'||s.doors.some(d=>!d.open&&dist(d,b)+dist(p,d)<dist(b,p)+1.3)&&dist(p,b)>range*.44))return
+  if(!force&&(p.under||p.hide!=null&&range<20||m.rooms[roomID(m,p)]?.kind==='booth'||s.doors.some(d=>!d.open&&dist(d,b)+dist(p,d)<dist(b,p)+1.3)&&dist(p,b)>range*.44))return
   if((!force&&dist(b,p)>range)||b.stun>0||this.wait>0||b.mode==='hunt'||b.mode==='transmit')return
   if(b.sleep>0&&!force)return
   b.sleep=0
@@ -869,7 +1131,7 @@ class Simulation{
  release(p){for(let t of this.s.players)if(t.held===p.id)t.held=null;p.drag=null}
  down(p){
   if(p.immune>0||p.down||p.lost)return
-  p.down=true;p.hits++;p.revive=0;p.bleed=50;p.light=0;p.run=p.move=p.under=false;p.help=p.signal=p.work=0;this.release(p)
+  p.down=true;p.hide=null;p.hideSeen=false;p.hits++;p.revive=0;p.bleed=50;p.light=0;p.run=p.move=p.under=false;p.help=p.signal=p.work=0;this.release(p)
   this.note(p.name+' is down','hit')
  }
  recover(p,q,clean){
@@ -923,6 +1185,10 @@ class Simulation{
      const blocked=t=>Math.abs(t.x-q.x)<(q.axis==='x'?.49:1.34)&&Math.abs(t.z-q.z)<(q.axis==='z'?.49:1.34)
      if(s.players.some(t=>!t.lost&&blocked(t))||blocked(b))return say('Doorway blocked')
     }
+    if(q.oneway&&!q.open){
+     if(Math.sign(p[q.axis]-q[q.axis])!==q.oneway)return say('Jammed · opens from the other side')
+     q.oneway=0
+    }
     if(q.heavy&&!q.open){
      p.gate=q.id;p.work=.35
      if(!s.players.some(t=>t!==p&&!t.down&&t.work>0&&t.gate===q.id&&dist(t,q)<2)&&!(s.override&&v===s.code))return
@@ -946,8 +1212,17 @@ class Simulation{
      s.lift=25;say('Bell ringing · survive 25 seconds','bell');this.hear(q,100,true);this.lure=s.level===1
     }else if(s.lift===0)this.finish()
    }else if(['tape','helmet'].includes(kind))this.recover(p,q)
+   else if(kind==='note'){if(!s.marks.includes(q.target))s.marks.push(q.target);say(q.text+' · marked on map','cell')}
+   else if(kind==='hide'){
+    if(p.hide===q.id){this.unhide(p);return}
+    if(p.carry||p.drag!=null||s.players.some(t=>t.hide===q.id))return
+    const watching=b.mode==='hunt'&&b.target===p.id&&dist(b,p)<12&&sight(m,b,p)
+    p.hide=q.id;p.hideSeen=watching;p.light=0;p.run=p.move=false;p.crouch=q.spot==='desk';p.x=q.x;p.z=q.z
+    say(q.spot==='desk'?'Under the desk · stay still':'In the locker · stay still','door');this.hear(p,4)
+   }
+   else if(kind==='plan'){if(!s.plans.includes(q.id))s.plans.push(q.id);say('Evacuation plan · this wing added to the map','cell')}
   }
-  if(k==='help'&&kind==='revive')p.help=.28
+  if(k==='help'&&(kind==='revive'||kind==='cache'))p.help=.28
   if(k==='drag'){
    if(p.drag!=null)this.release(p)
    else if(kind==='revive'&&q.held==null&&!p.carry){p.drag=q.id;q.held=p.id;p.light=0}
@@ -981,12 +1256,15 @@ class Simulation{
    p.paWait=4;this.decoy(m.rooms[v],'jingle',0);say('PA · '+m.rooms[v].name,'jingle')
   }
   if(k==='pump'&&kind==='pump'&&s.zones[roomID(m,q)].on&&[0,1,2,3].includes(v)){
-   m.rooms.forEach((r,i)=>{if(r.sector===v)s.zones[i].water=s.zones[i].shock=s.zones[i].arming=0});this.hear(q,99,true);say('Drained grid '+(v+1),'pump')
+   // The pumps pull the whole floor down at once, then need a minute to prime.
+   if(s.pumpWait>0)return
+   s.pumpWait=60;s.waterline=Math.max(m.water-.9,s.waterline-.9);soak(m,s)
+   s.zones.forEach(z=>{if(!z.water)z.shock=z.arming=0});this.hear(q,99,true);say('Floor pumped down','pump')
   }
   if(k==='play'&&p.carry){
    let t=p.carry,key=s.level+'.'+t.story
    if(!s.knowledge.includes(key))s.knowledge.push(key)
-   if(t.info===2)s.blueprint=true
+   if(t.info===2){s.blueprint=true;const c=s.items.find(i=>i.type==='cache'&&i.tape?.master);if(c&&!s.marks.includes(c.id))s.marks.push(c.id)}
    if(t.info===0)s.override=true
    if(!has(p,'Headphones')||v){say('Playback · '+cue(s,t),'static');this.hear(p,36)}
   }
@@ -1023,6 +1301,24 @@ class Simulation{
    if(s.mod==='Heavy Interference'&&Math.random()<.27){p.scan=7;say('Signal jammed','static')}
   }
  }
+ search(p,c){
+  const {s}=this
+  c.searched=true;this.hear(p,16)
+  if(c.tape){
+   if(!p.carry&&p.drag==null){p.carry=c.tape;if(heavy(p))p.light=0}
+   else this.add({type:'tape',x:p.x,z:p.z,tape:c.tape})
+   s.marks=s.marks.filter(id=>id!==c.id)
+   this.note((c.tape.master?'Master reel · ':'Cassette · ')+c.tape.value+'s of airtime','win')
+   delete c.tape
+  }else if(c.gear){
+   if(p.bag.length<6)p.bag.push(c.gear);else this.add({type:'gear',x:p.x,z:p.z,gear:c.gear})
+   this.note('Found '+c.gear,'cell');delete c.gear
+  }else this.note('Nothing in the '+c.label,'static')
+ }
+ unhide(p){
+  if(p.hide==null)return
+  p.hide=null;p.hideSeen=false;p.crouch=false;this.hear(p,5)
+ }
  partner(p,q){return this.s.players.find(t=>t!==p&&t.work>0&&t.gate===-1&&!t.down&&dist(q,t)<2.3&&sight(this.m,t,q))}
  decoy(a,tone,delay){this.add({...coords(a.x,a.z),type:'decoy',tone,delay});this.s.habits.decoy++}
  bank(p){
@@ -1038,6 +1334,7 @@ class Simulation{
    s.items.some(q=>q.gear==='Fuse'||q.helmet?.bag.includes('Fuse'))
   for(let item of s.items){
    if(item.type==='tape')total+=item.tape.value
+   else if(item.type==='cache'&&item.tape)total+=item.tape.value
    else if(item.type==='helmet')total+=45
    else if(machine.includes(item.type)&&(item.type!=='mainframe'||crew>1)&&
       (fuse||s.zones[roomID(this.m,item)]?.on))total+=airtime(item,true)
@@ -1077,12 +1374,12 @@ class Simulation{
  tick(dt){
   let {s,m}=this,b=s.beast
   if(s.phase!=='play')return
-  if(s.time>=598.5&&s.time-dt<598.5)this.note('','door')
+  if(s.time>=s.duration-1.5&&s.time-dt<s.duration-1.5)this.note('','door')
   s.time-=dt;this.dark-=dt;this.next-=dt;this.trace-=dt;this.show-=dt;this.air-=dt
   if(this.dark<0){
    let live=[0,1,2,3].filter(i=>m.rooms.some(q=>q.id&&q.sector===i&&s.zones[q.id].on))
    if(live.length>=3)this.power(pick(live),false)
-   this.dark=s.mod==='Rolling Blackouts'?44:112
+   this.dark=s.mod==='Rolling Blackouts'?60:150
   }
   if(this.show<=0){s.tv=4;this.show=32+Math.random()*30}
   if(this.air<=0&&s.mod==='Live Broadcast'){this.air=30;this.note('WBN-9 · station identification','jingle')}
@@ -1104,8 +1401,11 @@ class Simulation{
    let z=s.zones[i]
    z.shock=Math.max(0,z.shock-dt)
    if(z.arming>0&&(z.arming=Math.max(0,z.arming-dt))===0&&z.on&&z.water>.08)z.shock=6
-   if(z.water)z.water=Math.min(m.rooms[i].kind==='pump'?1.4:1.78,z.water+dt*(s.mod==='Storm Surge'?.005:.0024))
   }
+  // The flood creeps up across the whole floor but never into the lift.
+  s.pumpWait=Math.max(0,(s.pumpWait||0)-dt)
+  s.waterline=Math.min(m.crest??-.06,s.waterline+dt*(s.mod==='Storm Surge'?.0021:.0009))
+  soak(m,s)
   for(let o of [...s.items])if(o.type==='decoy'){
    if(o.delay>=0&&o.delay<dt)this.hear(o,100,s.adapt!=='decoy')
    if((o.delay-=dt)<-6)this.remove(o)
@@ -1124,8 +1424,18 @@ class Simulation{
     if(friend&&!friend.down){p.x=friend.x;p.z=friend.z}else p.held=null
    }
    p.caseOn=has(p,'Lead case')
-   p.energy=Math.max(0,p.energy-dt*([0,.14,.5][p.light]+(p.channel?.028:0)+(p.speaking&&p.radio?.6:0)+(p.scanning&&p.kit.includes('Scanner')?.2:0)))
+   p.energy=Math.max(0,p.energy-dt*([0,.12,.4][p.light]+(p.channel?.028:0)+(p.speaking&&p.radio?.6:0)+(p.scanning&&p.kit.includes('Scanner')?.2:0)))
    if(!p.energy){p.light=0;p.channel=0}
+   // Searching takes a few seconds and rattles enough to be heard.
+   if(p.help>0&&!p.down){
+    const a=action(s,m,p)
+    if(a?.kind==='cache'){
+     const c=a.q
+     c.dig+=dt;p.rattle=(p.rattle||0)+dt
+     if(p.rattle>.8){p.rattle=0;this.hear(p,13)}
+     if(c.dig>=2.4)this.search(p,c)
+    }
+   }
    const depth=waterDepth(m,s,p)
    if(p.under&&depth<1.24)p.under=false
    if(s.zones[roomID(m,p)]?.shock>0&&depth>.08)this.down(p)
@@ -1182,11 +1492,12 @@ class Simulation{
   const lured=!!this.lure&&s.lift>=0
   let seen=closest(s.players.filter(p=>{
    if(p.lost||p.down||p.under||p.immune>0||inside(p)&&(s.lift<0||lured)||m.rooms[roomID(m,p)]?.kind==='booth'&&!p.light)return false
-   const d=dist(p,b),range=p.light===2?19:p.light?12:p.crouch?(s.adapt==='dark'?6:3.3):8
+   if(p.hide!=null&&!(p.hideSeen&&dist(p,b)<12))return false
+   const d=dist(p,b),range=p.light===2?26:p.light?9:p.crouch?(s.adapt==='dark'?6:3.3):8
    // A lit silhouette can be seen across the long studio windows even
    // from the far side of the bridge. It still needs an unobstructed ray.
    if(d>=range){
-    if(!p.light||d>21.6)return false
+    if(!p.light||d>(p.light===2?30:12))return false
     if(!linkedGlass(m,p,b))return false
     if(sight(m,b,p))return false
    }
@@ -1204,7 +1515,9 @@ class Simulation{
     this.repath=0
     if(s.level===1)this.windup=1.35
    }
-   b.mode='hunt';b.target=seen.id;this.hunt=5;this.target=coords(seen.x,seen.z)
+   // Once it loses you it searches around the last place it saw you for
+   // about twenty seconds before it gives up and wanders again.
+   b.mode='hunt';b.target=seen.id;this.hunt=20;this.peek=0;this.target=coords(seen.x,seen.z);this.lastSeen=coords(seen.x,seen.z)
    // Give the first crew a visible, audible beat to cancel a recording
    // and escape even when they round a corner directly into the Carrier.
    if(this.windup<=0&&dist(b,seen)<1.17&&sight(m,b,seen)){
@@ -1216,6 +1529,19 @@ class Simulation{
    b.mode=this.hunt>0?'investigate':'wander'
   }
   if(lured&&!seen&&dist(b,m.lift)<7.5){b.yaw=Math.atan2(m.lift.x-b.x,m.lift.z-b.z);return}
+  // A short look around a doorway before it steps into a room.
+  if(this.peek>0&&!seen){
+   this.peek-=dt;b.yaw=this.peekYaw+Math.sin(this.peek*2.6)*.7;return
+  }
+  const here=roomID(m,b)
+  if(b.mode==='investigate'&&here>=0&&this.room===-1&&!seen&&this.target&&dist(b,this.target)<20){this.room=here;this.peek=1.1+Math.random()*.9;this.peekYaw=b.yaw;return}
+  this.room=here
+  if(this.hunt>0&&!seen&&this.lastSeen&&dist(b,this.target)<.6&&this.repath<=0){
+   // Arrived where it last saw you: check a nearby room or corner.
+   const near=m.tiles.filter(t=>dist(t,this.lastSeen)<10&&dist(t,b)>3)
+   if(near.length){this.target=coords(...(t=>[t.x,t.z])(pick(near)));this.peek=.8+Math.random()*.8;this.peekYaw=b.yaw}
+  }
+  if(this.hunt<=0)this.lastSeen=null
   if(this.hunt>0&&this.repath<=0){
    this.path=route(m,b,this.target);this.repath=.48
   }else if(this.hunt<=0&&!this.path.length){
@@ -1231,8 +1557,11 @@ class Simulation{
   if(seen&&this.wait<=0&&clearRun(m,b,seen))dest=seen
   if(!dest)return
   // On shift one the chase stays below even unassisted wading speed.
-  let d=dist(dest,b),speed=s.level===1?(b.mode==='hunt'?2.02:b.mode==='investigate'?1.9:1.48):
-   (b.mode==='hunt'?3.25+s.level*.29:b.mode==='investigate'?3.05:2.1+s.level*.2)+(s.lift>=0?.34:0)
+  // It walks. It only sprints at someone it can see within fifteen metres;
+  // a torch spotted further off is stalked at a walk.
+  const close=seen&&dist(b,seen)<15
+  let d=dist(dest,b),speed=s.level===1?(close?2.02:b.mode==='hunt'?1.85:b.mode==='investigate'?1.75:1.45):
+   (close?3.25+s.level*.29:b.mode==='hunt'?2.0+s.level*.12:b.mode==='investigate'?1.85+s.level*.12:1.55+s.level*.15)+(s.lift>=0?.34:0)
   if(lured&&!seen){
    // Pace the approach to reach the doorway about three seconds before
    // the car arrives. Within earshot or sight it is never faster than a
@@ -1510,8 +1839,8 @@ function reflectors(m){
 
 const cylinders={}
 class Batch{
- constructor(){this.a=[];this.trim=[];this.ix=[];this.at(0,0,0)}
- at(x,y,z,angle=0){this.mx=new T.Matrix4().makeRotationY(angle).setPosition(x,y,z);return this}
+ constructor(){this.a=[];this.trim=[];this.ix=[];this.dy=0;this.at(0,0,0)}
+ at(x,y,z,angle=0){this.mx=new T.Matrix4().makeRotationY(angle).setPosition(x,y+this.dy,z);return this}
  shape(geo,x,y,z,w,h,d,c,tex='solid',glow=0,rx=0,ry=0,rz=0){
   const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).scale(new V(w,h,d)).setPosition(x,y,z).premultiply(this.mx)
   const uv=uvMap[tex],src=geo.attributes,base=this.a.length/12
@@ -1563,7 +1892,7 @@ function bake(m){
   for(let j=Math.max(0,Math.floor(z-2.1*wz));j<=z+2.1*wz&&j<N;j++)for(let i=Math.max(0,Math.floor(x-2.1*wx));i<=x+2.1*wx&&i<N;i++){
    let dx=(x-i-.5)/wx,dz=(z-j-.5)/wz,k=(j*N+i)*4+(red?1:0)
    let a=dx*dx+dz*dz
-   data[k]=Math.min(255,data[k]+262*power*Math.exp(-a*1.62))
+   data[k]=Math.min(255,data[k]+262*power*Math.exp(-a*3.4))
    data[k+2]=Math.min(255,data[k+2]+255*source*(Math.exp(-a*8)*.49+Math.exp(-(dx*dx*15+dz*dz*90))*1.2))
   }
  }
@@ -1602,22 +1931,30 @@ function bake(m){
  }
  let tex=new T.DataTexture(data,N,N);tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;return tex
 }
-const vars=`uniform sampler2D atlas,zone,tv,irradiance,depthTex,contacts,weather,cookie,ident,reflectors;
+const vars=`uniform sampler2D atlas,zone,tv,irradiance,depthTex,contacts,weather,cookie,ident,reflectors,levels;
 uniform vec2 feet[4],carrier;
 uniform float inHand,texel,disturb;
 uniform mat4 shadowMatrix;
-uniform float size,clock,signal,flash,show,torch,lit,spark,submerged,hasShadow,monitor;
+uniform float size,clock,signal,flash,show,torch,lit,spark,submerged,hasShadow,monitor,reach,spill,adapt,waterline,tideline,stir;
+uniform vec2 stirAt;
 uniform vec3 origin,dir,mate,mateDir;
 varying vec3 pos,n;
 varying vec4 shade,bounds;
-varying vec2 st;`
+varying vec2 st;
+// Rooms sit at their own level. Halls ramp linearly between two levels.
+float floorAt(vec2 p){
+ vec2 c=floor(p/2.65+.5);vec4 l=texture2D(levels,(c+.5)/size);
+ float u=clamp((l.b>1.5?p.y/2.65-c.y:p.x/2.65-c.x)+.5,0.,1.);
+ return l.b>.5?mix(l.r,l.g,u):l.r;
+}`
 const vs=vars+`
 attribute vec4 ink,trim;
 void main(){
  pos=(modelMatrix*vec4(position,1.)).xyz;n=normalize((vec4(normalMatrix*normal,0.)*viewMatrix).xyz);st=uv;shade=ink;bounds=trim;
  #ifdef FLOOD
- pos.y=texture2D(zone,(ink.xy+0.5)/size).b*2.0;
- if(pos.y<.014){gl_Position=vec4(2.,2.,2.,1.);return;}
+ // One waterline across the whole floor. Plates above it are hidden.
+ pos.y=waterline;
+ if(waterline<texture2D(levels,(ink.xy+0.5)/size).a+.014){gl_Position=vec4(2.,2.,2.,1.);return;}
  #endif
  #ifdef CARRIER
  // Interference up close: for a frame or two, bands of the body tear
@@ -1652,7 +1989,7 @@ float torchBeam(){
  vec4 taps=vec4(texture2D(depthTex,uv.xy+e.xy).r,texture2D(depthTex,uv.xy-e.xy).r,
   texture2D(depthTex,uv.xy+e.yx).r,texture2D(depthTex,uv.xy-e.yx).r);
  float vis=mix(1.,.016+.246*dot(step(z,taps),vec4(1.)),hasShadow);
- return power*vis*(1.-smoothstep(11.,17.,depth))/(1.+.033*depth*depth);
+ return power*vis*(1.-smoothstep(reach*.6,reach,depth))/(1.+spill*depth*depth);
 }
 float companion(){
  vec3 v=pos-mate;float d=length(v);
@@ -1723,7 +2060,9 @@ vec3 displayColor(vec3 ray,float live,float f){
  vec3 localNormal=normalize(n+vec3(t*.175,0.));
  float glint=pow(max(0.,dot(reflect(ray,localNormal),normalize(origin-pos))),530.);
  outColor+=vec3(1.,.95,.79)*f*(.007+.038*pow(max(0.,dot(-ray,n)),25.)+.53*glint);
- return outColor+signal*vec3(.81,.125,.11)*stat;
+ // Screens near the Carrier break up into red static.
+ float glitch=stir*(1.-smoothstep(4.,14.,distance(pos.xz,stirAt)))*step(.4,grain(vec2(floor(clock*11.),3.7)));
+ return outColor*(1.-.6*glitch)+(signal+glitch*.55)*vec3(.81,.125,.11)*stat;
 }
 #ifdef FLOOD
 float wake(vec2 p,vec2 source,float phase,float rate){
@@ -1737,6 +2076,8 @@ float wake(vec2 p,vec2 source,float phase,float rate){
 }
 #endif
 void main(){
+ float lv=floorAt(pos.xz+n.xz*.09);
+ vec3 lp=vec3(pos.x,pos.y-lv,pos.z);
  vec3 delta=pos-cameraPosition;float d=max(length(delta),.001);
  vec3 ray=delta/d;vec2 q=pos.xz/2.65;
  vec2 base=(floor(q+n.xz*.018+.5)+.5)/size;
@@ -1745,15 +2086,22 @@ void main(){
  vec4 irradi=texture2D(irradiance,uv);
  vec2 local=mod(pos.xz+1.325,13.25)-6.625;
  float live=region.g*lit;
+ // Lights stutter around the Carrier: a tell you can see from down a hall.
+ float near=stir*(1.-smoothstep(3.,12.,distance(pos.xz,stirAt)));
+ live*=1.-near*(.35+.6*step(.55,grain(vec2(floor(clock*13.),floor(stirAt.x*.3)))));
  vec3 tint=blue*irradi.r+red*irradi.g;
  vec2 ao=texture2D(contacts,uv).rg;
  float wall=ao.r;
- float height=smoothstep(.14,3.6,pos.y);
+ float height=smoothstep(.14,3.6,lp.y);
  float baseAO=(.31+.69*wall);
  float facingLamp=1.-.36*max(-n.y,0.);
  vec3 pool=(.31+.76*height+.25*max(0.,n.y))*tint;
- vec3 light=(vec3(.008,.013,.015)+live*(pool*baseAO*facingLamp+vec3(.012,.017,.019))+
-  (1.-live)*red*(.004+irradi.g*.12));
+ // Pools tighten around fixtures (squared falloff) and the fill between them is
+ // nearly gone. Eyes adapt over a few seconds with the lamp off.
+ float night=1.+1.7*adapt;
+ vec3 pooled=(.2+.6*height+.2*max(0.,n.y))*(blue*irradi.r*irradi.r+red*irradi.g*irradi.g)*1.3;
+ vec3 light=(vec3(.0022,.0034,.004)*night+live*(pooled*baseAO*facingLamp+vec3(.003,.0045,.005)*night)+
+  (1.-live)*red*(.0015+irradi.g*.06)*night);
  light+=flash*1.68;
  float f=torchBeam();
  if(spark>.0&&inHand<.5)f+=companion();
@@ -1763,7 +2111,7 @@ void main(){
  float ground=1.;
  vec2 rel=pos.xz-carrier;
  // Contact and cast occlusion for room machines and moving crew, including at the waterline.
- if(n.y>.75&&pos.y<max(.485,region.b*2.+.048)){
+ if(n.y>.75&&lp.y<max(.485,region.b*2.+.048)){
   ground=(.16+.84*wall)*ao.g;
   ground*=1.-circle(rel,.74)*.94;
   for(int i=0;i<4;i++)ground*=1.-.73*circle(pos.xz-feet[i],.54);
@@ -1794,7 +2142,7 @@ void main(){
  col+=vec3(.88,.09,.027)*burst*step(.8,trace)*(.055+.12*loss);
  if(shade.a>.86)col=vec3(2.6,.69,.088)*(1.+disturb*.16*sin(29.*clock));
  #elif defined(FLOOD)
- if(pos.y<.014)discard;
+ if(lp.y<.014)discard;
  float fixtures=floor(region.r*255.+.5);
  float tubeA=mod(fixtures,2.),tubeB=mod(floor(fixtures*.5),2.);
  vec3 tubeColor=mix(red,blue,mod(floor(fixtures*.25),2.));
@@ -1810,7 +2158,7 @@ void main(){
  float fresnel=pow(1.-abs(ray.y),2.);
  vec2 tangent=normalize(ray.xz+vec2(.0001));
  vec2 jitter=vec2(rip.x*.53,rip.y*.52)+tangent*rip.y*2.;
- vec2 toCeiling=tangent*(3.41-pos.y)*length(ray.xz)/max(.17,abs(ray.y));
+ vec2 toCeiling=tangent*(3.41-lp.y)*length(ray.xz)/max(.17,abs(ray.y));
  vec2 samplePoint=pos.xz+toCeiling;
  vec2 center=pos.xz-local;
  vec2 boxUV=(center+clamp(samplePoint-center+jitter,-3.55,3.55))/2.65;
@@ -1842,7 +2190,7 @@ void main(){
  float nearWall=max(.01,min(hit.x,hit.y));
  vec2 hw=local+slope*nearWall;
  float crossWall=hit.x<hit.y?hw.y:hw.x;
- float refY=pos.y+nearWall*(abs(ray.y)+rip.y*.24+fine.y*.08+.25*arc);
+ float refY=lp.y+nearWall*(abs(ray.y)+rip.y*.24+fine.y*.08+.25*arc);
  vec2 face=vec2(crossWall*.85,refY*.58);
  vec3 rack=texture2D(atlas,vec2(.376,.376)+fract(face)*.122).rgb;
  float screen=smoothstep(.57,.62,fract(face.x*.42))*smoothstep(.55,.64,fract(face.y*.8));
@@ -1870,6 +2218,7 @@ void main(){
   col+=live*vec3(.36,1.,.78)*tvMask*(.074+.58*sparkle+.11*shimmer);
  }
  col+=live*(tint*.35+vec3(.15,.55,.53))*pow(shimmer*wave,5.)*.65;
+ col*=.52;
  col+=light*pow(wave,7.)*.51+f*.075;
  float lightGlint=pow(max(0.,dot(reflect(ray,vec3(0.,1.,0.)),normalize(origin-pos))),30.);
  col+=vec3(1.,.93,.81)*f*(.89*lightGlint+.41*sparkle*pow(max(0.,wave),2.));
@@ -1889,16 +2238,16 @@ void main(){
  float vertical=1.-abs(n.y);
  vec2 surface=mix(pos.xz,vec2(abs(n.z)>abs(n.x)?pos.x:pos.z,pos.y),step(.58,vertical));
  vec4 grit=texture2D(weather,surface*vec2(.28,.255));
- float floorFace=step(.89,n.y)*max(1.-step(.039,pos.y),step(.75,st.y)*step(.25,st.x)*(1.-step(.50,st.x)));
+ float floorFace=step(.89,n.y)*max(1.-step(.039,lp.y),step(.75,st.y)*step(.25,st.x)*(1.-step(.50,st.x)));
  float textile=step(.5,st.y)*step(st.y,.75)*step(st.x,.25);
  float die=1.-smoothstep(.45,.72,glow);
  float mask=die*(1.-inHand)*(1.-textile*.83);
- // Old high water stays in the same world plane after a grid is drained.
- float saltHeight=.775+(grit.b-.5)*.013;
+ // Old high water stays in the same world plane across the whole floor.
+ float saltHeight=tideline+(grit.b-.5)*.013;
  float mark=pos.y-saltHeight;
  float crust=(1.-smoothstep(.006,.034,abs(mark)))*vertical;
  float tide=vertical*(exp(-abs(mark+.06)*10.)*.73+crust);
- float baseRot=1.-smoothstep(.04,.52,pos.y);
+ float baseRot=1.-smoothstep(.04,.52,lp.y);
  float seam=1.-smoothstep(.002,.038,edgeDist);
  float hardware=step(.066,min(bounds.z,bounds.w));
  float seal=seam*hardware;
@@ -1917,9 +2266,9 @@ void main(){
  paint=mix(paint,vec3(.072,.061,.05),bolt*hardware*mask*.88);
  paint+=vec3(.104,.098,.077)*(crust+bolt*step(.0,stud.y)*hardware)*mask;
 
- float occ=(.42+.58*smoothstep(-.18,.64,pos.y))*(1.-smoothstep(3.25,3.63,pos.y)*.45);
+ float occ=(.42+.58*smoothstep(-.18,.64,lp.y))*(1.-smoothstep(3.25,3.63,lp.y)*.45);
  if(n.y>.9)occ=.92;
- if(pos.y<region.b*2.)occ*=.45;
+ if(lp.y<region.b*2.)occ*=.45;
  occ*=1.-.27*(1.-wall)*(1.-height);
  // Roll back near-field spill on light enamel while keeping the heart of the spot.
  float exposure=1./(1.+.158*f*(1.-smoothstep(1.,3.8,d)));
@@ -1985,25 +2334,25 @@ void main(){
   #ifdef CARRIER
   fog*=.65;
   #endif
-  col=mix(col,vec3(.005,.014,.016)+mist*live*1.68,fog);
+  col=mix(col,vec3(.0012,.0034,.004)*(1.+1.7*adapt)+mist*live*1.1,fog);
   if(torch>.0){
    // March the visible ray through the cone and stop at the first surface.
    // Looking along the beam crosses more lit dust than looking across it,
    // which is what makes a shaft read in the haze.
    float facing=dot(ray,dir);
    vec3 lens=cameraPosition-origin;
-   float reach=min(d,8.5),shaft=0.;
+   float march=min(d,reach*.8),shaft=0.;
    for(int i=0;i<6;i++){
-    float t=reach*(float(i)+.5)/6.;
+    float t=march*(float(i)+.5)/6.;
     vec3 v=lens+ray*t;
     float along=dot(v,dir);
     vec3 off=v-dir*along;
     float radius=.035+.12*max(along,0.);
-    float k=exp(-dot(off,off)/(radius*radius))*smoothstep(.12,.55,along)*(1.-smoothstep(5.5,9.,along));
+    float k=exp(-dot(off,off)/(radius*radius))*smoothstep(.12,.55,along)*(1.-smoothstep(reach*.5,reach*.85,along));
     float air=texture2D(weather,v.xy*.43+v.z*.25+clock*vec2(.013,.019)).r;
     shaft+=k*(.45+.9*air)/(1.+.08*along*along);
    }
-   shaft*=reach/6.;
+   shaft*=march/6.;
    float veil=pow(max(0.,facing),26.)*min(d*.0032,.019);
    col+=vec3(.98,.93,.79)*(shaft*.062+veil)*sqrt(torch);
   }
@@ -2016,6 +2365,34 @@ void main(){
  gl_FragColor=vec4(col,1.);
 }
 `
+// The base of a room, or the low end of a hall ramp.
+function levelAt(m,x,z){
+ const i=cell(x),j=cell(z),id=m.g[j]?.[i]
+ if(id>0)return m.rooms[id-1].y||0
+ const h=m.ramps?.[j*m.w+i]
+ return h?Math.min(h.y0,h.y1):0
+}
+function roofAt(m,x,z){const id=m.g[cell(z)]?.[cell(x)];return levelAt(m,x,z)+ceiling(id>0?m.rooms[id-1]:null)}
+// Per tile: low and high ends of the floor, ramp axis, and lowest point.
+function levelMap(m){
+ const data=new Float32Array(m.w*m.w*4),set=(i,j,v)=>data.set(v,4*(i+j*m.w))
+ const known=new Array(m.w*m.w).fill(null)
+ for(const t of m.tiles){
+  const room=m.rooms[t.id-1],h=!room&&m.ramps?.[t.j*m.w+t.i]
+  const v=room?[room.y||0,room.y||0,0,lowest(room)]:h?[h.y0,h.y1,h.axis==='x'?1:2,Math.min(h.y0,h.y1)]:[0,0,0,0]
+  known[t.i+t.j*m.w]=v;set(t.i,t.j,v)
+ }
+ // Wall faces can sample the solid tile behind them. Give solid tiles the
+ // level of a walkable neighbour so the shading height stays continuous.
+ for(let j=0;j<m.w;j++)for(let i=0;i<m.w;i++)if(!known[i+j*m.w]){
+  let near=null
+  for(const [dx,dz] of [...dirs,[1,1],[1,-1],[-1,1],[-1,-1]]){const v=known[i+dx+(j+dz)*m.w];if(i+dx>=0&&i+dx<m.w&&v){near=v;break}}
+  if(near)set(i,j,[Math.min(near[0],near[1]),Math.min(near[0],near[1]),0,near[3]])
+ }
+ const tex=new T.DataTexture(data,m.w,m.w,T.RGBAFormat,T.FloatType)
+ tex.needsUpdate=true
+ return tex
+}
 function ceiling(r){
  return r?.kind==='office'?2.82:r?.kind==='pump'?5.14:r?.kind==='booth'?3.18:H
 }
@@ -2197,10 +2574,28 @@ function stationMeshes(m,tex,mat,wet,scene,u){
  }
 
 
+ function incline(b,h,lo){
+  const X=h.axis==='x',len=tile+.002,rise=h.y1-h.y0
+  if(h.stairs){
+   for(let k=0;k<4;k++){
+    const u=(k+.5)/4,top=h.y0+rise*u+Math.abs(rise)*.125-lo,c=(u-.5)*tile,depth=top+.08
+    b.box(X?c:0,top-depth/2,X?0:c,X?tile/4+.004:len,depth,X?len:tile/4+.004,0x6b746d,'grate')
+    b.box(X?c+Math.sign(rise)*-tile/8:0,top-.012,X?0:c+Math.sign(rise)*-tile/8,X?.05:len-.1,.024,X?len-.1:.05,amber,'solid',.35)
+   }
+   return
+  }
+  const geo=new T.PlaneGeometry(1,1),p=geo.attributes.position
+  for(let k=0;k<4;k++){
+   const px=(k%2?.5:-.5)*len,pz=(k<2?-.5:.5)*len,u=(X?px:pz)/tile+.5
+   p.setXYZ(k,px,h.y0+rise*u-lo,pz)
+  }
+  geo.setIndex([0,2,1,2,3,1]);geo.computeVertexNormals()
+  b.shape(geo,0,0,0,1,1,1,0x6b746d,'grate',0)
+ }
  // Stair and ramp breakpoints are shared with the navigation model.
  function terrace(b,room){
   let pit=room.floor==='pit',R=tile*1.5
-  const base=(x,z)=>pit?-.32*clamp((R-Math.max(Math.abs(x),Math.abs(z)))/(tile*.5),0,1):terrainVertex(m,room,x,z)
+  const base=(x,z)=>pit?-.9*clamp((R-Math.max(Math.abs(x),Math.abs(z)))/(tile*.5),0,1):terrainVertex(m,room,x,z)
   const deck=(x,z)=>terrainVertex(m,room,x,z)
   function patch(x0,x1,z0,z1,getY,walkway){
    const g=new T.PlaneGeometry(1,1)
@@ -2270,7 +2665,7 @@ function stationMeshes(m,tex,mat,wet,scene,u){
    b.box(k*1.167,1.753,.16,.019,1.84,.019,k===1?lamp:amber,'solid',.57)
   }
   for(let y of [low+.038,high])b.box(0,y,.114,2.32,.082,.08,black)
-  glass.at(tx,0,z,a);glass.face(0,1.775,.06,2.312,2.172,white,'solid')
+  glass.dy=room.y||0;glass.at(tx,0,z,a);glass.face(0,1.775,.06,2.312,2.172,white,'solid')
   if(room.damage>.36&&tx<room.x){
    const rand=rnd(m.seed^48)
    for(let i=0;i<10;i++){
@@ -2689,7 +3084,7 @@ function stationMeshes(m,tex,mat,wet,scene,u){
    let angle=side?(dx>0?-half:half):dz>0?PI:0
    if(o.kind==='mic')angle=PI+Math.sign(dx)*.51
    const y=floorY(m,o.x,o.z)
-   b.at(o.x,y,o.z,angle)
+   b.at(o.x,y-b.dy,o.z,angle)
    switch(o.kind){
     case 'baffle':
     case 'chase':{
@@ -2826,7 +3221,7 @@ function stationMeshes(m,tex,mat,wet,scene,u){
   if(core&&(r.kind==='control'||r.kind==='booth'||office||r.kind==='studio')){
    const seat=r.damage>.49?0x774137:0x3f615c
    const ax=-3.17,az=2.91,y=floorY(m,x+ax,z+az)
-   b.at(x+ax,y,z+az,.31)
+   b.at(x+ax,y-b.dy,z+az,.31)
    b.box(0,.26,0,.52,.071,.504,seat,'rust',.19,0,0,1.41)
    b.box(.245,.062,-.207,.49,.067,.375,seat,'rust',.21)
    for(let k of [-1,1])for(let j of [-1,1])b.line(-.03,.26+k*.182,j*.2,-.484,.149+k*.104,j*.224,.017,iron,.3)
@@ -2931,11 +3326,24 @@ function stationMeshes(m,tex,mat,wet,scene,u){
  }
  for(let t of m.tiles){
   let {i,j,x,z,id}=t,room=m.rooms[id-1],b=part(x,z)
-  if(t.bay){waterPlate(i,j,x,z);continue}
+  const h=!room&&m.ramps?.[j*m.w+i],lo=room?room.y||0:h?Math.min(h.y0,h.y1):0
+  b.dy=lo
+  waterPlate(i,j,x,z)
+  if(t.bay)continue
   b.at(x,0,z)
-  if(!room||room.floor==='flat')b.face(0,0,0,tile+.002,tile+.002,0x6b746d,room?'floor':'grate',0,-PI/2)
+  if(h&&h.y0!==h.y1)incline(b,h,lo)
+  else if(!room||room.floor==='flat')b.face(0,0,0,tile+.002,tile+.002,0x6b746d,room?'floor':'grate',0,-PI/2)
   b.face(0,ceiling(room),0,tile+.002,tile+.002,room?0x6e746e:0x414c47,'ceiling',0,PI/2)
-  if(room)waterPlate(i,j,x,z)
+  // Close the step in the hall ceiling where the next tile sits higher.
+  if(h)for(const [dx,dz] of dirs){
+   const next=m.base[j+dz]?.[i+dx]<0&&m.ramps[(j+dz)*m.w+i+dx]
+   const up=next?Math.min(next.y0,next.y1)-lo:0
+   if(up>.01){
+    b.at(x+dx*tile/2,0,z+dz*tile/2,Math.atan2(dx,dz))
+    b.box(0,H+up/2,0,tile+.003,up+.006,.06,0x414c47,'metal')
+    b.at(x,0,z)
+   }
+  }
   if(!room){
    const isX=!!m.base[j][i+1]
    b.at(x,0,z,isX?PI/2:0)
@@ -2977,7 +3385,7 @@ function stationMeshes(m,tex,mat,wet,scene,u){
   sections.get(wing||room).push(block)
  }
  for(let room of m.sections){
-  let b=part(room.x,room.z).at(room.x,0,room.z)
+  let b=part(room.x,room.z);b.dy=room.y||0;b.at(room.x,0,room.z)
   if(room.floor!=='flat')terrace(b,room)
   furnish(b,room,sections.get(room))
   incident(b,room)
@@ -3035,7 +3443,7 @@ function stationMeshes(m,tex,mat,wet,scene,u){
   }
  }
  for(const {room,x,z,dx,dz} of joins(m)){
-  const y=ceiling(room),b=part(x,z).at(x,0,z,Math.atan2(dx,dz))
+  const y=ceiling(room),b=part(x,z);b.dy=room.y||0;b.at(x,0,z,Math.atan2(dx,dz))
   const office=room.kind==='office',archive=room.kind==='archive'
   // Carry the ceiling services across the two-tile opening instead of leaving
   // a bare seam. The arch remains open across its whole walkable width.
@@ -3061,7 +3469,7 @@ function stationMeshes(m,tex,mat,wet,scene,u){
   b.box(-2.14,y-.376,0,1.41,.391,.094,black)
   for(const side of [-1,1])b.face(-2.14,y-.376,side*.05,1.34,.33,white,tab,.77,0,side<0?PI:0)
  }
- for(let b of pieces.values())b.finish(mat,scene)
+ for(let b of pieces.values()){b.dy=0;b.finish(mat,scene)}
  // Thin glass on both sides of the light well. No depth writes or opaque shadow proxy.
  const glaze=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,uniforms:u,
   vertexShader:`varying vec2 tc;varying vec3 delta;
@@ -3152,6 +3560,48 @@ function buildProp(type,tex,label=''){
   return b
  }
  if(type==='chalk'){f(0,.03,0,1.54,.45,white,sign(label||'!'),.77,-PI/2);return b}
+ // A drawer or locker front set into the furniture behind the search spot.
+ // Searched ones hang open with their contents spilled on the floor.
+ if(type==='cache'||type==='cache-open'){
+  const open=type==='cache-open',z=open?.12:.29
+  p(0,.74,z,.46,.22,open?.34:.04,0x5c5d50,'metal',.05)
+  p(0,.74,z-(open?.17:.02)-.014,.17,.026,.026,iron,'metal')
+  p(0,.81,z-(open?.17:.02)-.022,.13,.045,.004,0xe8dfc6,'solid',.2)
+  if(open)for(const [x,zz,a] of [[-.16,-.12,.4],[.12,-.3,-.7],[.02,-.02,1.2]])p(x,.012,zz,.21,.004,.29,bone,'panel',.06,0,a)
+  return b
+ }
+ // A locker door with vent slats, or a dark gap under a desk.
+ if(type==='hide'){
+  if(label==='desk'){p(0,.36,.22,.62,.5,.02,coal,'solid');return b}
+  p(0,1.02,.3,.56,1.86,.035,0x4e5650,'metal',.04)
+  for(let k=0;k<6;k++)p(0,1.62+k*.045,.28,.4,.012,.012,coal,'solid')
+  p(.21,1.05,.275,.03,.14,.03,iron,'metal')
+  return b
+ }
+ if(type==='note'){
+  p(0,.012,0,.25,.016,.34,0x4c3c2a,'rust',.04)
+  p(0,.022,.02,.21,.004,.26,0xe8dfc6,'solid',.36)
+  for(let k=0;k<6;k++)p(-.01+(k%2)*.02,.026,-.07+k*.035,k===0?.16:.12+(k%3)*.02,.002,.008,0x2c2a26,'solid',.1)
+  p(0,.03,-.14,.09,.02,.035,red,'metal',.2)
+  return b
+ }
+ if(type==='plan'){
+  // A free-standing emergency board: legs, a cream sheet and a line plan.
+  for(const k of [-1,1])p(k*.36,.72,-.06,.035,1.44,.035,iron,'metal')
+  b.at(0,1.32,-.04,0)
+  const lean=0,q=(x,y,w,h,c,glow=.3)=>p(x,y,.022,w,h,.006,c,"solid",glow)
+  p(0,0,0,.86,.64,.03,0x2a2f2c,'metal',0,lean)
+  p(0,0,.017,.8,.58,.004,0xe4dac0,'solid',.38,lean)
+  f(0,.255,.022,.78,.06,white,sign('EVACUATION  PLAN'),.62,lean)
+  for(const [x,y,w,h] of [[-.25,.07,.2,.2],[.02,.07,.22,.2],[.27,.09,.16,.16],[-.26,-.16,.18,.16],[.05,-.16,.26,.14],[.29,-.14,.12,.18]]){
+   q(x,y+h/2,w,.008,0x30302a);q(x,y-h/2,w,.008,0x30302a);q(x-w/2,y,.008,h,0x30302a);q(x+w/2,y,.008,h,0x30302a)
+  }
+  q(0,-.045,.72,.012,0x3c7a4c,.5)
+  for(const x of [-.31,-.07,.17])q(x,-.045,.03,.03,0x3c7a4c,.5)
+  q(.05,-.045,.035,.035,red,1)
+  b.at(0,0,0,0)
+  return b
+ }
  if(['gear','tape','helmet','decoy'].includes(type)){
   const c=type==='gear'?lamp:amber
   round(0,.134,0,.388,.246,.276,.027,0x6c6856,'rust',.32)
@@ -3571,7 +4021,7 @@ function leaksInAir(m,u){
   for(let [x,z,speed,phase] of leaks){
    let index=xyz.length/3
    for(let [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-    xyz.push(x+r.x,2.88+ceiling(r)-H,z+r.z)
+    xyz.push(x+r.x,(r.y||0)+2.88+ceiling(r)-H,z+r.z)
     param.push(a,b,speed,phase+.16*r.x+.097*r.z)
    }
    idx.push(index,index+1,index+2,index,index+2,index+3)
@@ -3582,7 +4032,7 @@ function leaksInAir(m,u){
  geo.setAttribute('drop',new T.Float32BufferAttribute(param,4));geo.setIndex(idx)
  const mat=new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:`uniform sampler2D zone;
- uniform float size,clock,torch;uniform vec3 origin,dir;
+ uniform float size,clock,torch,waterline;uniform vec3 origin,dir;
  attribute vec4 drop;
  varying vec2 delta;varying float gain;
  void main(){
@@ -3591,7 +4041,7 @@ function leaksInAir(m,u){
   float t=fract(clock*drop.z+drop.w);
   float age=clamp(t/.41,0.,1.);
   vec3 w=position;
-  w.y=mix(w.y,water,age*age);
+  w.y=mix(w.y,waterline,age*age);
   vec4 pt=viewMatrix*vec4(w,1.);
   float hit=pow(max(0.,dot(normalize(w-origin),dir)),36.);
   gain=step(.015,water)*step(t,.41)*smoothstep(.06,.21,t)*(1.-smoothstep(4.,12.,-pt.z))*(cell.g*.39+.16*torch*hit);
@@ -3644,14 +4094,16 @@ function motes(u,seed){
 
 function bloom(m,u){
  const pos=[],tint=[],ix=[]
+ let lift=0
  function flare(x,y,z,w,c,cone=false){
   let k=pos.length/3
   for(let [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-   pos.push(x,y,z);tint.push(a,b,cone?-w:w,c)
+   pos.push(x,y+lift,z);tint.push(a,b,cone?-w:w,c)
   }
   ix.push(k,k+1,k+2,k,k+2,k+3)
  }
  for(let r of m.sections){
+  lift=r.y||0
   for(let side of [-1,1]){
    if(!r.lights[side<0?0:1])continue
    const cyan=side<0||r.kind==='archive'||r.kind==='office'
@@ -3673,13 +4125,15 @@ function bloom(m,u){
   flare(r.x+2.8,2.75+offset,r.z+1.82,.85,.29,true)
   if(!r.id)for(let j of [-1,0,1])flare(r.x+j*tile,1.9,r.z-3.78,1,j===-1?-.31:.36)
  }
- for(const {room,x,z} of joins(m))flare(x,ceiling(room)-.26,z,1.61,.32)
+ for(const {room,x,z} of joins(m)){lift=room.y||0;flare(x,ceiling(room)-.26,z,1.61,.32)}
+ lift=0
  for(const v of m.items)if(['pa','source','vhs','radio'].includes(v.type)){
   const a=propYaw(v)
   flare(v.x+.39*Math.sin(a),floorY(m,v.x,v.z)+1.46,v.z+.39*Math.cos(a),.76,v.type==='radio'?-.11:.22)
  }
  for(let a of m.tiles)if(a.id<0){
-  let across=m.base[a.j][a.i+1]
+  let across=m.base[a.j][a.i+1],h=m.ramps?.[a.j*m.w+a.i]
+  lift=h?Math.min(h.y0,h.y1):0
   flare(a.x+(across?0:-1.06),H-.57,a.z+(across?1.06:0),1.35,-.91)
   flare(a.x+(across?0:.82),H-.67,a.z-(across?.82:0),1.5,.67)
  }
@@ -3694,7 +4148,7 @@ function bloom(m,u){
   float z=texture2D(zone,(floor(position.xz/2.65+.5)+.5)/size).g;
   color=power.w<0.?vec3(1.,.052,.011):vec3(.147,.91,.81);
   vec4 view=modelViewMatrix*vec4(position,1.);
-  color*=lit*z*abs(power.w)*smoothstep(.02,1.25,-view.z)*(1.-smoothstep(6.,21.,-view.z));
+  color*=.48*lit*z*abs(power.w)*smoothstep(.02,1.25,-view.z)*(1.-smoothstep(5.,15.,-view.z));
   cone=step(power.z,0.);
   if(cone>.5){
    float down=(1.-p.y)*.5;
@@ -3723,8 +4177,8 @@ function finishFilm(u){
  const halo=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
  const cam=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2))
  quad.frustumCulled=false
- const base=`varying vec2 t;uniform sampler2D pic,soft;uniform vec2 px;uniform float clock,amount,stability;`
- let uniforms={pic:{value:frame.texture},soft:{value:halo.texture},px:{value:new T.Vector2()},clock:u.clock,amount:{value:1},stability:{value:1}}
+ const base=`varying vec2 t;uniform sampler2D pic,soft;uniform vec2 px;uniform float clock,amount,stability,gamma;`
+ let uniforms={pic:{value:frame.texture},soft:{value:halo.texture},px:{value:new T.Vector2()},clock:u.clock,amount:{value:1},stability:{value:1},gamma:{value:1}}
  const mat=f=>new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:base+f,depthWrite:false,depthTest:false})
  const down=mat(`
  vec3 bright(vec2 a){vec3 c=texture2D(pic,t+a*px).rgb;return c*smoothstep(.42,.94,max(c.r,max(c.g,c.b)));}
@@ -3763,6 +4217,7 @@ function finishFilm(u){
    c+=h*.067;
   }
   c=vec3(.986,1.005,1.03)*max(vec3(0.),(c-.012)*1.085);
+  c=pow(c,vec3(gamma));
   c*=1.-.47*smoothstep(.065,.47,dot(d,d));
 
   float noise=hash(gl_FragCoord.xy+floor(clock*26.*stability));
@@ -3772,7 +4227,8 @@ function finishFilm(u){
  return {
   frame,
   resize(w,h){frame.setSize(w,h);halo.setSize(Math.ceil(w/4),Math.ceil(h/4));uniforms.px.value.set(1/w,1/h)},
-  run(r,quality,reduce){
+  run(r,quality,reduce,gamma=1){
+   uniforms.gamma.value=gamma
    uniforms.amount.value=quality<.65?0:1
    uniforms.stability.value=reduce?0:1
    if(quality>=.65){quad.material=down;r.setRenderTarget(halo);r.render(quad,cam)}
@@ -3815,7 +4271,7 @@ return class View{
   u.atlas={value:this.tex.map};u.zone={value:this.zone};u.size={value:m.w}
   u.tv={value:this.frame.texture};u.irradiance={value:bake(m)};u.reflectors={value:reflectors(m)}
   u.depthTex={value:this.depth.depthTexture};u.shadowMatrix={value:new T.Matrix4()}
-  u.cookie={value:torchPattern()};u.contacts={value:bakeContacts(m)};u.weather={value:patina()}
+  u.cookie={value:torchPattern()};u.levels={value:levelMap(m)};u.waterline={value:m.water??-9};u.tideline={value:(m.water??-9)+.62};u.reach={value:8.5};u.spill={value:.045};u.adapt={value:0};u.stir={value:0};u.stirAt={value:new T.Vector2()};u.contacts={value:bakeContacts(m)};u.weather={value:patina()}
   u.feet={value:Array.from({length:4},()=>new T.Vector2(-10,-10))};u.carrier={value:new T.Vector2()}
   u.disturb={value:1};u.texel={value:1/640};u.inHand={value:0}
   u.hasShadow={value:0};u.monitor={value:0};this.post=finishFilm(u)
@@ -3844,9 +4300,10 @@ return class View{
  sync(s,p,dt,remote){
   let seen=new Set()
   const draw=(key,v,type,angle,y=0)=>{
-   let modelName=type+(v.text||'')
+   const text=type==='chalk'?v.text||'':type==='hide'?v.spot:''
+   let modelName=type+text
    if(!this.models.has(modelName)){
-    const batch=buildProp(type,this.tex,v.text)
+    const batch=buildProp(type,this.tex,text)
     this.models.set(modelName,(type.startsWith('husk-')?spend(batch):batch).finish(this.mat))
    }
    let a=this.units.get(key)
@@ -3859,38 +4316,36 @@ return class View{
    seen.add(key)
   }
   for(let v of s.items){
-   let room=this.m.rooms[roomID(this.m,v)],water=s.zones[room?.id]?.water||0
-   const ground=floorY(this.m,v.x,v.z)
+   const ground=floorY(this.m,v.x,v.z),wl=s.waterline??-9
    let h=ground
-   if(water>.0&&v.type!=='pump'&&v.type!=='breaker')h=Math.max(ground,water-(solid.includes(v.type)?.81:.035))
-   if(v.type==='pump')h=Math.max(ground,water-.81)
-   draw(v.id,v,v.type==='husk'?'husk-'+v.machine:v.type,propYaw(v),h)
+   if(wl>ground&&!['pump','breaker','cache','plan','note','hide'].includes(v.type))h=Math.max(ground,wl-(solid.includes(v.type)?.81:.035))
+   if(v.type==='pump')h=Math.max(ground,wl-.81)
+   draw(v.id,v,v.type==='husk'?'husk-'+v.machine:v.type==='cache'&&v.searched?'cache-open':v.type,propYaw(v),h)
   }
-  if(s.time>597.3){
-   let rise=3.33*Math.max(0,Math.min(1,(598.5-s.time)/1.2)),a=this.m.lift
+  if(s.time>s.duration-2.7){
+   let rise=3.33*Math.max(0,Math.min(1,(s.duration-1.5-s.time)/1.2)),a=this.m.lift
    draw('car-east',{x:a.x+tile*1.5,z:a.z},'door',PI/2,rise)
    draw('car-south',{x:a.x,z:a.z+tile*1.5},'door',0,rise)
   }
   for(let d of s.doors){
-   if(!d.broken)draw('d'+d.id,d,d.heavy?'heavy':'door',d.axis==='x'?PI/2:0,d.open?2.61:0)
+   if(!d.broken)draw('d'+d.id,d,d.heavy?'heavy':'door',d.axis==='x'?PI/2:0,floorY(this.m,d.x,d.z)+(d.open?2.61:0))
   }
   for(let [k,v] of this.units)if(!seen.has(k)){this.scene.remove(v);this.units.delete(k)}
   for(let a of this.crew.values())a.visible=false
   for(let q of s.players){
    if(!this.crew.has(q.id))this.crew.set(q.id,actor(this.scene,this.mat,q))
    let a=this.crew.get(q.id)
-   a.visible=!q.lost&&(remote||p.id!==q.id&&dist(p,q)>.29)
+   a.visible=!q.lost&&q.hide==null&&(remote||p.id!==q.id&&dist(p,q)>.29)
    a.sync(q,dt,this.t);a.position.y=floorY(this.m,a.position.x,a.position.z)
   }
   this.carrier.sync(s.beast,dt,this.t,this.u.disturb.value)
   const body=this.carrier.position
   body.y=floorY(this.m,body.x,body.z)
-  const room=this.m.rooms[roomID(this.m,body)]
-  this.carrier.scale.y*=Math.min(1,(ceiling(room)-body.y-.06)/3.1)
+  this.carrier.scale.y*=Math.min(1,(roofAt(this.m,body.x,body.z)-body.y-.06)/3.1)
  }
- render(s,p,dt,{cam=null,pitch=0,quality=.8,flash=0,move=0,reduce=false,under=false}={}){
+ render(s,p,dt,{cam=null,pitch=0,quality=.8,flash=0,move=0,reduce=false,under=false,gamma=1}={}){
   const c=this.camera,m=this.m,u=this.u,r=this.renderer,b=s.beast,t=this.t+=dt
-  const monitor=m.rooms[cam],danger=Math.max(0,1-dist(p,b)/11),water=s.zones[roomID(m,p)]?.water||0
+  const monitor=m.rooms[cam],danger=Math.max(0,1-dist(p,b)/11),wl=s.waterline??-9
   let scale=Math.min(quality,Math.sqrt(4000000/(innerWidth*innerHeight)))
   let w=Math.max(32,Math.floor(innerWidth*scale)),h=Math.max(32,Math.floor(innerHeight*scale))
   if(w!==this.w||h!==this.h){
@@ -3909,14 +4364,14 @@ return class View{
   this.phase+=dt*move*(p.run?12:8)
   let bob=reduce?0:Math.sin(this.phase)*.032*move+Math.sin(t*1.82)*.007
   const ground=floorY(m,p.x,p.z)
-  const eyeY=Math.max(!under&&water>0?water+.185:-1,ground+(p.down?.56:p.crouch?.986:1.61))
+  const eyeY=Math.max(!under&&wl>ground?wl+.185:-9,ground+(p.down?.56:p.hide!=null?(p.crouch?.62:1.52):p.crouch?.986:1.61))
   this.height+= (eyeY-this.height)*(1-Math.exp(-dt*16))
-  this.height=Math.min(ceiling(m.rooms[roomID(m,p)])-.18,Math.max(ground+.36,this.height))
+  this.height=Math.min(roofAt(m,p.x,p.z)-.18,Math.max(ground+.36,this.height))
   if(monitor){
-   c.position.set(monitor.x-3.34,ceiling(monitor)-.42,monitor.z+3.21)
+   c.position.set(monitor.x-3.34,(monitor.y||0)+ceiling(monitor)-.42,monitor.z+3.21)
    c.lookAt(monitor.x,1.17+floorY(m,monitor.x,monitor.z),monitor.z)
   }else{
-   c.position.set(p.x,this.height+bob+(reduce||s.time<597.3?0:Math.sin(34*t)*.016),p.z)
+   c.position.set(p.x,this.height+bob+(reduce||s.time<s.duration-2.7?0:Math.sin(34*t)*.016),p.z)
    c.rotation.set(pitch,p.yaw,bob*.29,'YXZ')
   }
   c.updateMatrixWorld()
@@ -3934,16 +4389,25 @@ return class View{
    u.spark.value=nearest.light===2?2.5:.94
   }
   u.clock.value=t;u.submerged.value=under&&!monitor?1:0
-  u.torch.value=(p.light===2?7.15:p.light===1?3.17:0)*(under||monitor?0:1)*(!reduce&&Math.sin(t*36)>1-.37*danger?.28:1)
+  u.torch.value=(p.light===2?8.6:p.light===1?3:0)*(under||monitor?0:1)*(!reduce&&Math.sin(t*36)>1-.37*danger?.28:1)
+  const bright=p.light===2,sc=this.shadowCam,fov=bright?36:62,far=bright?29:10.5
+  u.reach.value=bright?27:8.5;u.spill.value=bright?.0055:.045
+  if(sc.fov!==fov){sc.fov=fov;sc.far=far;sc.updateProjectionMatrix()}
+  // Eyes adjust to the dark over about eight seconds and lose it fast in light.
+  this.adapt=Math.max(0,Math.min(1,(this.adapt||0)+(p.light||under||flash>.05?-dt/1.2:dt/8)))
+  u.adapt.value=this.adapt
+  const awake=b.mode!=='dormant'&&!(b.sleep>0)&&!(b.stun>0)
+  u.stir.value=reduce?0:awake?(b.mode==='hunt'?1:.7):0;u.stirAt.value.set(b.x,b.z)
   u.lit.value=reduce?1:Math.sin(t*32+Math.sin(t*3.3))>.88&&Math.cos(t*1.34)>.81?.49:.98
   u.signal.value=b.mode==='transmit'?(reduce?.42:.46+.26*Math.sin(13*t)):0
   u.flash.value=flash*(reduce?.21:1)
   let data=this.zone.image.data
+  u.waterline.value=s.waterline??-9
   for(let a of m.tiles){
-   let ix=(a.i+a.j*m.w)*4,room=a.id-1,z=s.zones[room]
+   let ix=(a.i+a.j*m.w)*4,room=a.id-1,z=s.zones[room],level=levelAt(m,a.x,a.z)
    const failing=!reduce&&m.rooms[room]?.kind==='office'&&Math.sin(9*t+room*7)>.49&&Math.sin(t*37)>.54
    data[ix+1]=z&&!z.on?0:room<0?130:room===0?255:failing?49:202
-   data[ix+2]=Math.min(255,(z?.water||0)*127.5)
+   data[ix+2]=Math.min(255,Math.max(0,(s.waterline??-9)-level)*127.5)
    data[ix+3]=z?.shock>0?255:z?.arming>0?88:0
   }
   this.zone.needsUpdate=true
@@ -3998,7 +4462,7 @@ return class View{
    u.inHand.value=1;r.render(hand.scene,c);u.inHand.value=0
    r.autoClear=true
   }
-  this.post.run(r,quality,reduce)
+  this.post.run(r,quality,reduce,gamma)
  }
  dispose(){
   this.scene.traverse(x=>x.geometry?.dispose())
@@ -4648,6 +5112,13 @@ class Sound extends StationMix{
    }
   }
   this.foot(b,true)
+  // Something moving in the ducts: distant creaks while it walks 12-34 m away.
+  const away=dist(p,b)
+  if(!tx&&!quiet&&b.mode!=='dormant'&&!(b.sleep>0)&&!(b.stun>0)&&away>12&&away<34&&now>(this.nextDuct||0)){
+   const [v,a]=this.point(b,40)
+   this.play('creak',(.07+.12*(1-away/34))*Math.max(.35,v),a,.36+Math.random()*.14,0,'bus',{low:620})
+   this.nextDuct=now+(b.mode==='wander'?3.4:1.8)+Math.random()*2.4
+  }
   if(!tx&&now>this.nextMimic&&(s.level===3||s.players.some(q=>q.copy))){
    this.mimic();this.nextMimic=now+15+Math.random()*16
   }
@@ -4902,7 +5373,9 @@ document.fonts.load('360px Anton').then(()=>{
  for(let i=0;i<14500;i++){let w=r();a.clearRect(r()*1270,r()*402,w**8*6+1,r()*2.9)}
  for(let i=0;i<12;i++){let y=r()*402;a.drawImage(c,0,y,1270,3,r()*16-8,y,1270,3)}
 })
-html('bindings',[['Move / look','WASD / Mouse or arrows'],['Sprint / crouch','Shift / X'],['Use / revive','E / hold E'],['Carry teammate / power','H / hold H'],['Lamp / flash','F / R'],['Map / active scan','Hold Tab / Space'],['Ping / play tape','Q / P'],['Pack / select / use','I / 1–6 / Z'],['Drop gear / tape','G / T'],['Mic / whisper','M / hold B'],['Radio / change channel','Hold V / C'],['Crew text / menu','Enter / O or Esc']].map(([a,b])=>'<div class="row"><span>'+a+'</span><span class="cyan">'+b+'</span></div>').join(''))
+const bindingsDone=()=>html('bindings2',$('bindings').innerHTML)
+html('bindings',[['Move / look','WASD / Mouse or arrows'],['Sprint / crouch','Shift / X'],['Use / revive / search','E / hold E'],['Hide / leave hiding','E at a locker or desk / move'],['Carry teammate / power','H / hold H'],['Lamp / flash','F / R'],['Map / scanner pulse','Hold Tab / Space'],['Ping / play tape','Q / P'],['Pack / select / use','I / 1–6 / Z'],['Drop gear / tape','G / T'],['Mic / whisper','M / hold B'],['Radio / change channel','Hold V / C'],['Crew text / menu','Enter / O or Esc']].map(([a,b])=>'<div class="row"><span>'+a+'</span><span class="cyan">'+b+'</span></div>').join(''))
+bindingsDone()
 let s=null,m=null,sim=null,view=null,net=null,my=0,solo=false,hosting=false,mic=false,roomCode='',mode='home',fromOptions=false,
  panel='',cam=null,tune=null,pitch=0,sel=0,keys={},noteUntil=0,toastTimer,notice='',messages=[],lastSent=0,chosen=[],dirty='',t0=performance.now(),lastFrame=t0,prevPhase='',lastHold=0,stale=0,interact=0,scanView=0,echo=null,shifts=0
 const me=()=>s?.players.find(p=>p.id===my)
@@ -4938,7 +5411,7 @@ function menu(manual=false){
  keys={};document.exitPointerLock?.()
  show('modal');show('manual',manual);show('options',!manual)
  show('exit',mode==='play');txt('resume',mode==='play'?'Resume':'Done')
- txt('optTitle',mode==='play'?(solo?'Paused':'Live session'):'Settings')
+ txt('optTitle',mode==='play'?(solo?'Paused':'Live session'):'Settings');meters()
  $('modal').querySelector('article').scrollTop=0
 }
 function dismiss(){
@@ -4949,7 +5422,31 @@ $('settings').onclick=()=>menu()
 $('close').onclick=$('resume').onclick=dismiss
 $('guide').onclick=$('instructions').onclick=()=>menu(true)
 $('modal').onclick=e=>{if(e.target===$('modal'))dismiss()}
-$('quality').value='0.8';$('sens').value=9;$('vol').value=74
+// Settings persist between visits when storage is available.
+const prefs=['quality','sens','vol','bright'],stored=(()=>{try{return JSON.parse(localStorage.getItem('deadair.prefs')||'{}')}catch{return {}}})()
+$('quality').value='0.8';$('sens').value=9;$('vol').value=74;$('bright').value=45
+for(const k of prefs)if(stored[k]!=null)$(k).value=stored[k]
+function savePrefs(){try{localStorage.setItem('deadair.prefs',JSON.stringify(Object.fromEntries(prefs.map(k=>[k,$(k).value]))))}catch{}}
+for(const k of prefs)$(k).addEventListener('change',savePrefs)
+// Settings read like an engineering patch sheet: tabs, numeric readouts,
+// segmented meters, and a test card that previews the brightness curve.
+function tab(name){
+ document.querySelectorAll('#options [data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})
+ document.querySelectorAll('#options [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==name)
+}
+document.querySelectorAll('#options [data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
+function meters(){
+ for(const id of ['bright','vol','sens']){
+  const e=$(id);txt(id+'Out',String(e.value).padStart(3,'0'))
+  e.style.setProperty('--v',(e.value-e.min)/(e.max-e.min)*100+'%')
+ }
+ const gamma=1.45-$('bright').value/100
+ document.querySelectorAll('#testcard .steps i').forEach((e,i)=>{const v=Math.round(255*Math.pow([.025,.055,.11,.22][i],gamma));e.style.background='rgb('+v+','+v+','+v+')'})
+}
+for(const id of ['bright','vol','sens'])$(id).addEventListener('input',meters)
+tab('picture');meters()
+// First launch: check the picture before the first shift.
+let calibrate=stored.bright==null
 let muted=false
 function volume(){audio.volume(muted?0:$('vol').value/100);html('sound',icon(muted||!+$('vol').value?'mute':'sound'))}
 $('vol').oninput=()=>{muted=false;volume()};$('sound').onclick=()=>{muted=!muted;volume()}
@@ -5010,7 +5507,25 @@ $('invite').onclick=async()=>{
   $('inviteURL').select()
  }
 }
-function sendState(id){if(!my&&s)net?.send({k:s.phase==='play'?'state':'sync',v:s},id)}
+// Search spots, log cards and plans never move. Send them whole every two
+// seconds (and to anyone joining), and only their search progress between.
+const fixed=['cache','note','plan']
+let packs=0,packSeed,fixtures=new Map(),fixtureSeed
+function packState(){
+ if(s.seed!==packSeed){packSeed=s.seed;packs=0}
+ if(s.phase!=='play'||packs++%25===0)return s
+ return {...s,items:s.items.map(q=>fixed.includes(q.type)?{id:q.id,fx:1,searched:q.searched,dig:q.dig}:q)}
+}
+function unpackState(v){
+ if(!Array.isArray(v.items))return
+ if(v.seed!==fixtureSeed){fixtures=new Map();fixtureSeed=v.seed}
+ v.items=v.items.map(q=>{
+  if(!q?.fx){if(fixed.includes(q?.type))fixtures.set(q.id,q);return q}
+  const f=fixtures.get(q.id)
+  return f&&{...f,searched:!!q.searched,dig:+q.dig||0}
+ }).filter(Boolean)
+}
+function sendState(id){if(!my&&s)net?.send({k:s.phase==='play'?'state':'sync',v:id!=null?s:packState()},id)}
 $('connectform').onsubmit=e=>{
  e.preventDefault();let name=$('name').value.trim()
  if(!name)return
@@ -5070,7 +5585,7 @@ function receive(id,msg){
   if(k==='note')note(msg.msg,msg.fx)
   if(k==='state'||k==='sync'){
    let old=me(),phase=s.phase,init=v.seed!==s.seed||phase!=='play'
-   s=v
+   unpackState(v);s=v
    if(s.phase==='lobby'){roster();return}
    if(s.phase==='play'){
     if(init||!view){enter();capture()}
@@ -5085,6 +5600,7 @@ function receive(id,msg){
  let p=s.players.find(p=>p.id===id)
  if(!p||s.phase!=='play'||msg.seed!==s.seed)return
  if(k==='move'&&v&&!p.lost&&p.held==null&&[v.x,v.z,v.yaw].every(Number.isFinite)&&openAt(m,v.x,v.z)){
+  if(v.move&&p.hide!=null){p.hide=null;p.hideSeen=false}
   for(let key of ['x','z','yaw'])p[key]=v[key]
   for(let key of ['move','crouch','run','scanning'])p[key]=!!v[key]
   p.under=p.crouch&&waterDepth(m,s,p)>=1.24&&!p.gasp&&!p.down
@@ -5111,7 +5627,7 @@ $('again').onclick=()=>begin(s.phase==='clear')
 let torchHint=true,reelHint=true,ctrlHint=true,explored,atCell
 function enter(){
  m=sim?.m||station(s.seed,s.level);m.items=s.items;m.doors=s.doors
- explored=new Uint8Array(m.w*m.w);atCell=-1
+ explored=new Uint8Array(m.w*m.w);atCell=-1;charted=0;pulsed=false
  $('keys').classList.toggle('learned',s.level>1)
  show('caption',false)
  pitch=sel=0;keys={};chosen=[];noteUntil=0;show('modal',false);resetLook();page('play');echo=null;closePanel(false);show('chat',false);scanView=0
@@ -5120,11 +5636,13 @@ function enter(){
  note((me().copy?'Reclaim tools at the lift crate · ':'')+'Shift 0'+s.level+(s.mod?'  /  '+s.mod+' · '+modifiers[conditions.indexOf(s.mod)]:
    torchHint?'  /  The Carrier sees a bright torch from far away. F cycles dim, bright and off.':'  /  Find a yellow recorder on your map.'),'bell')
  if(s.level===1)torchHint=false
+ if(calibrate){calibrate=false;savePrefs();setTimeout(()=>{if(mode!=='play')return;menu();tab('picture');txt('optTitle','Picture check')},300)}
 }
 function results(){
  page('end');show('modal',false);show('chat',false);txt('channel','WBN-9 / ARCHIVE');$('scanlines').style.opacity='.62'
  let p=me(),won=s.phase==='win',lost=s.phase==='lost',left=!p.escaped
- txt('resulttop','SHIFT 0'+s.level+'  /  '+s.bank+'s OF '+s.quota+'s')
+ $('end').className=lost?'lost':won?'won':'clear'
+ txt('resulttop',(lost?'PLEASE STAND BY  /  ':won?'END OF TRANSMISSION  /  ':'')+'SHIFT 0'+s.level+'  /  '+s.bank+'s OF '+s.quota+'s')
  txt('result',lost?'Signal lost':won?(left?'Left behind':s.source==='reverse'?'Voices freed':'Dead air'):'Shift clear')
  txt('reason',lost?s.reason:won?(left?'The car left without you. A red light comes on above the studio door.':s.source==='reverse'?'You play the signal backwards. One by one the trapped voices say goodnight. The last voice is your own.':'You sever the feed. At the surface, the car radio switches itself to WBN-9. The voice reading tomorrow’s weather is yours.'):
   'The crew regroups on the next floor. '+(s.helmets.length?'Recover the lost helmet cams to reclaim gear.':'Everyone made it out.'))
@@ -5256,7 +5774,7 @@ function use(){
   echo=q.helmet;act('use');openPanel('echo');return
  }
  if(k==='lift'&&s.lift===0&&s.players.some(q=>!inside(q)||q.lost)){openPanel('depart');return}
- if(k==='revive'){act('help');return}
+ if(k==='revive'||k==='cache'){act('help');return}
  act('use',k==='door'&&s.override?s.code:null)
 }
 function hasHelper(p,q){
@@ -5325,13 +5843,13 @@ function step(dt,now){
  if(canLook)p.yaw+=edgeTurn*dt*1.85+((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*dt*2.4
  if(canLook)pitch=clamp(pitch+edgeTilt*dt*1.06+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.4,-1.31,1.31)
  p.scanning=free&&!!keys.Tab
- let walkFree=free&&s.time<598.15
+ let walkFree=free&&s.time<s.duration-1.85
  moveCrew(m,s,p,{f:walkFree?(keys.KeyW?1:0)-(keys.KeyS?1:0):0,r:walkFree?(keys.KeyD?1:0)-(keys.KeyA?1:0):0,crouch:free&&keys.KeyX,run:free&&(keys.ShiftLeft||keys.ShiftRight)},dt)
  if(my&&now-lastSent>42){lastSent=now;sendMove()}
  if(free&&now-lastHold>92){
   lastHold=now
   let a=action(s,m,p)
-  if(keys.KeyE&&a?.kind==='revive')act('help')
+  if(keys.KeyE&&(a?.kind==='revive'||a?.kind==='cache'))act('help')
   if(keys.KeyE&&a?.kind==='door'&&a.q.heavy&&!a.q.open)act('use')
   if(keys.KeyH&&a?.kind==='mainframe'&&!p.carry&&p.drag==null)act('drag')
  }
@@ -5415,12 +5933,23 @@ addEventListener('mousemove',e=>{
 
 
 const canvas=$('floorplan'),ctx=canvas.getContext('2d')
-// Each receiver remembers the rooms its owner has visited. An active scan
-// keeps the surveyed floor plan, while tracking the Carrier for four seconds.
+// Each receiver remembers the rooms its owner has visited. There is no
+// full floor plan: evacuation plans on hall walls chart their own wing, and
+// a scanner pulse sketches the rooms around you while it tracks the Carrier.
+let charted=0,pulsed=false
+function reveal(x,z,radius){
+ const i=cell(x),j=cell(z)
+ for(const t of m.tiles)if(Math.abs(t.i-i)<=radius&&Math.abs(t.j-j)<=radius)explored[t.i+t.j*m.w]=1
+}
 function survey(p){
  const here=cell(p.x)+cell(p.z)*m.w
- if(s.blueprint||p.scan>8){if(atCell!==-2)explored.fill(1);atCell=-2;return}
- if(atCell===-2||atCell===here||p.lost)return
+ if(s.plans.length!==charted){
+  charted=s.plans.length
+  for(const id of s.plans){const q=s.items.find(o=>o.id===id);if(q)reveal(q.x,q.z,5)}
+ }
+ if(p.scan>8&&!pulsed){pulsed=true;reveal(p.x,p.z,2)}
+ if(p.scan<=8)pulsed=false
+ if(atCell===here||p.lost)return
  atCell=here
  const room=roomID(m,p)+1
  for(const t of m.tiles){
@@ -5433,11 +5962,12 @@ function survey(p){
 function drawMap(p,noise){
  let power=p.scan>8,scale=640/m.w,unit=scale/tile
  const seen=q=>explored[cell(q.x)+cell(q.z)*m.w]
- ctx.fillStyle='#081010';ctx.fillRect(0,0,640,640)
+ ctx.fillStyle='#14130f';ctx.fillRect(0,0,640,640)
+ txt('maptitle','B0'+s.level+' EVACUATION PLAN  /  POCKET RECEIVER')
  for(let q of m.tiles){
   if(!seen(q))continue
   let z=s.zones[q.id-1]
-  ctx.fillStyle=z?.shock?'#a3392e':z?.water?'#244864':z&&!z.on?'#302833':q.id===1?'#305848':'#213535'
+  ctx.fillStyle=z?.shock?'#8e3326':z?.water?'#2a3a42':z&&!z.on?'#24211e':q.id===1?'#4a4630':'#38352b'
   ctx.fillRect(q.i*scale,q.j*scale,scale+.4,scale+.4)
  }
  for(let r of m.rooms){
@@ -5446,13 +5976,13 @@ function drawMap(p,noise){
    ctx.fillStyle='#8a7751'
    ctx.fillRect(scale*.5+(r.x-2.2)*unit,scale*.5+(r.z-2.65)*unit,unit,5.3*unit)
   }
-  ctx.fillStyle='#0e191a'
+  ctx.fillStyle='#1d1b16'
   for(let o of r.blocks)ctx.fillRect((o.x-o.w/2)*unit+scale*.5,(o.z-o.d/2)*unit+scale*.5,o.w*unit,o.d*unit)
  }
  ctx.fillStyle='#56b3b3'
  for(let v of m.walls){
   if(!seen(v))continue
-  ctx.fillStyle=v.glass?'#75cec4':'#071011'
+  ctx.fillStyle=v.glass?'#a9c3b6':'#0a0907'
   ctx.fillRect((v.x-v.w*.5)*unit+scale*.5,(v.z-v.d*.5)*unit+scale*.5,Math.max(2,v.w*unit),Math.max(2,v.d*unit))
  }
  function glyph(q,t,col,dy=0,size=20){
@@ -5461,7 +5991,7 @@ function drawMap(p,noise){
  }
  for(let q of m.rooms){
   if(!seen(q))continue
-  glyph(q,q.id?q.name:'L','#e6f0e8',-scale*.84,q.id?Math.max(13,Math.floor(scale*.57)):20)
+  glyph(q,q.id?q.name:'L','#e4dac2',-scale*.84,q.id?Math.max(13,Math.floor(scale*.57)):20)
   if(waterDepth(m,s,q)>1.24)glyph(q,'≈','#95defc',scale*.85)
  }
  for(let q of s.doors)if(!q.open&&seen(q))glyph(q,q.axis==='x'?'│':'―',q.heavy?'#ff5544':'#be8e64')
@@ -5471,13 +6001,18 @@ function drawMap(p,noise){
   if(o.type==='gear')glyph(o,'+','#79f9ee')
   if(o.type==='source')glyph(o,'⊗','#ff6856',0,25)
  }
+ for(const o of s.items){
+  if(o.type==='plan'&&seen(o))glyph(o,'▤','#e9c46a',0,18)
+  if(o.type==='cache'&&s.marks.includes(o.id)){glyph(o,'◎','#ffd475',0,26);glyph(o,o.tape?.master?'MASTER':'TAPE','#ffd475',scale*.42,12)}
+ }
  if(power)glyph(s.beast,'◆','#ff5544',0,25)
  for(let q of s.pings)glyph(q,'!',q.color,0,26)
  for(let q of s.players)if(!q.lost)glyph(q,q.down?'×':q.id+1,ink[q.id],0,24)
  ctx.save();ctx.translate(p.x*unit+scale*.5,p.z*unit+scale*.5);ctx.rotate(-p.yaw)
- ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(7,-13);ctx.lineTo(-7,-13);ctx.fill();ctx.restore()
- for(let i=0;i<noise*160;i++){ctx.fillStyle='#a7ecda35';ctx.fillRect(0,Math.random()*640,640,1)}
- txt('scaninfo',!p.kit.includes('Scanner')?'No scanner · lift crate has spares':!p.energy?'No battery · floor plan only':power?'Active pulse · Space closes map':p.scan>0?'Charging · '+Math.ceil(p.scan)+'s':'Space · loud full scan')
+ ctx.fillStyle='#e94333';ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(7,-13);ctx.lineTo(-7,-13);ctx.fill();ctx.restore()
+ ctx.textAlign='left';ctx.fillStyle='#e94333';ctx.font='15px Plex';ctx.fillText('▲ YOU ARE HERE',14,626)
+ for(let i=0;i<noise*160;i++){ctx.fillStyle='#d9cfb430';ctx.fillRect(0,Math.random()*640,640,1)}
+ txt('scaninfo',(!p.kit.includes('Scanner')?'No scanner · lift crate has spares':!p.energy?'No battery · memory only':power?'Pulse · nearby rooms and the Carrier':p.scan>0?'Charging · '+Math.ceil(p.scan)+'s':'Space · loud pulse')+' · ▤ plans chart a wing · ◎ logged tapes')
 }
 function hud(now){
  let p=me(),id=roomID(m,p),zone=s.zones[id],risk=Math.max(0,1-dist(p,s.beast)/15),reduce=$('reduce').checked
@@ -5492,7 +6027,7 @@ function hud(now){
  if(panel&&panel!=='tune')renderPanel()
  if(p.move&&performance.now()>noteUntil)lastNoise='steps'
  let eye=p.lost?s.players.find(t=>!t.down)||p:p
- view.render(s,eye,Math.min(.1,(now-stale)/1000),{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under})
+ view.render(s,eye,Math.min(.1,(now-stale)/1000),{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under,gamma:1.45-+$('bright').value/100})
  stale=now
  $('damage').style.background=p.down?'radial-gradient(transparent,#65000088)':p.under?'#00697e99':flash?'rgba(255,246,213,'+flash*(reduce?.14:.64)+')':'transparent'
  $('scanlines').style.opacity=reduce?.2:.43+.55*risk
@@ -5500,7 +6035,7 @@ function hud(now){
  
  $('hud').style.textShadow=!reduce&&risk>.12?risk*3+'px 0 #f3180499, -'+risk*3+'px 0 #1eefff88, 1px 2px 3px black':''
  let obj=s.bank<s.quota?'Airtime  '+s.bank+' / '+s.quota+'s':s.level===3&&!s.source?'Resolve the source · MAST':s.lift<0?'Call lift · side panel':s.lift>0?'Hold out · '+Math.ceil(s.lift)+'s':'Car here · depart at panel'
- txt('objective',s.time>598.2?'Descending  /  B0'+s.level:obj)
+ txt('objective',s.time>s.duration-1.8?'Descending  /  B0'+s.level:obj)
  txt('sector','0'+s.level+'  /  '+roomAt(m,p)+(id>0?'  ·  G'+(m.rooms[id].sector+1):''))
  txt('timer',clock(Math.ceil(s.time)))
  html('party',s.players.map(t=>'<div style="color:'+ink[t.id]+'">'+(t.id+1)+' '+esc(t.name)+(t.lost?' × LOST':t.down?' + DOWN':t.carry?' ▪ '+t.carry.value+'s':'')+(t.speaking>0?' )))':'')+'</div>').join(''))
@@ -5509,6 +6044,7 @@ function hud(now){
  txt('kit',hand?(hand.live?'LIVE ':'')+titles[hand.type]+' · '+hand.grade+'  [P] Play  [T] Drop':(gear?'['+(sel+1)+'] '+gear:'Empty')+'   [I] Pack '+p.bag.length+'/6')
  $('bar').firstElementChild.style.width=100*(p.under?p.breath/12:p.stamina/6)+'%'
  txt('landmark',id>0?m.rooms[id].landmark.toUpperCase():'')
+ $('battery').style.setProperty('--e',Math.max(0,p.energy)/100);$('battery').classList.toggle('low',p.energy<20)
  txt('stance',p.under?'AIR '+Math.ceil(p.breath)+'s':Math.ceil(p.energy)+'% · '+(heavy(p)?'HANDS FULL':['DARK','DIM','BRIGHT'][p.light])+' · '+p.bag.filter(q=>q==='Flash').length+' FLASH')
  // The darkness on the walk back is deliberate. Say why the first time.
  if(reelHint&&p.carry&&heavy(p)&&now>noteUntil){reelHint=false;note('Reels take both hands · lamp off until you set it down with T');noteUntil=now+6500}
@@ -5517,6 +6053,9 @@ function hud(now){
  let message=p.lost?'Lost signal · F flickers TVs · voice via radio':p.down?'Crawl to crew · '+Math.ceil(p.bleed)+'s · F wave light'+(p.revive?' · recovering '+Math.floor(p.revive/1.8*100)+'%':''):p.drag!=null?'H · Set teammate down':a?(a.kind==='revive'?a.label:(a.q.heavy&&!a.q.open&&!s.override?'':'[E]  ')+a.label):zone?.shock&&inWater?'Live water!':p.carry?'Return to lift to bank '+p.carry.value+'s':inside(p)?s.level===3&&!s.source&&s.bank>=s.quota?'Locate MAST · Tab Map':s.bank>=s.quota?'Find the CALL panel on the side wall':'WASD Move  ·  E Interact  ·  Tab Map':''
  if(p.down&&s.selfRevive)message='Self-revive in '+Math.max(1,Math.ceil(3-p.revive))+'s · once per shift'
  html('use',message&&!panel?'<span>'+esc(message)+'</span>':'')
+ const hid=p.hide!=null&&s.items.find(q=>q.id===p.hide)
+ document.body.classList.toggle('locker',!!hid&&hid.spot==='locker')
+ document.body.classList.toggle('desk',!!hid&&hid.spot==='desk')
  let warning=zone?.arming>0&&inWater?'Clear the water · live in '+Math.ceil(zone.arming)+'s':zone?.shock&&inWater?'Live water · '+Math.ceil(zone.shock)+'s':s.sweep>0&&p.channel&&p.lock===p.channel?'Radio sweep · C to retune · '+Math.ceil(s.sweep):s.beast.mode==='transmit'?'Transmission · radios offline':now<noteUntil?notice:zone&&!zone.on?'Grid offline · restore at breaker':''
  const pursued=awake&&b.mode==='hunt'&&b.target===p.id
  const nearby=awake&&dist(p,b)<11
@@ -5527,7 +6066,7 @@ function hud(now){
  if(!p.lost&&!p.down&&(pursued||nearby)&&!(zone?.arming>0&&inWater)&&!(zone?.shock&&inWater)&&!s.sweep)
   warning=(pursued?seen?'The Carrier sees you':'It knows where you are':'Antenna rattle nearby')+(tune?' · Q to break away':s.level===1?' · Break line of sight':'')
  html('notice',warning&&(!panel||panel==='tune')?'<span>'+esc(warning)+'</span>':'')
- if(s.time>598.2&&inside(p)&&!panel)html('use','<span>WBN-9 &nbsp; / &nbsp; SERVICE LIFT &nbsp; · &nbsp; ↓ 0'+s.level+'</span>')
+ if(s.time>s.duration-1.8&&inside(p)&&!panel)html('use','<span>WBN-9 &nbsp; / &nbsp; SERVICE LIFT &nbsp; · &nbsp; ↓ 0'+s.level+'</span>')
  let mapOpen=!panel&&!p.lost&&(keys.Tab||now<scanView&&p.scan>8)
  show('map',!!mapOpen)
  if(mapOpen)drawMap(p,risk)
@@ -5542,7 +6081,19 @@ function hud(now){
   for(let q of s.items)if(dist(p,q)<5&&sight(m,p,q)){
    let surface=waterDepth(m,s,q)
    if(q.type==='chalk')tag(q,q.text,'white',.35+surface)
-   if(q.type==='gear'||q.type==='helmet'||q.type==='tape')tag(q,q.gear||titles[q.type],'#a4fff1',.82+surface)
+   const sunk=surface>.35&&p.light<2
+   if((q.type==='gear'||q.type==='helmet'||q.type==='tape')&&!sunk)tag(q,q.gear||titles[q.type],'#a4fff1',.82+surface)
+  }
+  // The bright beam picks out drawer labels, log cards and plans ahead.
+  const ahead=q=>{const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;return -(dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw))/d>.9}
+  for(let q of s.items){
+   if(q.type==='cache'&&s.marks.includes(q.id)&&dist(p,q)<9&&sight(m,p,q))tag(q,'◎ '+(q.tape?.master?'MASTER REEL':'TAPE'),'#ffd475',1.3)
+   else if(p.light===2&&dist(p,q)<8&&ahead(q)&&sight(m,p,q)){
+    if(q.type==='cache'&&!q.searched)tag(q,q.label,'#d9cfb4',1.15)
+    if(q.type==='note')tag(q,'LOG CARD','#d9cfb4',.9)
+    if(q.type==='plan')tag(q,'EVACUATION PLAN','#e9c46a',1.9)
+    if(q.type==='hide')tag(q,q.spot==='desk'?'UNDER DESK':'LOCKER','#9fb7b0',q.spot==='desk'?.5:1.3)
+   }
   }
  }
  html('markers',markers)
