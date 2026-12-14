@@ -92,9 +92,10 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--red);flex-shrink:
 #messages{overflow-wrap:anywhere}
 #chat{pointer-events:auto}
 #markers>span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:.95em;padding:2px 6px;background:#02090880}
-#map{width:min(78vh,87vw);padding:2vh}
-#floorplan{width:min(65vh,76vw);display:block;margin:1vh auto}
+#map{width:min(91vw,max(550px,78vh));padding:2vh;max-height:94vh}
+#floorplan{width:min(65vh,76vw,calc(94vh - 130px));display:block;margin:1vh auto}
 #hud:has(#map:not([hidden])) :is(#notice,#caption,#dot,#use){visibility:hidden}
+@media(max-width:990px){#hud:has(#map:not([hidden])) :is(#gameinfo,#gear,#controls){visibility:hidden}}
 #map p{font:inherit;margin:.5em 0 0}
 #drawer{position:fixed;inset:0;z-index:6}#drawer.camera{background:none;backdrop-filter:none;align-items:end;padding-bottom:5vh}
 #drawer.camera>div{padding:15px}
@@ -154,7 +155,7 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--red);flex-shrink:
 #landmark{font-size:.78rem;letter-spacing:.16em;opacity:.9;margin:.12rem 0 .33rem}#landmark:empty{display:none}
 
 /* Hiding: dark slats across the view in a locker, a low dark frame under a desk. */
-#hideview{position:fixed;inset:0;pointer-events:none;display:none;z-index:2}
+#hideview{position:fixed;inset:0;pointer-events:none;display:none;z-index:-1}
 body.locker #hideview{display:block;background:
  linear-gradient(90deg,#000 0 18%,transparent 34% 66%,#000 82%),
  repeating-linear-gradient(180deg,#000 0 26px,rgba(0,0,0,.55) 30px,transparent 34px 46px,#000 52px)}
@@ -176,7 +177,7 @@ nav button:hover:enabled::before,nav button:focus-visible::before{content:'';pos
 #options{display:flex;flex-direction:column}
 #options .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 12px}
 #options .tabs button{min-height:36px;font-size:.74rem;letter-spacing:.12em;padding:0 6px;justify-content:center;background:#0a1313;border-color:#def3ed24;color:#a9b6b2;margin:0;width:auto}
-#options .tabs button.on{background:#e94333;color:#fff;border-color:transparent}
+#options .tabs button.on{background:#b53327;color:#fff;border-color:transparent}
 #options .pane{min-height:250px}
 #options .pane>button,#options .actions>button{width:100%;margin:8px 0}
 #options .actions{border-top:1px dashed #def3ed2e;margin-top:10px;padding-top:6px}
@@ -213,7 +214,7 @@ input[type=range]::-moz-range-thumb{width:9px;height:24px;background:#f6efe2;bor
 /* Alerts arrive as an emergency crawl. */
 #hud #notice{top:9vh}
 #notice span{background:linear-gradient(90deg,#4d0b06eb,#1c0605e0);border:0;border-left:4px solid var(--red);color:#ffeadf;padding:7px 16px 7px 10px}
-#notice span::before{content:'WBN-9 ALERT';font:.7em Plex;letter-spacing:.2em;background:var(--red);color:#fff;padding:2px 6px;margin-right:12px;vertical-align:1px}
+#notice span::before{content:'WBN-9 ALERT';font:.7em Plex;letter-spacing:.2em;background:#b53327;color:#fff;padding:2px 6px;margin-right:12px;vertical-align:1px}
 #use span{border-color:#eaf6f255;background:#030707e0}
 /* The map reads as a photocopied evacuation plan. */
 #map{background:#15140f;border-color:#d9cfb455}
@@ -224,7 +225,30 @@ input[type=range]::-moz-range-thumb{width:9px;height:24px;background:#f6efe2;bor
 #end .bars{height:9px;margin:0 0 18px;opacity:.85}
 #end.lost .bars{filter:grayscale(1) brightness(.55)}
 #end.lost h2{color:#f0e6d8;text-shadow:3px 0 #e9433366,-3px 0 #25878c55}
-@media (prefers-reduced-motion:reduce){#cover::after,#rec b,#battery.low i{animation:none}nav button::before{display:none}}
+body.reduce #rec b,body.reduce #battery.low i{animation:none}
+body.reduce #cover::after,body.reduce nav button::before{display:none}
+#modal :is(button,input,select,summary):focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+#modal article:has(#options:not([hidden])){max-height:94vh;padding:clamp(12px,2.2vh,24px)}
+@media(max-height:790px){
+ #options h2{margin:4px 0 10px;font-size:2rem}
+ #options .actions{display:flex;gap:8px}
+ #options .actions>button{margin:3px 0;padding:0 6px;font-size:.75rem;min-height:38px;justify-content:center}
+ #options .actions svg{display:none}
+}
+@media(max-height:550px){
+ #map .kicker,#map p{font-size:11px}
+ #modal article:has(#options:not([hidden])) #close{top:4px;right:10px;height:32px;min-height:32px;width:32px}
+ #options .kicker{display:none}
+ #options h2{font-size:1.4rem;margin:0}
+ #options .tabs{margin-bottom:4px}
+ #options .tabs button{min-height:28px}
+ #options label.patch{padding:3px 8px 6px;margin:4px 0;gap:3px 8px}
+ #options .pane{min-height:0}
+ #testcard{padding:4px 8px}
+ #testcard .bars,#testcard .steps i{height:16px}
+ #testcard .steps{margin:5px 0}
+ #options .actions{margin-top:5px;padding:2px 0}
+}
 </style></head>
 <body>
 <div id="scene"></div><div id="cover"></div><div id="shade"></div>
@@ -267,12 +291,12 @@ input[type=range]::-moz-range-thumb{width:9px;height:24px;background:#f6efe2;bor
 <div id="timer"></div><div id="dot"></div><div id="notice"></div><div id="caption" hidden></div><div id="markers"></div>
 <div id="hideview"></div><div id="use"></div><div id="gear"><span id="kit"></span><div id="bar"><div></div></div><small id="stance"></small><div id="battery" aria-hidden="true"><i></i></div></div>
 <div id="controls"><div id="talk"></div><span id="keys"></span></div>
-<div id="map" hidden><div class="kicker" id="maptitle">EVACUATION PLAN / POCKET RECEIVER</div><canvas width="640" height="640" id="floorplan"></canvas><div class="legend"><b>L</b> Lift &nbsp; <span class="gold">◎ Logged tape</span> &nbsp; <span class="gold">▤ Plan</span> &nbsp; <span class="cyan">+ Gear</span> &nbsp; <span class="danger">◆ Carrier</span></div><p id="scaninfo"></p></div>
+<div id="map" hidden><div class="kicker" id="maptitle">EVACUATION PLAN / POCKET RECEIVER</div><canvas width="640" height="640" id="floorplan"></canvas><div class="legend"><b>L</b> Lift &nbsp; <span class="gold">◎ Logged tape &nbsp; ■ Recording &nbsp; ▤ Plan</span> &nbsp; <span class="cyan">+ Gear</span> &nbsp; <span class="danger">◆ Carrier</span></div><p id="scaninfo"></p></div>
 <div id="tuner" hidden><div class="kicker" id="deck"></div><canvas width="420" height="120" id="tracking" hidden></canvas><h3 id="freq"></h3><div class="track"><div id="band"></div><div id="needle"></div></div><div id="matching"></div><p id="tunehint"></p></div>
 </div>
 <div id="drawer" hidden><div id="contents"></div></div>
 <div id="log" hidden><div id="messages"></div><form id="chat" hidden><input id="msg" maxlength="84" placeholder="Transmit to crew" autocomplete="off"></form></div>
-<div id="modal" hidden><article>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-label="Station menu"><article>
 <button id="close" class="icons" aria-label="Close" data-i="close"></button>
 <div id="manual" hidden><div class="kicker">WBN-9 &nbsp; / &nbsp; FIELD MANUAL</div><h2>Recovery orders</h2>
 <p>Three shifts, one floor each, twelve minutes per shift. Split supplies in the lift. Each operator starts with three belt tools, a flash and a glowstick. Return belt tools or claim spares at the crate. Batteries power your lamp, radio and scanner together. Mic access and voice echoes are separate opt-ins under Settings. Follow signs to the studio, tune a yellow machine and bring its tape into the lift to bank the airtime. Everyone can do every job.</p>
@@ -283,8 +307,8 @@ input[type=range]::-moz-range-thumb{width:9px;height:24px;background:#f6efe2;bor
 <h3>Call out landmarks</h3><p>Your display names a landmark in each room. The control room overlooks the studio through glass. The Carrier can see your light through the windows and must travel around them to reach you. On the map, thin teal lines mark glass and gold marks the pump catwalk. A teammate can stay dry on the catwalk during a power surge. The studio floor is lower than the hall and floods first.</p>
 <h3>Watch the water</h3><p>The corner breakers affect every room on the same grid. Restoring power takes a fuse. Get out of the water within three seconds. Flooded rooms then stay electrified for six seconds. Lure the Carrier in to stun it. The pumps drain the whole floor by almost a metre, then need a minute to prime. Hold crouch in deep water to hide until you need air. Dropped tapes lose quality in water.</p>
 <h3>Work in pairs</h3><p>On later shifts, hold E together on heavy doors or use an override learned from a recording. At a mainframe, one player holds H while the other threads the reel. In the control room, check cameras and broadcast a decoy. No one needs to stay there.</p>
-<h3>Stay quiet</h3><p>The Carrier walks. It only runs at someone it can see up close, and it searches for a while after losing you. A torch on bright can be seen from far away. Hide in a locker or under a desk with E, but not while it is watching you. Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Rising static, stuttering lights, glitching screens and creaks in the ducts mean it is near. Dark vocal booths block sound.</p>
-<h3>Get out</h3><p>Walk up to the side panel in the lift once you meet quota. The bell calls the Carrier. Survive 25 seconds, then use the panel again. Only people inside get out. Downed crew can crawl, whisper and wave a light. If your signal is lost, press F to flicker the screens. Left-behind crew return next shift, but their gear stays in a helmet recording. Anyone left on the final floor misses the ending.</p>
+<h3>Stay quiet</h3><p>The Carrier walks. It only runs at someone it can see up close, and it searches for a while after losing you. A torch on bright can be seen from far away. Hide in a locker or under a desk with E, but not while it is watching you, and not once the water rises over it. Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Rising static, stuttering lights, glitching screens and creaks in the ducts mean it is near. Dark vocal booths block sound.</p>
+<h3>Get out</h3><p>Step through the hazard stripe into the lift car and use the side panel once you meet quota. The bell calls the Carrier. Survive 25 seconds, then use the panel again. Only people inside get out. Downed crew can crawl, whisper and wave a light. If your signal is lost, press F to flicker the screens. Left-behind crew return next shift, but their gear stays in a helmet recording. Anyone left on the final floor misses the ending.</p>
 <h3>First shift</h3><p>The floors are big. Mark your route with chalk, read the plans, and keep the lift in mind. While tuning you can look around and press Q to break away. A bright lamp gives away your position.</p>
 <p>Solo operators get one automatic revive per shift. If the crew goes down, choose Retry to return to the start of that shift. Your earlier shifts are safe.</p>
 <h3>Controls</h3><div id="bindings"></div>
@@ -325,10 +349,10 @@ pa4  /  1272-135031-0003  /  John Rose  /  Tik-Tok of Oz
 ten  /  1272-141231-0016  /  John Rose  /  Planet of the Damned
 </p></details></div>
 <div id="options" hidden><div class="kicker">WBN-9 &nbsp; / &nbsp; ENGINEERING PATCH SHEET</div><h2 id="optTitle">Settings</h2>
-<div class="tabs" role="tablist"><button data-tab="picture" role="tab">01 Picture</button><button data-tab="sound" role="tab">02 Sound</button><button data-tab="controls" role="tab">03 Controls</button><button data-tab="voice" role="tab">04 Voice</button></div>
+<div class="tabs" role="tablist" aria-label="Settings"><button data-tab="picture" role="tab">01 Picture</button><button data-tab="sound" role="tab">02 Sound</button><button data-tab="controls" role="tab">03 Controls</button><button data-tab="voice" role="tab">04 Voice</button></div>
 <div class="pane" data-pane="picture">
-<div id="testcard" aria-hidden="true"><div class="bars"></div><div class="steps"><i></i><i></i><i></i><i></i></div><small>Raise brightness until the second square is just visible. The first should stay black.</small></div>
-<label class="patch"><span>Brightness</span><output id="brightOut"></output><input id="bright" type="range" min="0" max="90"></label>
+<div id="testcard"><div class="bars"></div><div class="steps"><i></i><i></i><i></i><i></i></div><small id="pictureHelp">Raise brightness until the second square is just visible. The first should stay black.</small></div>
+<label class="patch"><span>Brightness</span><output id="brightOut"></output><input id="bright" aria-describedby="pictureHelp" type="range" min="0" max="90"></label>
 <label class="patch"><span>Render resolution</span><select id="quality"><option value="0.55">Low</option><option value="0.8">Medium</option><option value="1">High</option></select></label>
 <label class="check"><input type="checkbox" id="reduce"> Reduce flicker and camera bob</label>
 </div>
@@ -369,6 +393,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 // Shared shift simulation. Positions use metres, time uses seconds.
 const coords=(x,z)=>({x,z}), dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),clamp=(x,l,h)=>Math.max(l,Math.min(h,x))
 const ink=['#6ae3d7','#ffae52','#bda2ff','#efe687'],tile=2.65,dirs=[[1,0],[-1,0],[0,1],[0,-1]]
+// Steel car nested inside the original lift pad. Hall thresholds stay put.
+const carHalf=2.36,carGate=1.16,carStop=carHalf+.54
 const names=['LIFT','STUDIO','ARCHIVE','PUMPS','CONTROL','BOOTH','SOUND','RECORDS','EDIT','INTAKE','STORAGE','STAGE','POWER','RELAY','OFFICE','TUNNEL','STUDIO B','MIX','LOADING','ARCHIVE B','REELS','VENT','FOLEY','VAULT','MAST']
 const cell=x=>Math.round(x/tile),grid=(a)=>coords(cell(a.x),cell(a.z)),world=(x,z)=>coords(x*tile,z*tile)
 const pick=a=>a[Math.floor(Math.random()*a.length)]
@@ -602,7 +628,16 @@ function roomLayout(room,r){
  const cabinet=(x,z,w,d)=>block('cabinet',x,z,w,d,2.04)
  for(let k of [-1,1]){
   switch(i){
-   case 0:break
+   case 0:{
+    const w=carHalf-carGate,c=(carHalf+carGate)/2
+    if(k<0){
+     block('car',0,-carHalf,carHalf*2+.18,.18,3)
+     block('car',-carHalf,0,.18,carHalf*2,3)
+    }
+    block('car',k*c,carHalf,w,.18,3)
+    block('car',carHalf,k*c,.18,w,3)
+    break
+   }
    case 1:
     block('mic',k*1.76,2.96,.39,.39,1.68)
     wall(k*1.58,-1.81,.58,1.10);break
@@ -655,13 +690,16 @@ function terrainVertex(m,r,X,Z){
  return 0
 }
 // Rooms sit at their own level. Halls ramp or step between two levels.
-function floorY(m,x,z){
+function floorY(m,x,z,treads=false){
  const i=cell(x),j=cell(z),id=m.g[j]?.[i]
  if(id<0){
   const h=m.ramps?.[j*m.w+i]
   if(!h)return 0
   const u=clamp((h.axis==='x'?x/tile-i:z/tile-j)+.5,0,1)
-  return h.y0+(h.y1-h.y0)*u
+  // Smooth the camera along the slope, but place water and objects on
+  // the physical top face of each stair.
+  const surface=treads&&h.stairs?clamp(Math.floor(u*4)+(h.y1>h.y0?1:0),0,4)/4:u
+  return h.y0+(h.y1-h.y0)*surface
  }
  let r=m.rooms[id-1]
  return r?(r.y||0)+terrainVertex(m,r,x-r.x,z-r.z):0
@@ -670,9 +708,9 @@ function lowest(r){return (r.y||0)+(r.floor==='stage'?-.46:r.floor==='pit'?-.9:0
 // One waterline per floor. A room's depth is measured at its lowest point.
 function soak(m,s){for(let i=0;i<s.zones.length;i++)s.zones[i].water=Math.max(0,+(s.waterline-lowest(m.rooms[i])).toFixed(3))}
 function waterDepth(m,s,p){
- return Math.max(0,(s.waterline??-9)-floorY(m,p.x,p.z))
+ return Math.max(0,(s.waterline??-9)-floorY(m,p.x,p.z,true))
 }
-function inside(a){return Math.abs(a.x-tile*2)<3.88&&Math.abs(a.z-tile*2)<3.88}
+function inside(a){return Math.max(Math.abs(a.x-tile*2),Math.abs(a.z-tile*2))<carHalf}
 function inBayWall(m,x,z,pad=0,through=false){
  const c=m.studio
  if(z<c.z+3.84-pad||z>c.z+9.42+pad||Math.abs(x-c.x)>4.06+pad)return false
@@ -816,7 +854,7 @@ const belt=['Flashlight','Scanner','Walkie']
 const equipment=['Battery','Flash','Fuse','Glowstick','Chalk','Headphones','Lead case','Waders','Recorder']
 const machine=['radio','reel','vhs','mainframe']
 function airtime(q,clean){return Math.round(({radio:65,reel:105,vhs:85,mainframe:145})[q.type]*(clean?1:.54)*(q.live?1.8:1))}
-const titles={radio:'Radio receiver',reel:'Reel-to-reel',vhs:'VHS deck',mainframe:'Mainframe archive',helmet:'Helmet camera',gear:'Supply',crate:'Split supplies',lift:'Call lift',breaker:'Breaker',pa:'Camera desk',pump:'Drain sector',source:'Signal source',tape:'Take recording',cassette:'Cassette',cache:'Search',note:'Log card',plan:'Evacuation plan',hide:'Hide'}
+const titles={radio:'Radio receiver',reel:'Reel-to-reel',vhs:'VHS deck',mainframe:'Mainframe archive',helmet:'Helmet camera',gear:'Supply',crate:'Split supplies',lift:'Call lift',breaker:'Breaker',pa:'Camera desk',pump:'Drain floor',source:'Signal source',tape:'Take recording',cassette:'Cassette',cache:'Search',note:'Log card',plan:'Evacuation plan',hide:'Hide'}
 const stories=[
  ['We moved the midnight show below ground. The humming followed.','The children on the weather line are reading tomorrow’s forecast.','Nobody was in the booth when the host said goodnight.'],
  ['The flood reached the transmission coils at 02:16. Every microphone opened.','We cut the power. The signal switched to the voices on our rescue channel.','It built a body from the mast and came looking for the engineers.'],
@@ -832,7 +870,7 @@ function spawn(p){
  Object.assign(p,{x:tile*2-1+(p.id%2)*2,z:tile*2+1-Math.floor(p.id/2)*2,yaw:0,crouch:false,run:false,light:1,move:false,
   down:false,lost:false,carry:null,immune:5,flash:0,speaking:0,radio:false,pulse:0,scan:0,help:0,revive:0,channel:1,
   energy:100,under:false,breath:12,gasp:false,drag:null,held:null,caseOn:false,stamina:6,exhausted:false,bleed:50,escaped:false,work:0,signal:0,fragments:[],marked:0,
-  gate:null,lock:0,scanning:false,paWait:0})
+  gate:null,lock:0,scanning:false,paWait:0,hide:null,hideSeen:false,helpTarget:null,rattle:0})
 }
 // Prefer a wall or the end of an aisle. Face the controls toward a doorway
 // with a clear view of the dial and space in front to operate the machine.
@@ -925,7 +963,7 @@ function newShift(players,level,seed,prev,condition,attempt=0){
   while(count++<players.length)crate.push(tool)
  }
  crate.push(...[['Waders','Headphones','Lead case','Recorder','Chalk','Fuse','Battery','Fuse'],['Waders','Recorder','Chalk','Fuse','Fuse'],['Chalk','Fuse','Fuse']][level-1])
- add(m.lift,'crate',0,-2.6);add(m.lift,'lift',-2.95)
+ add(m.lift,'crate',0,-carHalf+.64);add(m.lift,'lift',-carHalf+.32)
  add(m.rooms[3],'pump');add(m.rooms[4],'pa')
  if(level===3)add(m.rooms.at(-1),'source')
  let zones=m.rooms.map(()=>({on:true,water:0,shock:0}))
@@ -981,9 +1019,13 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  for(const [k,c] of hidden.entries()){
   const room=m.rooms[c.room],d=dist(room,m.lift)
   const near=sh.filter(q=>q!==room&&dist(q,m.lift)<d-6)
-  const at=c.tape.master&&m.rooms[4]!==room?m.rooms[4]:near[Math.floor(r()*near.length)]||sh.find(q=>q!==room)
+  let at=c.tape.master&&m.rooms[4]!==room?m.rooms[4]:near[Math.floor(r()*near.length)]||sh.find(q=>q!==room)
+  // A far control room is a poor lead. For a tape in the first room,
+  // leave its card near that room's entrance instead of across the floor.
+  if(dist(at,m.lift)>=dist(c,m.lift))at=near.find(q=>dist(q,m.lift)<dist(c,m.lift))||room
   const text=(c.tape.master?'MASTER REEL':'TAPE '+k)+' · filed in '+room.name+' · '+c.label
-  add(at,'note',0,0,{text,target:c.id})
+  const door=at===room?closest(room.entries,m.lift):null
+  add(at,'note',door?clamp(door.x-at.x,-2.85,2.85):0,door?clamp(door.z-at.z,-2.85,2.85):0,{text,target:c.id})
  }
  // Hiding places: a locker or the space under a desk in most rooms that have one.
  for(const room of shuffle(m.rooms.slice(1),r)){
@@ -1030,8 +1072,9 @@ function newShift(players,level,seed,prev,condition,attempt=0){
   if(jams>=level||d.heavy)continue
   const tile=cell(d.z)*m.w+cell(d.x),link=m.links.find(l=>l.tiles.includes(tile))
   if(!link||link.A===0||link.B===0||bridge(link))continue
-  const a=m.rooms[link.A],b=m.rooms[link.B],farther=dist(a,m.lift)>dist(b,m.lift)?a:b
-  d.oneway=Math.sign(farther[d.axis]-d[d.axis]);d.open=false;jams++;jammed.add(link)
+  // Measure from the hall itself. The centre of an L-shaped room can
+  // be on the near side of the door even when its entrance is farther.
+  d.oneway=Math.sign(d[d.axis]-m.lift[d.axis]);d.open=false;jams++;jammed.add(link)
  }
  // Sample a distant room for each floor. Keep the first recording sites
  // clear, and don't let the sleeping body clip through a deck or a wall.
@@ -1049,6 +1092,7 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  return new Simulation(state,m,checkpoint)
 }
 function closest(list,p,limit=Infinity){let best=null;for(let x of list){let d=dist(p,x);if(d<limit){limit=d;best=x}}return best}
+const hideLimit=.5
 function action(s,m,p){
  if(p.down||p.lost)return null
  if(p.hide!=null){const h=s.items.find(i=>i.id===p.hide);if(h)return {kind:'hide',q:h,label:'Leave the '+h.spot}}
@@ -1061,14 +1105,14 @@ function action(s,m,p){
  let nearby=s.items.filter(i=>!['chalk','glow','decoy','husk'].includes(i.type)&&!(i.type==='cache'&&i.searched)&&dist(i,p)<2.12&&sight(m,p,i))
  let usable=nearby.filter(i=>i.type==='gear'?(!p.bag||p.bag.length<6):i.type==='tape'||i.type==='helmet'?free:true)
  let o=closest(usable,p)
- if(d&&(!d.open||!o||!['gear','tape'].includes(o.type)||dist(p,o)>1.15))
+ if(d&&(!d.open||!o||!['gear','tape','plan'].includes(o.type)||dist(p,o)>1.15))
   return {kind:'door',q:d,label:d.open?'Close door':d.oneway&&Math.sign(p[d.axis]-d[d.axis])!==d.oneway?'Jammed · opens from the other side':d.heavy?(s.override?'Use override '+s.code:'Hold E together · heavy door'):'Open door'}
  if(!o)o=closest(nearby,p)
  if(!o)return null
  let kind=o.type,label=titles[kind]
  if(kind==='gear')label=p.bag?.length>=6?'Pack full · G drops selected item':'Take '+o.gear
  if(!free&&(kind==='tape'||kind==='helmet'))label='Hands full · put down your load'
- if(kind==='lift')label=s.lift<0?'Call elevator':s.lift>0?'Arriving in '+Math.ceil(s.lift)+'s':'Depart with crew inside'
+ if(kind==='lift')label=s.lift<0&&s.bank<s.quota?'Lift locked · bank '+Math.ceil(s.quota-s.bank)+'s more':s.lift<0&&s.level===3&&!s.source?'Lift locked · resolve the source at the mast':s.lift<0?'Call elevator':s.lift>0?'Arriving in '+Math.ceil(s.lift)+'s':'Depart with crew inside'
  if(kind==='breaker')label='Grid '+(o.sector+1)+(s.zones[roomID(m,o)].on?' · switch off':' · restore with fuse')
  if(machine.includes(kind)&&!s.zones[roomID(m,o)].on)label='No power · repair grid'
  if(kind==='mainframe')label+=' · partner hold H'
@@ -1077,6 +1121,7 @@ function action(s,m,p){
  if(kind==='plan')label='Read evacuation plan'
  if(kind==='hide')label=s.players.some(t=>t!==p&&t.hide===o.id)?'Taken':o.spot==='desk'?'Hide under the desk':'Hide in the locker'
  if(kind==='hide'&&!free)label='Hands full · put down your load'
+ if(kind==='hide'&&waterDepth(m,s,o)>hideLimit)label='Flooded · drain the floor before hiding'
  return {kind,q:o,label}
 }
 function isDry(p){return has(p,'Waders')}
@@ -1098,7 +1143,7 @@ function moveCrew(m,s,p,i,dt){
 function req(s){return s.bank+s.players.reduce((a,p)=>a+(!p.lost&&inside(p)&&p.carry?p.carry.value:0),0)}
 function unlocked(s){return [1,2,3].every(i=>s.knowledge.some(k=>k.startsWith(i+'.')))}
 function cue(s,t){
- return stories[t.level-1][t.story]+' '+['Override for heavy doors is '+s.code+'.','Spare fuses in '+s.fuseRooms.join(', ')+'.','Master reel location marked on the map.','Kill your lamp and crouch in the booth. It listens at the glass.'][t.info]
+ return stories[t.level-1][t.story]+' '+['Override for heavy doors is '+s.code+'.','Spare fuses in '+s.fuseRooms.join(', ')+'.',s.items.some(q=>q.type==='cache'&&!q.searched&&q.tape?.master)?'Master reel location marked on the map.':'Master reel already found.','Kill your lamp and crouch in the booth. It listens at the glass.'][t.info]
 }
 class Simulation{
  constructor(s,m,checkpoint){
@@ -1118,8 +1163,13 @@ class Simulation{
   if((!force&&dist(b,p)>range)||b.stun>0||this.wait>0||b.mode==='hunt'||b.mode==='transmit')return
   if(b.sleep>0&&!force)return
   b.sleep=0
-  if(!this.target||dist(p,this.target)>1)this.repath=0
-  this.target=coords(p.x,p.z);this.hunt=10
+  if(!this.target||dist(p,this.target)>1){this.repath=0;this.peek=0;this.lastSeen=null}
+  this.target=coords(p.x,p.z);this.hunt=Math.max(this.hunt,10)
+ }
+ giveUp(){
+  this.lastSeen=this.target=this.s.beast.target=null
+  this.peek=this.windup=this.hunt=this.repath=0;this.path=[]
+  this.s.beast.mode='wander'
  }
  drop(p){
   if(p.carry&&!p.lost){
@@ -1136,7 +1186,7 @@ class Simulation{
  }
  recover(p,q,clean){
   let {s}=this
-  if(p.carry||p.drag!=null||!s.items.includes(q))return
+  if(p.carry||p.drag!=null||p.hide!=null||!s.items.includes(q))return
   if(q.type==='helmet'){
    s.crate.push(...q.helmet.bag);s.records.push({name:q.helmet.name+' / CAM',grade:'A',value:45,trace:q.helmet})
    s.bank+=45;this.note(q.helmet.name+' · gear returned to crate','win')
@@ -1161,7 +1211,7 @@ class Simulation{
   // A stale interaction cannot silently switch from pickup to a breaker.
   let use=['use','help','drag','work'].includes(k)?action(s,m,p):null
   let q=use?.q,kind=use?.kind,pos=coords(p.x,p.z)
-  if(k==='use'&&expected&&(kind!==expected.kind||q?.id!==expected.id||kind==='door'&&q.open!==expected.open))return
+  if((k==='use'||k==='help')&&expected&&(kind!==expected.kind||q?.id!==expected.id||kind==='door'&&q.open!==expected.open))return
   const stationKind=({buy:'crate',belt:'crate',store:'crate',pump:'pump',pa:'pa',source:'source'})[k]
   if(stationKind||k==='recover'){
    q=s.items.find(i=>(k==='recover'?i.id===v?.id:i.type===stationKind)&&dist(i,p)<2.12&&sight(m,p,i))
@@ -1171,7 +1221,7 @@ class Simulation{
   if(k==='channel'&&p.kit.includes('Walkie')&&p.energy>0){p.channel=(p.channel+1)%4;return}
   if(k==='wave'&&p.lost&&p.pulse<=0){p.pulse=4;s.tv=3;s.pings.push({...pos,time:6,id:p.id,color:p.color});say(p.name+' · TV signal at '+roomAt(m,p),'static');return}
   if(p.lost)return
-  if(k==='light'&&p.kit.includes('Flashlight')&&p.energy>0&&(!heavy(p)||p.down)&&!p.under){p.light=(p.light+1)%3;return}
+  if(k==='light'&&p.hide==null&&p.kit.includes('Flashlight')&&p.energy>0&&(!heavy(p)||p.down)&&!p.under){p.light=(p.light+1)%3;return}
   if(k==='voice'){
    if(!Number.isFinite(v?.level))return
    p.speaking=.23;p.radio=!!(v.radio&&p.channel&&p.energy&&b.mode!=='transmit')
@@ -1206,23 +1256,29 @@ class Simulation{
     this.switches.set(q.sector,s.duration-s.time+.45)
     this.power(q.sector,on,on?3:0);this.hear(q,26)
    }else if(kind==='lift'){
+    if(!inside(p))return say('Step inside the lift car')
     if(s.lift<0){
      if(s.bank<s.quota)return say('Airtime quota not met')
      if(s.level===3&&!s.source)return say('Resolve the source at the mast')
      s.lift=25;say('Bell ringing · survive 25 seconds','bell');this.hear(q,100,true);this.lure=s.level===1
     }else if(s.lift===0)this.finish()
    }else if(['tape','helmet'].includes(kind))this.recover(p,q)
-   else if(kind==='note'){if(!s.marks.includes(q.target))s.marks.push(q.target);say(q.text+' · marked on map','cell')}
+   else if(kind==='note'){
+    if(!s.items.some(c=>c.id===q.target&&c.tape&&!c.searched))return say(q.text+' · already recovered')
+    if(!s.marks.includes(q.target))s.marks.push(q.target)
+    say(q.text+' · marked on map','cell')
+   }
    else if(kind==='hide'){
     if(p.hide===q.id){this.unhide(p);return}
+    if(waterDepth(m,s,q)>hideLimit)return say('Flooded · drain the floor before hiding')
     if(p.carry||p.drag!=null||s.players.some(t=>t.hide===q.id))return
-    const watching=b.mode==='hunt'&&b.target===p.id&&dist(b,p)<12&&sight(m,b,p)
-    p.hide=q.id;p.hideSeen=watching;p.light=0;p.run=p.move=false;p.crouch=q.spot==='desk';p.x=q.x;p.z=q.z
+    const watching=b.mode==='hunt'&&b.target===p.id&&dist(b,p)<15&&sight(m,b,p)
+    p.hide=q.id;p.hideSeen=watching;p.light=0;p.run=p.move=p.under=false;p.crouch=q.spot==='desk';p.x=q.x;p.z=q.z;p.help=0
     say(q.spot==='desk'?'Under the desk · stay still':'In the locker · stay still','door');this.hear(p,4)
    }
    else if(kind==='plan'){if(!s.plans.includes(q.id))s.plans.push(q.id);say('Evacuation plan · this wing added to the map','cell')}
   }
-  if(k==='help'&&(kind==='revive'||kind==='cache'))p.help=.28
+  if(k==='help'&&(kind==='revive'||kind==='cache')){p.help=.28;p.helpTarget=q.id}
   if(k==='drag'){
    if(p.drag!=null)this.release(p)
    else if(kind==='revive'&&q.held==null&&!p.carry){p.drag=q.id;q.held=p.id;p.light=0}
@@ -1258,13 +1314,15 @@ class Simulation{
   if(k==='pump'&&kind==='pump'&&s.zones[roomID(m,q)].on&&[0,1,2,3].includes(v)){
    // The pumps pull the whole floor down at once, then need a minute to prime.
    if(s.pumpWait>0)return
-   s.pumpWait=60;s.waterline=Math.max(m.water-.9,s.waterline-.9);soak(m,s)
-   s.zones.forEach(z=>{if(!z.water)z.shock=z.arming=0});this.hear(q,99,true);say('Floor pumped down','pump')
+   const bottom=Math.min(...m.rooms.map(lowest))
+   if(s.waterline<=bottom+.001)return say('Floor already drained')
+   s.pumpWait=60;s.waterline=Math.max(bottom,s.waterline-.9);soak(m,s)
+   s.zones.forEach(z=>{if(z.water<=.08)z.shock=z.arming=0});this.hear(q,99,true);say('Floor pumped down','pump')
   }
   if(k==='play'&&p.carry){
    let t=p.carry,key=s.level+'.'+t.story
    if(!s.knowledge.includes(key))s.knowledge.push(key)
-   if(t.info===2){s.blueprint=true;const c=s.items.find(i=>i.type==='cache'&&i.tape?.master);if(c&&!s.marks.includes(c.id))s.marks.push(c.id)}
+   if(t.info===2){s.blueprint=true;const c=s.items.find(i=>i.type==='cache'&&!i.searched&&i.tape?.master);if(c&&!s.marks.includes(c.id))s.marks.push(c.id)}
    if(t.info===0)s.override=true
    if(!has(p,'Headphones')||v){say('Playback · '+cue(s,t),'static');this.hear(p,36)}
   }
@@ -1293,7 +1351,7 @@ class Simulation{
   }
   if(k==='flash'&&p.flash<=0&&take(p,'Flash')){
    p.flash=1.2;s.habits.flash++;say(p.name+' fired a flash','flash')
-   if(dist(p,b)<10&&sight(m,p,b)){b.stun=s.adapt==='flash'?2.7:5;this.hunt=0;this.path=[];this.wait=0;b.mode='wander'}
+   if(dist(p,b)<10&&sight(m,p,b)){b.stun=s.adapt==='flash'?2.7:5;this.wait=0;this.giveUp()}
    else this.hear(p,32)
   }
   if(k==='scan'&&p.kit.includes('Scanner')&&p.scan<=0&&p.energy>5){
@@ -1303,7 +1361,8 @@ class Simulation{
  }
  search(p,c){
   const {s}=this
-  c.searched=true;this.hear(p,16)
+  if(c.searched)return
+  c.searched=true;c.dig=2.4;p.help=0;this.hear(p,16)
   if(c.tape){
    if(!p.carry&&p.drag==null){p.carry=c.tape;if(heavy(p))p.light=0}
    else this.add({type:'tape',x:p.x,z:p.z,tape:c.tape})
@@ -1359,7 +1418,7 @@ class Simulation{
    p.copy=!p.escaped
    if(p.escaped&&p.carry)this.bank(p)
    if(!p.escaped){
-    s.helmets.push({name:p.name,bag:[...p.bag,...p.kit],path:this.history[p.id]||[],seed:s.seed,level:s.level,flood:s.zones.map(z=>+z.water.toFixed(2))});p.bag=[];p.kit=[]
+    s.helmets.push({name:p.name,bag:[...p.bag,...p.kit],path:this.history[p.id]||[],seed:s.seed,level:s.level,waterline:s.waterline,flood:s.zones.map(z=>+z.water.toFixed(2))});p.bag=[];p.kit=[]
    }
    p.carry=null
   }
@@ -1411,6 +1470,7 @@ class Simulation{
    if((o.delay-=dt)<-6)this.remove(o)
   }
   s.pings=s.pings.filter(q=>(q.time-=dt)>0)
+  const searched=new Set()
   for(let p of s.players){
    for(let k of ['immune','speaking','pulse','scan','help','flash','work','signal','marked','paWait'])p[k]=Math.max(0,p[k]-dt)
    if(p.lost)continue
@@ -1429,19 +1489,21 @@ class Simulation{
    // Searching takes a few seconds and rattles enough to be heard.
    if(p.help>0&&!p.down){
     const a=action(s,m,p)
-    if(a?.kind==='cache'){
+    if(a?.kind==='cache'&&a.q.id===p.helpTarget&&!searched.has(a.q)){
      const c=a.q
+     searched.add(c)
      c.dig+=dt;p.rattle=(p.rattle||0)+dt
      if(p.rattle>.8){p.rattle=0;this.hear(p,13)}
      if(c.dig>=2.4)this.search(p,c)
     }
    }
    const depth=waterDepth(m,s,p)
+   if(p.hide!=null&&depth>hideLimit){this.unhide(p);this.note(p.name+' · hiding spot flooded','static')}
    if(p.under&&depth<1.24)p.under=false
    if(s.zones[roomID(m,p)]?.shock>0&&depth>.08)this.down(p)
    if(p.down){
     if(p.held!=null&&p.carry&&inside(p))this.bank(p)
-    let rev=s.players.find(q=>!q.down&&q.help>0&&action(s,m,q)?.q===p)
+    let rev=s.players.find(q=>!q.down&&q.help>0&&q.helpTarget===p.id&&action(s,m,q)?.q===p)
     p.revive=s.selfRevive||rev?p.revive+dt:0
     if(s.selfRevive&&p.revive>=3){
      s.selfRevive=false;p.down=false;p.revive=0;p.immune=8;p.gasp=false;p.breath=12
@@ -1479,20 +1541,21 @@ class Simulation{
  moveCreature(dt){
   let {s,m}=this,b=s.beast
   this.repath-=dt;this.hunt-=dt;this.wait-=dt;this.windup-=dt
-  if(s.zones[roomID(m,b)]?.shock>0&&waterDepth(m,s,b)>.08){b.stun=5;b.mode='wander';b.sleep=0;this.hunt=0;this.path=[]}
+  if(this.hunt<=0&&this.target)this.giveUp()
+  if(s.zones[roomID(m,b)]?.shock>0&&waterDepth(m,s,b)>.08){b.stun=5;b.sleep=0;this.giveUp()}
   b.stun=Math.max(0,b.stun-dt)
   if((b.sleep-=dt)>0||b.stun>0)return
   this.tx-=dt
   if(this.tx<0&&s.lift<0){
    if(this.tx< -7)this.tx=90
-   else{b.mode='transmit';s.tv=2;return}
+   else{b.mode='transmit';b.target=null;s.tv=2;return}
   }
   // Shift one: the bell draws it to the lift doorway, timed to arrive just
   // before the doors close. It never crosses into the car on this shift.
   const lured=!!this.lure&&s.lift>=0
-  let seen=closest(s.players.filter(p=>{
+  let seen=this.wait>0?null:closest(s.players.filter(p=>{
    if(p.lost||p.down||p.under||p.immune>0||inside(p)&&(s.lift<0||lured)||m.rooms[roomID(m,p)]?.kind==='booth'&&!p.light)return false
-   if(p.hide!=null&&!(p.hideSeen&&dist(p,b)<12))return false
+   if(p.hide!=null)return p.hideSeen&&dist(p,b)<17.2&&sight(m,b,p)
    const d=dist(p,b),range=p.light===2?26:p.light?9:p.crouch?(s.adapt==='dark'?6:3.3):8
    // A lit silhouette can be seen across the long studio windows even
    // from the far side of the bridge. It still needs an unobstructed ray.
@@ -1521,25 +1584,30 @@ class Simulation{
    // Give the first crew a visible, audible beat to cancel a recording
    // and escape even when they round a corner directly into the Carrier.
    if(this.windup<=0&&dist(b,seen)<1.17&&sight(m,b,seen)){
-    this.down(seen);this.hunt=0;this.wait=6;this.path=[];b.mode='wander';return
+    this.down(seen);this.wait=6;this.giveUp();return
    }
   }else{
    b.target=null
    if(lured){this.hunt=Math.max(this.hunt,1);this.target=coords(m.lift.x,m.lift.z)}
    b.mode=this.hunt>0?'investigate':'wander'
   }
-  if(lured&&!seen&&dist(b,m.lift)<7.5){b.yaw=Math.atan2(m.lift.x-b.x,m.lift.z-b.z);return}
+  if(lured&&!seen&&dist(b,m.lift)<carStop&&sight(m,b,m.lift)){
+   b.yaw=Math.atan2(m.lift.x-b.x,m.lift.z-b.z);return
+  }
   // A short look around a doorway before it steps into a room.
+  // A continuous bell gives an exact destination. Skip room inspections.
+  if(lured)this.peek=0
   if(this.peek>0&&!seen){
-   this.peek-=dt;b.yaw=this.peekYaw+Math.sin(this.peek*2.6)*.7;return
+   this.peek=Math.max(0,this.peek-dt)
+   b.yaw=this.peekYaw+Math.sin(2*Math.PI*this.peek/this.peekTime)*.58;return
   }
   const here=roomID(m,b)
-  if(b.mode==='investigate'&&here>=0&&this.room===-1&&!seen&&this.target&&dist(b,this.target)<20){this.room=here;this.peek=1.1+Math.random()*.9;this.peekYaw=b.yaw;return}
+  if(!lured&&b.mode==='investigate'&&here>=0&&this.room===-1&&!seen&&this.target&&dist(b,this.target)<20){this.room=here;this.peek=this.peekTime=1.1+Math.random()*.9;this.peekYaw=b.yaw;return}
   this.room=here
   if(this.hunt>0&&!seen&&this.lastSeen&&dist(b,this.target)<.6&&this.repath<=0){
    // Arrived where it last saw you: check a nearby room or corner.
-   const near=m.tiles.filter(t=>dist(t,this.lastSeen)<10&&dist(t,b)>3)
-   if(near.length){this.target=coords(...(t=>[t.x,t.z])(pick(near)));this.peek=.8+Math.random()*.8;this.peekYaw=b.yaw}
+   const near=m.tiles.filter(t=>dist(t,this.lastSeen)<10&&dist(t,b)>3&&clearance(m,t.x,t.z,.32))
+   if(near.length){const t=pick(near);this.target=coords(t.x,t.z);this.peek=this.peekTime=.8+Math.random()*.8;this.peekYaw=b.yaw}
   }
   if(this.hunt<=0)this.lastSeen=null
   if(this.hunt>0&&this.repath<=0){
@@ -1566,14 +1634,17 @@ class Simulation{
    // Pace the approach to reach the doorway about three seconds before
    // the car arrives. Within earshot or sight it is never faster than a
    // walking operator; beyond both it may close the distance unobserved.
-   let left=dist(b,dest)-7.5
+   let left=dist(b,dest)-carStop
    for(let i=1;i<this.path.length;i++)left+=dist(this.path[i-1],this.path[i])
    const noticed=s.players.some(q=>!q.lost&&(dist(q,b)<26||sight(m,b,q)))
-   speed=clamp(left/Math.max(1.5,s.lift-3),1.9,noticed?3:6.5)
+   // Budget the last 23 m at the audible speed, even while still far away.
+   const approach=!noticed&&left>23?23:0
+   speed=clamp((left-approach)/Math.max(1.5,s.lift-3-approach/3),1.9,noticed?3:6.5)
   }
   if(d<.005){this.path.shift();return}
   b.yaw=Math.atan2(dest.x-b.x,dest.z-b.z)
   let step=Math.min(d,speed*dt),dx=Math.sin(b.yaw)*step,dz=Math.cos(b.yaw)*step
+  if(lured&&!inside(b)&&inside({x:b.x+dx,z:b.z+dz}))return
   let door=doorAt(m,b.x+dx,b.z+dz,.58)
   if(door){door.damage=(door.damage||0)+dt;if(door.damage>3.4){door.open=door.broken=true;this.note('A door gave way','hit')}return}
   walk(m,b,dx,dz,true)
@@ -1937,15 +2008,18 @@ uniform float inHand,texel,disturb;
 uniform mat4 shadowMatrix;
 uniform float size,clock,signal,flash,show,torch,lit,spark,submerged,hasShadow,monitor,reach,spill,adapt,waterline,tideline,stir;
 uniform vec2 stirAt;
-uniform vec3 origin,dir,mate,mateDir;
+uniform vec3 origin,dir,mate,mateDir,wade;
 varying vec3 pos,n;
 varying vec4 shade,bounds;
 varying vec2 st;
-// Rooms sit at their own level. Halls ramp linearly between two levels.
+// Levels B = 1,2 for X,Z ramps and 3,4 for the same axes with four treads.
 float floorAt(vec2 p){
  vec2 c=floor(p/2.65+.5);vec4 l=texture2D(levels,(c+.5)/size);
- float u=clamp((l.b>1.5?p.y/2.65-c.y:p.x/2.65-c.x)+.5,0.,1.);
- return l.b>.5?mix(l.r,l.g,u):l.r;
+ if(l.b<.5)return l.r;
+ vec2 q=p/2.65-c+.5;
+ float u=clamp(l.b==2.||l.b==4.?q.y:q.x,0.,1.);
+ if(l.b>2.)u=(min(3.,floor(4.*u))+step(l.r,l.g))*.25;
+ return mix(l.r,l.g,u);
 }`
 const vs=vars+`
 attribute vec4 ink,trim;
@@ -1960,7 +2034,7 @@ void main(){
  // Interference up close: for a frame or two, bands of the body tear
  // sideways across the view, like a picture losing horizontal hold.
  float near=1.-smoothstep(2.5,7.5,distance(pos,cameraPosition));
- float burst=step(.84,fract(sin(floor(clock*15.)*12.9898)*43758.545));
+ float burst=disturb*step(.84,fract(sin(floor(clock*15.)*12.9898)*43758.545));
  float band=fract(sin((floor(pos.y*9.)+floor(clock*30.))*78.233)*43758.545)-.5;
  pos+=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*band*.2*near*burst;
  #endif
@@ -2111,7 +2185,7 @@ void main(){
  float ground=1.;
  vec2 rel=pos.xz-carrier;
  // Contact and cast occlusion for room machines and moving crew, including at the waterline.
- if(n.y>.75&&lp.y<max(.485,region.b*2.+.048)){
+ if(n.y>.75&&(lp.y<.485||pos.y<waterline+.048)){
   ground=(.16+.84*wall)*ao.g;
   ground*=1.-circle(rel,.74)*.94;
   for(int i=0;i<4;i++)ground*=1.-.73*circle(pos.xz-feet[i],.54);
@@ -2142,7 +2216,8 @@ void main(){
  col+=vec3(.88,.09,.027)*burst*step(.8,trace)*(.055+.12*loss);
  if(shade.a>.86)col=vec3(2.6,.69,.088)*(1.+disturb*.16*sin(29.*clock));
  #elif defined(FLOOD)
- if(lp.y<.014)discard;
+ // Let actual treads and terraces occlude the water by depth. The tile's
+ // nominal level can sit well above the sunken studio or pump-room floor.
  float fixtures=floor(region.r*255.+.5);
  float tubeA=mod(fixtures,2.),tubeB=mod(floor(fixtures*.5),2.);
  vec3 tubeColor=mix(red,blue,mod(floor(fixtures*.25),2.));
@@ -2153,6 +2228,7 @@ void main(){
  float rings=wake(local,vec2(-1.13,1.38),phase+.144,.72)+wake(local,vec2(1.95,1.38),phase+.54,.57)
             +wake(local,vec2(-2.21,-1.94),phase+.12,.49)+wake(local,vec2(1.37,-1.94),phase+.79,.68);
  rings*=step(8.,fixtures);
+ if(wade.z>0.&&distance(pos.xz,wade.xy)<1.2)rings+=.52*wake(pos.xz,wade.xy,.12,wade.z);
  rip*=mix(.29,.93,rough);
  rip+=rings*vec2(.26,.63);
  float fresnel=pow(1.-abs(ray.y),2.);
@@ -2207,7 +2283,7 @@ void main(){
  col+=live*(blueRipples*.71*tubeA+red*.45*irradi.g)*shimmer*(pow(wave,4.0)+.31*sparkle);
  // Local reflection of the front glass on free-standing tube sets.
  vec4 screenPose=texture2D(reflectors,base);
- if(screenPose.z>.0){
+ if(screenPose.x>.0){
   vec2 front=vec2(sin(screenPose.w),cos(screenPose.w));
   vec2 eyeOffset=pos.xz-screenPose.xy;
   float towards=dot(slope,front);
@@ -2223,7 +2299,7 @@ void main(){
  float lightGlint=pow(max(0.,dot(reflect(ray,vec3(0.,1.,0.)),normalize(origin-pos))),30.);
  col+=vec3(1.,.93,.81)*f*(.89*lightGlint+.41*sparkle*pow(max(0.,wave),2.));
  col=col*(1.-.6*max(0.,-rings))+max(0.,rings)*(vec3(.4,.82,.74)+.32*tint)*(.94*live+.6*f);
- col+=vec3(.13,.72,1.)*region.a*(.62+.28*sin(clock*17.+pos.x));
+ col+=vec3(.13,.72,1.)*region.a*(.62+disturb*.28*sin(clock*17.+pos.x));
 
  // Wet surfaces are still reflective in shadow. Direct torch light, however, is occluded.
  col*=ground;
@@ -2268,7 +2344,7 @@ void main(){
 
  float occ=(.42+.58*smoothstep(-.18,.64,lp.y))*(1.-smoothstep(3.25,3.63,lp.y)*.45);
  if(n.y>.9)occ=.92;
- if(lp.y<region.b*2.)occ*=.45;
+ if(pos.y<waterline)occ*=.45;
  occ*=1.-.27*(1.-wall)*(1.-height);
  // Roll back near-field spill on light enamel while keeping the heart of the spot.
  float exposure=1./(1.+.158*f*(1.-smoothstep(1.,3.8,d)));
@@ -2363,6 +2439,12 @@ void main(){
  float hot=max(peak-.58,0.);
  col*=mix(1.,(.58+.42*hot/(hot+.42))/max(peak,.001),step(.58,peak));
  gl_FragColor=vec4(col,1.);
+ #ifdef FLOOD
+ // Underwater, keep a rippled ceiling. From above, a bright lamp aimed
+ // down cuts through the reflections over a drawer or a sunken plan.
+ if(!gl_FrontFacing)gl_FragColor.a=.28;
+ else if(torch>0.&&reach>15.)gl_FragColor.a-=.62*smoothstep(.06,.85,f)*smoothstep(.04,.52,-ray.y);
+ #endif
 }
 `
 // The base of a room, or the low end of a hall ramp.
@@ -2379,7 +2461,7 @@ function levelMap(m){
  const known=new Array(m.w*m.w).fill(null)
  for(const t of m.tiles){
   const room=m.rooms[t.id-1],h=!room&&m.ramps?.[t.j*m.w+t.i]
-  const v=room?[room.y||0,room.y||0,0,lowest(room)]:h?[h.y0,h.y1,h.axis==='x'?1:2,Math.min(h.y0,h.y1)]:[0,0,0,0]
+  const v=room?[room.y||0,room.y||0,0,lowest(room)]:h?[h.y0,h.y1,(h.axis==='x'?1:2)+(h.stairs?2:0),Math.min(h.y0,h.y1)]:[0,0,0,0]
   known[t.i+t.j*m.w]=v;set(t.i,t.j,v)
  }
  // Wall faces can sample the solid tile behind them. Give solid tiles the
@@ -2694,10 +2776,91 @@ function stationMeshes(m,tex,mat,wet,scene,u){
   }
  }
 
+ // The car and lobby share one static batch. Only the two entrance shutters
+ // move. The rear equipment well sits behind perforated steel.
+ function serviceCar(b,r){
+  const d=carHalf,g=carGate,steel=0x8b9286,edge=0x919686,red=0xff3918
+  const at=(x,z,a=0)=>b.at(r.x+x,0,r.z+z,a)
+  const stripe=(x,z,w,h,a=0)=>b.face(x,.028,z,w,h,white,'haz',.52,-PI/2,a)
+  at(0,0)
+  for(let i=-1;i<=1;i++){
+   b.face(i*1.5,.014,0,1.49,4.46,0x898a76,'grate',.09,-PI/2)
+   for(const side of [-1,1])b.box(i*1.5+side*.73,.016,0,.027,.008,4.47,steel,'rust',.15)
+  }
+  const wear=rnd(912)
+  for(let i=0;i<41;i++){
+   const x=(wear()-.5)*3.8,z=(wear()-.5)*3.68
+   b.face(x,.024,z,.08+wear()*.51,.006+wear()*.018,i%3?0x3f3b30:0xa49171,'rust',.16,-PI/2,wear()*2)
+  }
+  // Solid north and west walls, bolted kick plates, rub rails and cable guards.
+  for(let side=0;side<2;side++){
+   at(side?-d:0,side?0:-d,side*PI/2)
+   for(let k=-2;k<=2;k++){
+    const x=k*.92
+    b.box(x,1.48,0,.927,2.96,.17,k%2?0x77796d:0x889085,'metal',.13)
+    b.face(x,.39,.09,.88,.66,0x777762,'rust',.28)
+    b.box(x-.449,1.48,.11,.036,2.96,.05,iron,'rust',.2)
+    for(let y of [.13,.69,2.51])b.tube(x-.449,y,.144,.02,.018,edge,PI/2,0,0,.25)
+    if(!side&&Math.abs(k)===2){
+     b.box(x,1.72,.104,.746,1.53,.066,0x070e0e)
+     for(let j=-2;j<=2;j++)b.tube(x+j*.126,1.73,.164,j?.017:.047,1.46,j?steel:0xb77b41,0,0,0,.2)
+     for(let j=-2;j<=2;j++)b.box(x,1.72+j*.293,.204,.764,.038,.046,iron,'rust',.21)
+     b.box(x,2.51,.155,.8,.06,.13,k<0?red:lamp,'solid',1.45)
+    }
+   }
+   for(let k of [-1,1]){
+    b.tube(k*1.44,1.02,.205,.038,1.48,edge,0,0,PI/2,.29)
+    for(let j of [-1,1])b.tube(k*1.44+j*.65,1.02,.155,.044,.164,iron,PI/2)
+   }
+   b.face(0,2.735,.113,4.47,.112,white,'haz',.35)
+   if(side){
+    b.face(0,2.17,.127,1.37,.283,white,sign('MAX   800 KG','#131811','#c9b874'),.57)
+    b.face(1.39,1.73,.13,.81,.66,0xbac3ae,'panel',.31)
+   }else{
+    b.box(0,1.85,.122,2.34,.75,.095,black,'rust')
+    b.face(0,1.955,.176,2.16,.405,white,sign('SERVICE  LIFT'),.93)
+    b.face(0,1.64,.176,1.45,.171,white,sign('W B N   /   0 9'),.67)
+    b.face(.04,1.19,.166,1.35,.19,white,sign('KEEP   CLEAR','#f4e4be','#7c291b'),.45)
+    b.tube(-1.13,2.24,.225,.105,.28,red,0,0,0,1.67)
+    for(let y of [2.09,2.235,2.39])b.tube(-1.13,y,.225,.132,.034,iron)
+   }
+  }
+  // The hazard stripe is the actual banking and escape boundary.
+  for(let axis=0;axis<2;axis++){
+   at(axis?d:0,axis?0:d,axis*PI/2)
+   stripe(0,0,2*g,.21)
+   for(let k of [-1,1]){
+    const x=k*(d+g)*.5
+    b.box(x,1.48,0,d-g,2.96,.18,steel,'rust',.17)
+    b.box(k*d,1.51,0,.17,3.02,.2,iron,'metal',.25)
+    b.box(k*(g+.04),1.36,0,.124,2.72,.26,black,'rust',.14)
+    b.box(k*(g+.04),1.55,0,.042,1.85,.266,lamp,'solid',1.22)
+    for(let f of [-1,1]){
+     b.face(x,1.48,f*.091,d-g-.21,1.99,white,'mesh',.21,0,f<0?PI:0)
+     for(let i=0;i<4;i++){
+      let y=.5+i*.5
+      for(let dir of [-1,1])b.line(x-dir*.4,y,f*.116,x+dir*.4,y+.5,f*.116,.019,edge,.29)
+     }
+    }
+   }
+   b.box(0,2.795,0,g*2+.16,.566,.324,black,'metal',.18)
+   for(const k of [-1,1]){
+    const angle=k<0?PI:0
+    b.face(0,2.814,k*.164,1.74,.306,white,sign('▼   B0'+m.level+'    /    LIFT','#ffb755','#281008'),1.1,0,angle)
+    b.face(0,2.547,k*.165,2*g,.112,white,'haz',.58,0,angle)
+   }
+  }
+  at(0,0)
+  for(const k of [-1,1]){
+   b.box(k*(d-.09),3.01,0,.165,.154,4.62,iron,'rust',.38)
+   for(let j=0;j<3;j++)b.tube(k*(1.69+j*.137),3.15,0,.031,4.59,iron,PI/2,0,0,.24)
+   b.box(0,2.967,k*1.95,4.45,.098,.12,iron,'rust',.23)
+  }
+ }
  // Room dressing is baked into the same spatial batches as the walls. Keep
  // the centre and door axes clear; every solid uses a simulation footprint.
  function furnish(b,room,blocks){
-  if(room.kind==='lift')return
+  if(room.kind==='lift')return serviceCar(b,room)
   const {id,kind,damage}=room,random=rnd((m.seed^0x44bc66)+id*1717+room.a+33*room.b)
   const half=PI/2,coal=0x181c1d,steel=0x898b84,silver=0xd0cab2,ivory=0xeee4c7
   const teal=0x407f7c,verdigris=0x74ad9f,brick=0x963d2e,scarlet=0xff3719,ice=0x82e7d5
@@ -3567,12 +3730,17 @@ function buildProp(type,tex,label=''){
   p(0,.74,z,.46,.22,open?.34:.04,0x5c5d50,'metal',.05)
   p(0,.74,z-(open?.17:.02)-.014,.17,.026,.026,iron,'metal')
   p(0,.81,z-(open?.17:.02)-.022,.13,.045,.004,0xe8dfc6,'solid',.2)
+  // Amber pull tabs identify unopened drawers. Expose a dark tray when spent.
+  if(!open)p(-.15,.76,.264,.057,.12,.009,amber,'solid',.66)
+  else p(0,.851,z,.416,.004,.295,coal,'solid')
   if(open)for(const [x,zz,a] of [[-.16,-.12,.4],[.12,-.3,-.7],[.02,-.02,1.2]])p(x,.012,zz,.21,.004,.29,bone,'panel',.06,0,a)
   return b
  }
  // A locker door with vent slats, or a dark gap under a desk.
  if(type==='hide'){
-  if(label==='desk'){p(0,.36,.22,.62,.5,.02,coal,'solid');return b}
+  const desk=label.startsWith('desk'),wet=label.endsWith('-wet')
+  p(0,desk?.602:1.49,desk?.2:.273,.24,.043,.012,wet?iron:lamp,'solid',wet?0:.47)
+  if(desk){p(0,.36,.22,.62,.5,.02,coal,'solid');return b}
   p(0,1.02,.3,.56,1.86,.035,0x4e5650,'metal',.04)
   for(let k=0;k<6;k++)p(0,1.62+k*.045,.28,.4,.012,.012,coal,'solid')
   p(.21,1.05,.275,.03,.14,.03,iron,'metal')
@@ -3913,7 +4081,7 @@ function actor(scene,mat,player){
   head.rotation.x=creep?(tx?-.76:.08)+Math.sin(phase)*.087:Math.sin(phase)*.036
   head.rotation.y=creep?Math.sin(t*3)*.21:0
   head.rotation.z=creep?(Math.sin(t*1.54)*.23+(tx?.21:.055)*Math.sin(t*25)):.023
-  headlamp.visible=!creep&&!!p.light
+  headlamp.visible=!creep&&!!p.light&&!p.under
   load.visible=!creep&&!!p.carry&&heavy(p)
   if(creep){
    const gate=agitate*Math.pow(Math.max(0,Math.sin(t*5.7)+Math.sin(t*2.2)*.4),6)*.118
@@ -4016,12 +4184,13 @@ function hands(mat,tex){
 // The same phases and positions feed the falling droplets and the rings in the water shader.
 const leaks=[[-1.13,1.38,.72,.144],[1.95,1.38,.57,.54],[-2.21,-1.94,.49,.12],[1.37,-1.94,.68,.79]]
 function leaksInAir(m,u){
- const xyz=[],idx=[],param=[]
+ const xyz=[],idx=[],param=[],bottom=[]
  for(let r of m.sections)if(r.id&&r.kind!=='office'&&r.kind!=='booth'){
   for(let [x,z,speed,phase] of leaks){
-   let index=xyz.length/3
+   let index=xyz.length/3,y=floorY(m,r.x+x,r.z+z,true)
    for(let [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
     xyz.push(x+r.x,(r.y||0)+2.88+ceiling(r)-H,z+r.z)
+    bottom.push(y)
     param.push(a,b,speed,phase+.16*r.x+.097*r.z)
    }
    idx.push(index,index+1,index+2,index,index+2,index+3)
@@ -4029,15 +4198,16 @@ function leaksInAir(m,u){
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ geo.setAttribute('bottom',new T.Float32BufferAttribute(bottom,1))
  geo.setAttribute('drop',new T.Float32BufferAttribute(param,4));geo.setIndex(idx)
  const mat=new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
  vertexShader:`uniform sampler2D zone;
  uniform float size,clock,torch,waterline;uniform vec3 origin,dir;
- attribute vec4 drop;
+ attribute vec4 drop;attribute float bottom;
  varying vec2 delta;varying float gain;
  void main(){
   vec4 cell=texture2D(zone,(floor(position.xz/2.65+.5)+.5)/size);
-  float water=cell.b*2.;
+  float water=waterline-bottom;
   float t=fract(clock*drop.z+drop.w);
   float age=clamp(t/.41,0.,1.);
   vec3 w=position;
@@ -4123,7 +4293,7 @@ function bloom(m,u){
   flare(r.x-2.94,2.87+offset,r.z-2.68,.9,-.58,true)
   flare(r.x+2.8,2.8+offset,r.z+1.82,1.77,.41)
   flare(r.x+2.8,2.75+offset,r.z+1.82,.85,.29,true)
-  if(!r.id)for(let j of [-1,0,1])flare(r.x+j*tile,1.9,r.z-3.78,1,j===-1?-.31:.36)
+  if(!r.id)flare(r.x-1.13,2.24,r.z-carHalf+.29,1.16,-.57)
  }
  for(const {room,x,z} of joins(m)){lift=room.y||0;flare(x,ceiling(room)-.26,z,1.61,.32)}
  lift=0
@@ -4267,7 +4437,7 @@ return class View{
   }
   let u=this.u={}
   for(let key of ['clock','signal','flash','show','torch','lit','spark','submerged'])u[key]={value:0}
-  for(let key of ['origin','dir','mate','mateDir'])u[key]={value:new V()}
+  for(let key of ['origin','dir','mate','mateDir','wade'])u[key]={value:new V()}
   u.atlas={value:this.tex.map};u.zone={value:this.zone};u.size={value:m.w}
   u.tv={value:this.frame.texture};u.irradiance={value:bake(m)};u.reflectors={value:reflectors(m)}
   u.depthTex={value:this.depth.depthTexture};u.shadowMatrix={value:new T.Matrix4()}
@@ -4276,9 +4446,10 @@ return class View{
   u.disturb={value:1};u.texel={value:1/640};u.inHand={value:0}
   u.hasShadow={value:0};u.monitor={value:0};this.post=finishFilm(u)
   this.mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u})
-  this.wet=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,defines:{FLOOD:1}})
+  this.wet=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,defines:{FLOOD:1},
+   transparent:true,depthWrite:true,side:T.DoubleSide,forceSinglePass:true})
   const {water,windowMesh}=stationMeshes(m,this.tex,this.mat,this.wet,scene,u)
-  this.floor=water;this.windowMesh=windowMesh
+  this.floor=water;water.renderOrder=-1;this.windowMesh=windowMesh
   this.falling=leaksInAir(m,u);scene.add(this.falling);u.grainScale={value:1};this.dust=motes(u,m.seed);this.glow=bloom(m,u);scene.add(this.glow,this.dust)
   this.hand=hands(this.mat,this.tex)
   this.models=new Map();this.units=new Map();this.crew=new Map()
@@ -4300,7 +4471,7 @@ return class View{
  sync(s,p,dt,remote){
   let seen=new Set()
   const draw=(key,v,type,angle,y=0)=>{
-   const text=type==='chalk'?v.text||'':type==='hide'?v.spot:''
+   const text=type==='chalk'?v.text||'':type==='hide'?v.spot+((s.waterline??-9)-y>hideLimit?'-wet':''):''
    let modelName=type+text
    if(!this.models.has(modelName)){
     const batch=buildProp(type,this.tex,text)
@@ -4316,36 +4487,45 @@ return class View{
    seen.add(key)
   }
   for(let v of s.items){
-   const ground=floorY(this.m,v.x,v.z),wl=s.waterline??-9
+   const ground=floorY(this.m,v.x,v.z,true),wl=s.waterline??-9
    let h=ground
-   if(wl>ground&&!['pump','breaker','cache','plan','note','hide'].includes(v.type))h=Math.max(ground,wl-(solid.includes(v.type)?.81:.035))
+   if(wl>ground&&!['pump','breaker','cache','plan','hide'].includes(v.type))h=Math.max(ground,wl-(solid.includes(v.type)?.81:v.type==='note'?0:.035))
    if(v.type==='pump')h=Math.max(ground,wl-.81)
    draw(v.id,v,v.type==='husk'?'husk-'+v.machine:v.type==='cache'&&v.searched?'cache-open':v.type,propYaw(v),h)
   }
   if(s.time>s.duration-2.7){
    let rise=3.33*Math.max(0,Math.min(1,(s.duration-1.5-s.time)/1.2)),a=this.m.lift
-   draw('car-east',{x:a.x+tile*1.5,z:a.z},'door',PI/2,rise)
-   draw('car-south',{x:a.x,z:a.z+tile*1.5},'door',0,rise)
+   draw('car-east',{x:a.x+carHalf,z:a.z},'door',PI/2,rise)
+   draw('car-south',{x:a.x,z:a.z+carHalf},'door',0,rise)
   }
   for(let d of s.doors){
    if(!d.broken)draw('d'+d.id,d,d.heavy?'heavy':'door',d.axis==='x'?PI/2:0,floorY(this.m,d.x,d.z)+(d.open?2.61:0))
   }
   for(let [k,v] of this.units)if(!seen.has(k)){this.scene.remove(v);this.units.delete(k)}
   for(let a of this.crew.values())a.visible=false
+  const wl=s.waterline??-9,wade=this.u.wade.value
+  wade.z=0
   for(let q of s.players){
    if(!this.crew.has(q.id))this.crew.set(q.id,actor(this.scene,this.mat,q))
    let a=this.crew.get(q.id)
    a.visible=!q.lost&&q.hide==null&&(remote||p.id!==q.id&&dist(p,q)>.29)
    a.sync(q,dt,this.t);a.position.y=floorY(this.m,a.position.x,a.position.z)
+   // Match a breathing teammate's head to the first-person waterline.
+   if(!q.under)a.position.y=Math.max(a.position.y,wl+.15-1.51*a.scale.y)
+   if(q.move&&!q.lost&&!q.under&&q.hide==null&&(!wade.z||q.id===p.id)&&waterDepth(this.m,s,q)>.04)
+    wade.set(q.x,q.z,q.run?1.73:1.16)
   }
+  const stride=dist(this.carrier.position,s.beast)
   this.carrier.sync(s.beast,dt,this.t,this.u.disturb.value)
   const body=this.carrier.position
   body.y=floorY(this.m,body.x,body.z)
+  if(stride>.03&&stride<2&&wl>body.y+.04&&dist(body,p)<7)wade.set(body.x,body.z,1.04)
   this.carrier.scale.y*=Math.min(1,(roofAt(this.m,body.x,body.z)-body.y-.06)/3.1)
  }
  render(s,p,dt,{cam=null,pitch=0,quality=.8,flash=0,move=0,reduce=false,under=false,gamma=1}={}){
   const c=this.camera,m=this.m,u=this.u,r=this.renderer,b=s.beast,t=this.t+=dt
-  const monitor=m.rooms[cam],danger=Math.max(0,1-dist(p,b)/11),wl=s.waterline??-9
+  const awake=b.mode!=='dormant'&&!(b.sleep>0)&&!(b.stun>0)
+  const monitor=m.rooms[cam],danger=awake?Math.max(0,1-dist(p,b)/11):0,wl=s.waterline??-9
   let scale=Math.min(quality,Math.sqrt(4000000/(innerWidth*innerHeight)))
   let w=Math.max(32,Math.floor(innerWidth*scale)),h=Math.max(32,Math.floor(innerHeight*scale))
   if(w!==this.w||h!==this.h){
@@ -4366,7 +4546,7 @@ return class View{
   const ground=floorY(m,p.x,p.z)
   const eyeY=Math.max(!under&&wl>ground?wl+.185:-9,ground+(p.down?.56:p.hide!=null?(p.crouch?.62:1.52):p.crouch?.986:1.61))
   this.height+= (eyeY-this.height)*(1-Math.exp(-dt*16))
-  this.height=Math.min(roofAt(m,p.x,p.z)-.18,Math.max(ground+.36,this.height))
+  this.height=Math.min(roofAt(m,p.x,p.z)-.18,Math.max(ground+.36,under?-9:wl+.09,this.height))
   if(monitor){
    c.position.set(monitor.x-3.34,(monitor.y||0)+ceiling(monitor)-.42,monitor.z+3.21)
    c.lookAt(monitor.x,1.17+floorY(m,monitor.x,monitor.z),monitor.z)
@@ -4378,13 +4558,13 @@ return class View{
   u.disturb.value=reduce?0:1;this.sync(s,p,dt,!!monitor)
   u.carrier.value.set(this.carrier.position.x,this.carrier.position.z)
   for(let f of u.feet.value)f.set(-10,-10)
-  for(let q of s.players)if(!q.lost&&q!==p)u.feet.value[q.id].set(q.x,q.z)
+  for(let q of s.players)if(!q.lost&&q.hide==null&&q.id!==p.id)u.feet.value[q.id].set(q.x,q.z)
   u.origin.value.set(p.x,this.height+bob,p.z)
   u.dir.value.set(0,0,-1).applyEuler(new T.Euler(pitch,p.yaw,0,'YXZ'))
-  let nearest=closest(s.players.filter(q=>q.id!==p.id&&!q.lost&&q.light&&!q.under&&dist(p,q)<16&&sight(m,p,q,true)),p)
+  let nearest=closest(s.players.filter(q=>q.id!==p.id&&!q.lost&&q.hide==null&&q.light&&!q.under&&dist(p,q)<16&&sight(m,p,q,true)),p)
   u.spark.value=0
   if(nearest){
-   u.mate.value.set(nearest.x,floorY(m,nearest.x,nearest.z)+(nearest.crouch?1:1.46),nearest.z)
+   u.mate.value.set(nearest.x,Math.max(wl+.14,floorY(m,nearest.x,nearest.z)+(nearest.crouch?1:1.46)),nearest.z)
    u.mateDir.value.set(-Math.sin(nearest.yaw),-.1,-Math.cos(nearest.yaw)).normalize()
    u.spark.value=nearest.light===2?2.5:.94
   }
@@ -4396,7 +4576,6 @@ return class View{
   // Eyes adjust to the dark over about eight seconds and lose it fast in light.
   this.adapt=Math.max(0,Math.min(1,(this.adapt||0)+(p.light||under||flash>.05?-dt/1.2:dt/8)))
   u.adapt.value=this.adapt
-  const awake=b.mode!=='dormant'&&!(b.sleep>0)&&!(b.stun>0)
   u.stir.value=reduce?0:awake?(b.mode==='hunt'?1:.7):0;u.stirAt.value.set(b.x,b.z)
   u.lit.value=reduce?1:Math.sin(t*32+Math.sin(t*3.3))>.88&&Math.cos(t*1.34)>.81?.49:.98
   u.signal.value=b.mode==='transmit'?(reduce?.42:.46+.26*Math.sin(13*t)):0
@@ -4404,10 +4583,9 @@ return class View{
   let data=this.zone.image.data
   u.waterline.value=s.waterline??-9
   for(let a of m.tiles){
-   let ix=(a.i+a.j*m.w)*4,room=a.id-1,z=s.zones[room],level=levelAt(m,a.x,a.z)
+   let ix=(a.i+a.j*m.w)*4,room=a.id-1,z=s.zones[room]
    const failing=!reduce&&m.rooms[room]?.kind==='office'&&Math.sin(9*t+room*7)>.49&&Math.sin(t*37)>.54
    data[ix+1]=z&&!z.on?0:room<0?130:room===0?255:failing?49:202
-   data[ix+2]=Math.min(255,Math.max(0,(s.waterline??-9)-level)*127.5)
    data[ix+3]=z?.shock>0?255:z?.arming>0?88:0
   }
   this.zone.needsUpdate=true
@@ -4422,7 +4600,7 @@ return class View{
    this.eyes.rotation.set(-.22,b.yaw+PI,0,'YXZ')
    let saveTorch=u.torch.value;u.torch.value=0;u.tv.value=this.tex.map
    const local=this.crew.get(p.id),before=local?.visible
-   if(local&&!p.lost)local.visible=true
+   if(local&&!p.lost&&p.hide==null)local.visible=true
    r.setRenderTarget(this.frame);r.render(this.scene,this.eyes);r.setRenderTarget(null)
    if(local)local.visible=before
    this.carrier.visible=true;u.tv.value=this.frame.texture;u.torch.value=saveTorch
@@ -4436,6 +4614,7 @@ return class View{
     a.position.x=c.position.x;a.position.z=c.position.z
     a.quaternion.copy(c.quaternion);a.rotateX(.075)
    }
+   a.position.y=Math.max(a.position.y,wl+.07)
    u.origin.value.copy(a.position);a.getWorldDirection(u.dir.value)
    a.updateMatrixWorld();u.shadowMatrix.value.multiplyMatrices(a.projectionMatrix,a.matrixWorldInverse)
    this.scene.overrideMaterial=this.shadowMat;this.glow.visible=false;this.windowMesh.visible=false
@@ -4456,7 +4635,7 @@ return class View{
    hand.root.translateX(Math.sin(this.phase*.5)*move*(reduce?0:.008))
    hand.reel.visible=heavy(p)&&!!p.carry
    hand.vhs.visible=p.carry?.type==='vhs'
-   hand.cassette.visible=p.carry?.type==='radio'
+   hand.cassette.visible=p.carry?.type==='radio'||p.carry?.type==='cassette'
    hand.torch.visible=!!p.light&&!heavy(p)
    r.autoClear=false;r.clearDepth()
    u.inHand.value=1;r.render(hand.scene,c);u.inHand.value=0
@@ -4469,7 +4648,7 @@ return class View{
   this.hand.scene.traverse(x=>x.geometry?.dispose());this.windowMesh.material.dispose();this.falling.material.dispose();this.glow.material.dispose();this.dust.material.dispose()
   this.models.forEach(x=>x.geometry.dispose())
   this.post.dispose()
-  for(let o of [this.frame,this.ident,this.depth,this.shadowMat,this.u.irradiance.value,this.u.weather.value,this.u.cookie.value,this.u.contacts.value,this.u.reflectors.value,this.mat,this.wet,this.blackout,this.tex.map,this.zone])o.dispose()
+  for(let o of [this.frame,this.ident,this.depth,this.shadowMat,this.u.irradiance.value,this.u.weather.value,this.u.cookie.value,this.u.contacts.value,this.u.reflectors.value,this.u.levels.value,this.mat,this.wet,this.blackout,this.tex.map,this.zone])o.dispose()
   this.renderer.dispose();this.renderer.forceContextLoss();this.renderer.domElement.remove()
  }
 }
@@ -5171,14 +5350,14 @@ class Network {
     ws?.close()
     peer?.destroy()
   }
-  send(msg,id) {
+  send(msg,id,reliable=false) {
     if (!this.ready||this.closed) return
     const raw=JSON.stringify(['msg',msg])
     const discardable=msg.k==='state'||msg.k==='audio'||msg.k==='move'
     for (const [slot,link] of this.slots) {
       if (this.master && id!=null && id!==slot) continue
       // Don't queue seconds of outdated snapshots and speech on slow connections.
-      if (discardable && link.pending()>96000) continue
+      if (!reliable && discardable && link.pending()>96000) continue
       link.write(raw)
     }
   }
@@ -5407,34 +5586,64 @@ function capture(){
 }
 function menu(manual=false){
  resetLook()
+ if($('modal').hidden)menuFocus=document.activeElement
  fromOptions=!$('modal').hidden&&!$('options').hidden&&manual
  keys={};document.exitPointerLock?.()
  show('modal');show('manual',manual);show('options',!manual)
  show('exit',mode==='play');txt('resume',mode==='play'?'Resume':'Done')
  txt('optTitle',mode==='play'?(solo?'Paused':'Live session'):'Settings');meters()
  $('modal').querySelector('article').scrollTop=0
+ ;(manual?$('close'):$('options').querySelector('[aria-selected="true"]')).focus({preventScroll:true})
 }
+let menuFocus=null
 function dismiss(){
  if(fromOptions){menu();return}
- show('modal',false);capture()
+ show('modal',false);menuFocus?.focus({preventScroll:true});menuFocus=null;capture()
 }
 $('settings').onclick=()=>menu()
 $('close').onclick=$('resume').onclick=dismiss
 $('guide').onclick=$('instructions').onclick=()=>menu(true)
 $('modal').onclick=e=>{if(e.target===$('modal'))dismiss()}
 // Settings persist between visits when storage is available.
-const prefs=['quality','sens','vol','bright'],stored=(()=>{try{return JSON.parse(localStorage.getItem('deadair.prefs')||'{}')}catch{return {}}})()
+const prefs=['quality','sens','vol','bright','reduce'],stored=(()=>{try{return JSON.parse(localStorage.getItem('deadair.prefs'))||{}}catch{return {}}})()
 $('quality').value='0.8';$('sens').value=9;$('vol').value=74;$('bright').value=45
-for(const k of prefs)if(stored[k]!=null)$(k).value=stored[k]
-function savePrefs(){try{localStorage.setItem('deadair.prefs',JSON.stringify(Object.fromEntries(prefs.map(k=>[k,$(k).value]))))}catch{}}
+for(const k of prefs)if(k!=='reduce'&&stored[k]!=null&&Number.isFinite(+stored[k]))$(k).value=stored[k]
+if(!$('quality').value)$('quality').value='0.8'
+$('reduce').checked=stored.reduce??matchMedia('(prefers-reduced-motion: reduce)').matches
+function reduceMotion(){
+ document.body.classList.toggle('reduce',$('reduce').checked)
+ $('scanlines').style.opacity=$('reduce').checked?'.2':'.62'
+ $('scanlines').style.transform=''
+}
+$('reduce').addEventListener('change',reduceMotion);reduceMotion()
+function savePrefs(){try{localStorage.setItem('deadair.prefs',JSON.stringify(Object.fromEntries(prefs.map(k=>[k,k==='reduce'?$(k).checked:$(k).value]))))}catch{}}
 for(const k of prefs)$(k).addEventListener('change',savePrefs)
 // Settings read like an engineering patch sheet: tabs, numeric readouts,
 // segmented meters, and a test card that previews the brightness curve.
+const tabs=[...$('options').querySelectorAll('[data-tab]')]
 function tab(name){
- document.querySelectorAll('#options [data-tab]').forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})
+ tabs.forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1})
  document.querySelectorAll('#options [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==name)
 }
-document.querySelectorAll('#options [data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
+tabs.forEach((b,i)=>{
+ const name=b.dataset.tab,pane=$('options').querySelector('[data-pane="'+name+'"]')
+ b.id='tab-'+name;pane.id='pane-'+name
+ b.setAttribute('aria-controls',pane.id);pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',b.id)
+ b.onclick=()=>tab(name)
+ b.onkeydown=e=>{
+  const j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:tabs.length-1}[e.key]
+  if(j==null||e.ctrlKey||e.altKey||e.metaKey)return
+  e.preventDefault()
+  const next=tabs[(j+tabs.length)%tabs.length]
+  tab(next.dataset.tab);next.focus()
+ }
+})
+$('modal').onkeydown=e=>{
+ if(e.key!=='Tab')return
+ const controls=[...$('modal').querySelectorAll('button,input,select,summary')].filter(x=>x.tabIndex>=0&&!x.disabled&&x.getClientRects().length)
+ const a=controls[0],b=controls.at(-1)
+ if(e.target===(e.shiftKey?a:b)){e.preventDefault();(e.shiftKey?b:a).focus()}
+}
 function meters(){
  for(const id of ['bright','vol','sens']){
   const e=$(id);txt(id+'Out',String(e.value).padStart(3,'0'))
@@ -5449,6 +5658,7 @@ tab('picture');meters()
 let calibrate=stored.bright==null
 let muted=false
 function volume(){audio.volume(muted?0:$('vol').value/100);html('sound',icon(muted||!+$('vol').value?'mute':'sound'))}
+volume()
 $('vol').oninput=()=>{muted=false;volume()};$('sound').onclick=()=>{muted=!muted;volume()}
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)navigator.keyboard?.lock?.().catch(()=>{})})
 $('fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Use F11 to toggle fullscreen'))}
@@ -5463,7 +5673,7 @@ $('mic').onclick=$('openmic').onclick=async()=>{
 $('consent').onchange=()=>{audio.opt($('consent').checked);toast($('consent').checked?'Session voice echoes enabled':'Voice echoes cleared')}
 function reset(initial=false){
  if(initial!==true && inviteCode())history.replaceState(history.state,'',location.pathname+location.search)
- $('scanlines').style.opacity='.62'
+ reduceMotion()
  if(s)audio.opt(false)
  audio.reset();net?.close();net=null;mic=false;micUI();$('consent').checked=false
  solo=false;s=m=sim=null;messages=[];my=0;prevPhase='';keys={};show('modal',false);show('chat',false);page('home')
@@ -5510,22 +5720,34 @@ $('invite').onclick=async()=>{
 // Search spots, log cards and plans never move. Send them whole every two
 // seconds (and to anyone joining), and only their search progress between.
 const fixed=['cache','note','plan']
-let packs=0,packSeed,fixtures=new Map(),fixtureSeed
+let packs=0,packSeed,fixtures=new Map(),fixtureSeed,leftSpot=null
+const shiftKey=v=>v.seed+'/'+v.level+'/'+(v.attempt||0)
 function packState(){
- if(s.seed!==packSeed){packSeed=s.seed;packs=0}
+ if(shiftKey(s)!==packSeed){packSeed=shiftKey(s);packs=0}
  if(s.phase!=='play'||packs++%25===0)return s
- return {...s,items:s.items.map(q=>fixed.includes(q.type)?{id:q.id,fx:1,searched:q.searched,dig:q.dig}:q)}
+ return {...s,items:s.items.map(q=>fixed.includes(q.type)?{id:q.id,fx:1,searched:q.searched||undefined,dig:q.dig||undefined}:q)}
 }
 function unpackState(v){
- if(!Array.isArray(v.items))return
- if(v.seed!==fixtureSeed){fixtures=new Map();fixtureSeed=v.seed}
+ if(!Array.isArray(v.items))return true
+ if(shiftKey(v)!==fixtureSeed){fixtures=new Map();fixtureSeed=shiftKey(v)}
+ // A missing full snapshot would silently erase the plans and tape marks.
+ if(v.items.some(q=>q.fx&&!fixtures.has(q.id)))return false
  v.items=v.items.map(q=>{
   if(!q?.fx){if(fixed.includes(q?.type))fixtures.set(q.id,q);return q}
   const f=fixtures.get(q.id)
-  return f&&{...f,searched:!!q.searched,dig:+q.dig||0}
- }).filter(Boolean)
+  if(f.type!=='cache')return f
+  const cache={...f,searched:!!q.searched,dig:+q.dig||0}
+  if(cache.searched){delete cache.gear;delete cache.tape}
+  return cache
+ })
+ return true
 }
-function sendState(id){if(!my&&s)net?.send({k:s.phase==='play'?'state':'sync',v:id!=null?s:packState()},id)}
+function sendState(id){
+ if(my||!s||!net)return
+ const v=id!=null?s:packState()
+ // Initial, recovery and periodic keyframes use the reliable queue.
+ net.send({k:'state',v},id,v===s)
+}
 $('connectform').onsubmit=e=>{
  e.preventDefault();let name=$('name').value.trim()
  if(!name)return
@@ -5583,15 +5805,19 @@ function receive(id,msg){
  if(k==='chat'){line(my?msg.id:id,v);return}
  if(my){
   if(k==='note')note(msg.msg,msg.fx)
-  if(k==='state'||k==='sync'){
-   let old=me(),phase=s.phase,init=v.seed!==s.seed||phase!=='play'
-   unpackState(v);s=v
+  if(k==='state'){
+   let old=me(),phase=s.phase,init=shiftKey(v)!==shiftKey(s)||phase!=='play'
+   if(!unpackState(v)){net.send({k:'refresh',seed:v.seed});return}
+   s=v
    if(s.phase==='lobby'){roster();return}
    if(s.phase==='play'){
     if(init||!view){enter();capture()}
     else{
      m.doors=s.doors;m.items=s.items
-     if(old&&old.held==null&&me().held==null&&!me().lost&&me().down===old.down)Object.assign(me(),{x:old.x,z:old.z,yaw:old.yaw})
+     const actor=me()
+     if(actor.hide==null)leftSpot=null
+     if(old&&old.held==null&&actor.held==null&&!actor.lost&&actor.down===old.down&&old.hide==null&&actor.hide==null)
+      Object.assign(actor,{x:old.x,z:old.z,yaw:old.yaw})
     }
    }else if(phase!==s.phase)results()
   }
@@ -5599,19 +5825,27 @@ function receive(id,msg){
  }
  let p=s.players.find(p=>p.id===id)
  if(!p||s.phase!=='play'||msg.seed!==s.seed)return
+ if(k==='refresh'){sendState(id);return}
+ if(msg.attempt!=null&&msg.attempt!==s.attempt)return
  if(k==='move'&&v&&!p.lost&&p.held==null&&[v.x,v.z,v.yaw].every(Number.isFinite)&&openAt(m,v.x,v.z)){
-  if(v.move&&p.hide!=null){p.hide=null;p.hideSeen=false}
+  if(p.hide!=null){
+   p.yaw=v.yaw;p.scanning=!!v.scanning
+   // A packet sent before the client saw the locker snap cannot move a
+   // hidden player. The first deliberate step acknowledges that spot.
+   if('leftSpot' in v?v.leftSpot!==p.hide:!v.move)return
+   sim.unhide(p)
+  }else if(v.hide!=null)return
   for(let key of ['x','z','yaw'])p[key]=v[key]
   for(let key of ['move','crouch','run','scanning'])p[key]=!!v[key]
-  p.under=p.crouch&&waterDepth(m,s,p)>=1.24&&!p.gasp&&!p.down
+  p.under=p.crouch&&waterDepth(m,s,p)>=1.24&&!p.gasp&&p.breath>.1&&!p.down
   if(heavy(p)&&!p.down||p.under)p.light=0
  }
  if(k==='act'&&typeof msg.act==='string'&&msg.act!=='voice')sim.act(p,msg.act,v,msg.expected)
 }
 function act(k,v){
- const a=k==='use'?action(s,m,me()):null
+ const a=k==='use'||k==='help'?action(s,m,me()):null
  const expected=a?{kind:a.kind,id:a.q.id,open:a.q.open}:undefined
- if(my)net.send({k:'act',act:k,v,seed:s.seed,expected})
+ if(my)net.send({k:'act',act:k,v,seed:s.seed,attempt:s.attempt,expected})
  else sim?.act(me(),k,v,expected)
 }
 function begin(advance=false){
@@ -5619,7 +5853,7 @@ function begin(advance=false){
  if(net)net.locked=true
  if(advance)s.picked=chosen.slice()
  sim=s.phase==='lost'?sim.retry():newShift(s.players,advance?s.level+1:1,Math.floor(Math.random()*2**31),advance?s:null)
- s=sim.s;sim.note=allNote;sendState();enter();capture()
+ s=sim.s;sim.note=allNote;packs=0;sendState();enter();capture()
 }
 $('solo').onclick=()=>{solo=true;my=0;s={players:[crew(0,'Operator')]};begin()}
 $('start').onclick=()=>begin()
@@ -5627,19 +5861,19 @@ $('again').onclick=()=>begin(s.phase==='clear')
 let torchHint=true,reelHint=true,ctrlHint=true,explored,atCell
 function enter(){
  m=sim?.m||station(s.seed,s.level);m.items=s.items;m.doors=s.doors
- explored=new Uint8Array(m.w*m.w);atCell=-1;charted=0;pulsed=false
+ explored=new Uint8Array(m.w*m.w);atCell=-1;charted=0;pulsed=false;leftSpot=null
  $('keys').classList.toggle('learned',s.level>1)
  show('caption',false)
  pitch=sel=0;keys={};chosen=[];noteUntil=0;show('modal',false);resetLook();page('play');echo=null;closePanel(false);show('chat',false);scanView=0
  try{view=new View($('scene'),m)}catch(e){console.error(e);reset();toast('3D graphics unavailable. Enable WebGL 2 or try another desktop browser.');return}
  lastFrame=performance.now()
  note((me().copy?'Reclaim tools at the lift crate · ':'')+'Shift 0'+s.level+(s.mod?'  /  '+s.mod+' · '+modifiers[conditions.indexOf(s.mod)]:
-   torchHint?'  /  The Carrier sees a bright torch from far away. F cycles dim, bright and off.':'  /  Find a yellow recorder on your map.'),'bell')
+   torchHint?'  /  The Carrier sees a bright torch from far away. F cycles dim, bright and off.':'  /  Hold E to search shelves. Read log cards to mark tapes.'),'bell')
  if(s.level===1)torchHint=false
- if(calibrate){calibrate=false;savePrefs();setTimeout(()=>{if(mode!=='play')return;menu();tab('picture');txt('optTitle','Picture check')},300)}
+ if(calibrate){calibrate=false;savePrefs();setTimeout(()=>{if(mode!=='play'||panel||!$('modal').hidden)return;tab('picture');menu();txt('optTitle',solo?'Picture check':'Picture check · live')},300)}
 }
 function results(){
- page('end');show('modal',false);show('chat',false);txt('channel','WBN-9 / ARCHIVE');$('scanlines').style.opacity='.62'
+ page('end');show('modal',false);show('chat',false);txt('channel','WBN-9 / ARCHIVE');reduceMotion()
  let p=me(),won=s.phase==='win',lost=s.phase==='lost',left=!p.escaped
  $('end').className=lost?'lost':won?'won':'clear'
  txt('resulttop',(lost?'PLEASE STAND BY  /  ':won?'END OF TRANSMISSION  /  ':'')+'SHIFT 0'+s.level+'  /  '+s.bank+'s OF '+s.quota+'s')
@@ -5702,8 +5936,8 @@ function renderPanel(){
   }
   if(p.carry)a+='<h3>'+titles[p.carry.type]+' &nbsp; '+p.carry.value+'s</h3>'+btn('Play tape',()=>{closePanel();playTape()})+btn('Drop tape',()=>act('drop','tape'))
  }else if(panel==='pump'){
-  label='Drain a grid';a='<p>Running the pump will draw the Carrier here.</p>'
-  for(let i=0;i<4;i++)a+=btn('Grid '+(i+1),()=>{act('pump',i);closePanel()})
+  label='Flood pumps';a='<p>Lower the waterline across this floor. The noise draws the Carrier here.</p>'
+  a+=s.pumpWait>0?'<p class="gold">Priming · '+Math.ceil(s.pumpWait)+'s remaining</p>':btn('Drain floor',()=>{act('pump',0);closePanel()})
  }else if(panel==='pa'){
   $('drawer').className='camera';label='CAM '+('0'+(cam+1)).slice(-2)+'  /  '+m.rooms[cam].name
   a=btn('Previous',()=>cam=(cam+m.rooms.length-1)%m.rooms.length)+btn('Next',()=>cam=(cam+1)%m.rooms.length)+btn(p.paWait>0?'Ready in '+Math.ceil(p.paWait)+'s':'PA decoy',()=>act('pa',cam))
@@ -5731,7 +5965,7 @@ function renderPanel(){
   let cursor=((performance.now()-playbackStart)/700)%a.length,n=Math.floor(cursor),o=a[n],next=a[Math.min(n+1,a.length-1)],k=cursor-n
   let lerp=i=>o[i]+(next[i]-o[i])*k,turn=i=>o[i]+Math.atan2(Math.sin(next[i]-o[i]),Math.cos(next[i]-o[i]))*k
   let u={...crew(0,echo.name),x:lerp(0),z:lerp(1),yaw:turn(5),light:o[7],flash:0},b={x:lerp(2),z:lerp(3),yaw:turn(6),mode:'wander',stun:0}
-  replay.render({items:[],doors:[],players:[u],zones:echo.flood.map(water=>({water,on:true,shock:0})),beast:b,tv:0},u,.028,{quality:.32,reduce:true})
+  replay.render({items:[],doors:[],players:[u],waterline:echo.waterline,zones:echo.flood.map(water=>({water,on:true,shock:0})),beast:b,tv:0},u,.028,{quality:.32,reduce:true})
   c.fillStyle='#eee';c.font='17px Plex';c.fillText(o[4],18,30)
   for(let j=0;j<=n;j++)for(let k of [0,2]){
    c.fillStyle=k?'#ff4c36':'#fff';c.globalAlpha=1-(n-j)/12
@@ -5773,6 +6007,7 @@ function use(){
   if(p.carry||p.drag!=null)return note('Free your hands first')
   echo=q.helmet;act('use');openPanel('echo');return
  }
+ if(k==='lift'&&!inside(p))return note('Step inside the service lift to use the panel')
  if(k==='lift'&&s.lift===0&&s.players.some(q=>!inside(q)||q.lost)){openPanel('depart');return}
  if(k==='revive'||k==='cache'){act('help');return}
  act('use',k==='door'&&s.override?s.code:null)
@@ -5813,7 +6048,7 @@ function tuneFrame(dt){
   let gap=Math.abs(t.value-hz)
   c.font='26px Plex';c.fillStyle='#c3f7de'
   c.fillText('WBN9  /  02:16 AM',55,67)
-  for(let y=0;y<120;y+=2){
+  if(!$('reduce').checked)for(let y=0;y<120;y+=2){
    c.drawImage($('tracking'),0,y,420,2,(Math.random()-.5)*gap*4,y,420,2)
    c.fillStyle='rgba(210,255,240,'+Math.random()*Math.min(.8,gap/58)+')';c.fillRect(0,y,420,1)
   }
@@ -5832,8 +6067,8 @@ function lockTape(){
  }
 }
 function sendMove(){
- let {x,z,yaw,move,run,crouch,scanning}=me()
- net.send({k:'move',seed:s.seed,v:{x,z,yaw,move,run,crouch,scanning}})
+ let {x,z,yaw,move,run,crouch,scanning,hide}=me()
+ net.send({k:'move',seed:s.seed,attempt:s.attempt,v:{x,z,yaw,move,run,crouch,scanning,hide,leftSpot}})
 }
 function step(dt,now){
  let p=me()
@@ -5844,7 +6079,10 @@ function step(dt,now){
  if(canLook)pitch=clamp(pitch+edgeTilt*dt*1.06+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*dt*1.4,-1.31,1.31)
  p.scanning=free&&!!keys.Tab
  let walkFree=free&&s.time<s.duration-1.85
- moveCrew(m,s,p,{f:walkFree?(keys.KeyW?1:0)-(keys.KeyS?1:0):0,r:walkFree?(keys.KeyD?1:0)-(keys.KeyA?1:0):0,crouch:free&&keys.KeyX,run:free&&(keys.ShiftLeft||keys.ShiftRight)},dt)
+ const before=p.hide,f=walkFree?(keys.KeyW?1:0)-(keys.KeyS?1:0):0,r=walkFree?(keys.KeyD?1:0)-(keys.KeyA?1:0):0
+ if(!my&&before!=null&&(f||r))sim.unhide(p)
+ moveCrew(m,s,p,{f,r,crouch:free&&keys.KeyX,run:free&&(keys.ShiftLeft||keys.ShiftRight)},dt)
+ if(my&&before!=null&&p.hide==null)leftSpot=before
  if(my&&now-lastSent>42){lastSent=now;sendMove()}
  if(free&&now-lastHold>92){
   lastHold=now
@@ -5942,7 +6180,7 @@ function reveal(x,z,radius){
  for(const t of m.tiles)if(Math.abs(t.i-i)<=radius&&Math.abs(t.j-j)<=radius)explored[t.i+t.j*m.w]=1
 }
 function survey(p){
- const here=cell(p.x)+cell(p.z)*m.w
+ const here=cell(p.x)+cell(p.z)*m.w,room=roomID(m,p)+1
  if(s.plans.length!==charted){
   charted=s.plans.length
   for(const id of s.plans){const q=s.items.find(o=>o.id===id);if(q)reveal(q.x,q.z,5)}
@@ -5951,8 +6189,8 @@ function survey(p){
  if(p.scan<=8)pulsed=false
  if(atCell===here||p.lost)return
  atCell=here
- const room=roomID(m,p)+1
  for(const t of m.tiles){
+  // Stepping into a room charts that whole room, never the wing beyond it.
   if(room>0&&t.id===room||Math.abs(cell(p.x)-t.i)<=1&&Math.abs(cell(p.z)-t.j)<=1){
    explored[t.i+t.j*m.w]=1
    if(t.id>0)for(const [dx,dz] of dirs)if(m.g[t.j+dz]?.[t.i+dx]===-1)explored[t.i+dx+(t.j+dz)*m.w]=1
@@ -5967,7 +6205,8 @@ function drawMap(p,noise){
  for(let q of m.tiles){
   if(!seen(q))continue
   let z=s.zones[q.id-1]
-  ctx.fillStyle=z?.shock?'#8e3326':z?.water?'#2a3a42':z&&!z.on?'#24211e':q.id===1?'#4a4630':'#38352b'
+  const wet=waterDepth(m,s,q)>.08
+  ctx.fillStyle=wet&&z?.shock?'#8e3326':wet?'#2a3a42':z&&!z.on?'#24211e':q.id===1?'#4a4630':'#38352b'
   ctx.fillRect(q.i*scale,q.j*scale,scale+.4,scale+.4)
  }
  for(let r of m.rooms){
@@ -5977,7 +6216,7 @@ function drawMap(p,noise){
    ctx.fillRect(scale*.5+(r.x-2.2)*unit,scale*.5+(r.z-2.65)*unit,unit,5.3*unit)
   }
   ctx.fillStyle='#1d1b16'
-  for(let o of r.blocks)ctx.fillRect((o.x-o.w/2)*unit+scale*.5,(o.z-o.d/2)*unit+scale*.5,o.w*unit,o.d*unit)
+  for(let o of r.blocks)if(seen(o))ctx.fillRect((o.x-o.w/2)*unit+scale*.5,(o.z-o.d/2)*unit+scale*.5,o.w*unit,o.d*unit)
  }
  ctx.fillStyle='#56b3b3'
  for(let v of m.walls){
@@ -5987,14 +6226,19 @@ function drawMap(p,noise){
  }
  function glyph(q,t,col,dy=0,size=20){
   ctx.textAlign='center';ctx.fillStyle=col;ctx.font=size+'px Plex'
-  ctx.fillText(t,q.x*unit+scale*.5,q.z*unit+scale*.5+size*.32+dy)
+  const x=q.x*unit+scale*.5,y=q.z*unit+scale*.5+size*.32+dy
+  ctx.lineWidth=3;ctx.strokeStyle='#0c0a08';ctx.strokeText(t,x,y)
+  ctx.fillText(t,x,y)
  }
  for(let q of m.rooms){
   if(!seen(q))continue
   glyph(q,q.id?q.name:'L','#e4dac2',-scale*.84,q.id?Math.max(13,Math.floor(scale*.57)):20)
   if(waterDepth(m,s,q)>1.24)glyph(q,'≈','#95defc',scale*.85)
  }
- for(let q of s.doors)if(!q.open&&seen(q))glyph(q,q.axis==='x'?'│':'―',q.heavy?'#ff5544':'#be8e64')
+ for(let q of s.doors)if(!q.open&&seen(q)){
+  const arrow=q.axis==='x'?(q.oneway>0?'←':'→'):(q.oneway>0?'↑':'↓')
+  glyph(q,q.oneway?arrow:q.axis==='x'?'│':'―',q.oneway?'#ffb074':q.heavy?'#ff5544':'#be8e64')
+ }
  if(p.energy>0&&p.kit.includes('Scanner'))for(let o of s.items){
   if(!seen(o))continue
   if([...machine,'helmet','tape'].includes(o.type))glyph(o,'■','#ffd475',0,25)
@@ -6003,7 +6247,7 @@ function drawMap(p,noise){
  }
  for(const o of s.items){
   if(o.type==='plan'&&seen(o))glyph(o,'▤','#e9c46a',0,18)
-  if(o.type==='cache'&&s.marks.includes(o.id)){glyph(o,'◎','#ffd475',0,26);glyph(o,o.tape?.master?'MASTER':'TAPE','#ffd475',scale*.42,12)}
+  if(o.type==='cache'&&!o.searched&&s.marks.includes(o.id)){glyph(o,'◎','#ffd475',0,26);glyph(o,o.tape?.master?'MASTER':'TAPE','#ffd475',scale*.85,14)}
  }
  if(power)glyph(s.beast,'◆','#ff5544',0,25)
  for(let q of s.pings)glyph(q,'!',q.color,0,26)
@@ -6012,7 +6256,7 @@ function drawMap(p,noise){
  ctx.fillStyle='#e94333';ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(7,-13);ctx.lineTo(-7,-13);ctx.fill();ctx.restore()
  ctx.textAlign='left';ctx.fillStyle='#e94333';ctx.font='15px Plex';ctx.fillText('▲ YOU ARE HERE',14,626)
  for(let i=0;i<noise*160;i++){ctx.fillStyle='#d9cfb430';ctx.fillRect(0,Math.random()*640,640,1)}
- txt('scaninfo',(!p.kit.includes('Scanner')?'No scanner · lift crate has spares':!p.energy?'No battery · memory only':power?'Pulse · nearby rooms and the Carrier':p.scan>0?'Charging · '+Math.ceil(p.scan)+'s':'Space · loud pulse')+' · ▤ plans chart a wing · ◎ logged tapes')
+ txt('scaninfo',(!p.kit.includes('Scanner')?'No scanner · check the crate':power?'Pulse · nearby rooms and the Carrier':p.energy<=5?'Low battery · memory only':p.scan>0?'Charging · '+Math.ceil(p.scan)+'s':'Space · loud pulse')+'  /  Arrows show one-way doors')
 }
 function hud(now){
  let p=me(),id=roomID(m,p),zone=s.zones[id],risk=Math.max(0,1-dist(p,s.beast)/15),reduce=$('reduce').checked
@@ -6029,14 +6273,14 @@ function hud(now){
  let eye=p.lost?s.players.find(t=>!t.down)||p:p
  view.render(s,eye,Math.min(.1,(now-stale)/1000),{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under,gamma:1.45-+$('bright').value/100})
  stale=now
- $('damage').style.background=p.down?'radial-gradient(transparent,#65000088)':p.under?'#00697e99':flash?'rgba(255,246,213,'+flash*(reduce?.14:.64)+')':'transparent'
+ $('damage').style.background=p.down?'radial-gradient(transparent,#65000088)':p.under?'radial-gradient(#00697e15,#00697e55)':flash?'rgba(255,246,213,'+flash*(reduce?.14:.64)+')':'transparent'
  $('scanlines').style.opacity=reduce?.2:.43+.55*risk
  $('scanlines').style.transform=!reduce&&risk>.25?'translateY('+Math.random()*risk*6+'px)':''
  
  $('hud').style.textShadow=!reduce&&risk>.12?risk*3+'px 0 #f3180499, -'+risk*3+'px 0 #1eefff88, 1px 2px 3px black':''
  let obj=s.bank<s.quota?'Airtime  '+s.bank+' / '+s.quota+'s':s.level===3&&!s.source?'Resolve the source · MAST':s.lift<0?'Call lift · side panel':s.lift>0?'Hold out · '+Math.ceil(s.lift)+'s':'Car here · depart at panel'
  txt('objective',s.time>s.duration-1.8?'Descending  /  B0'+s.level:obj)
- txt('sector','0'+s.level+'  /  '+roomAt(m,p)+(id>0?'  ·  G'+(m.rooms[id].sector+1):''))
+ txt('sector','0'+s.level+'  /  '+(id===0?(inside(p)?'Service lift':'Lift lobby'):roomAt(m,p))+(id>0?'  ·  G'+(m.rooms[id].sector+1):''))
  txt('timer',clock(Math.ceil(s.time)))
  html('party',s.players.map(t=>'<div style="color:'+ink[t.id]+'">'+(t.id+1)+' '+esc(t.name)+(t.lost?' × LOST':t.down?' + DOWN':t.carry?' ▪ '+t.carry.value+'s':'')+(t.speaking>0?' )))':'')+'</div>').join(''))
  if(sel>=p.bag.length)sel=0
@@ -6052,6 +6296,12 @@ function hud(now){
  txt('keys',mic?'B Whisper · V Radio · C Channel · O Menu':'Tab Map · Q Ping · F Lamp · R Flash · O Menu')
  let message=p.lost?'Lost signal · F flickers TVs · voice via radio':p.down?'Crawl to crew · '+Math.ceil(p.bleed)+'s · F wave light'+(p.revive?' · recovering '+Math.floor(p.revive/1.8*100)+'%':''):p.drag!=null?'H · Set teammate down':a?(a.kind==='revive'?a.label:(a.q.heavy&&!a.q.open&&!s.override?'':'[E]  ')+a.label):zone?.shock&&inWater?'Live water!':p.carry?'Return to lift to bank '+p.carry.value+'s':inside(p)?s.level===3&&!s.source&&s.bank>=s.quota?'Locate MAST · Tab Map':s.bank>=s.quota?'Find the CALL panel on the side wall':'WASD Move  ·  E Interact  ·  Tab Map':''
  if(p.down&&s.selfRevive)message='Self-revive in '+Math.max(1,Math.ceil(3-p.revive))+'s · once per shift'
+ if(a?.kind==='cache'||a?.kind==='door'&&a.label.startsWith('Jammed'))message=a.label
+ if(a?.kind==='lift'&&!inside(p))message='Step inside the service lift to use the panel'
+ if(a?.kind==='plan')message=s.plans.includes(a.q.id)?'Wing charted · Tab to view':'[E] Chart this wing on your map'
+ if(a?.kind==='note')message='[E] Read log card · locate a recording'
+ if(a?.kind==='pump')message=s.pumpWait>0?'Pump priming · '+Math.ceil(s.pumpWait)+'s':'[E] Flood pumps · drain floor'
+ if(p.hide!=null)message='Hiding · E or move to leave'
  html('use',message&&!panel?'<span>'+esc(message)+'</span>':'')
  const hid=p.hide!=null&&s.items.find(q=>q.id===p.hide)
  document.body.classList.toggle('locker',!!hid&&hid.spot==='locker')
@@ -6069,30 +6319,31 @@ function hud(now){
  if(s.time>s.duration-1.8&&inside(p)&&!panel)html('use','<span>WBN-9 &nbsp; / &nbsp; SERVICE LIFT &nbsp; · &nbsp; ↓ 0'+s.level+'</span>')
  let mapOpen=!panel&&!p.lost&&(keys.Tab||now<scanView&&p.scan>8)
  show('map',!!mapOpen)
- if(mapOpen)drawMap(p,risk)
+ if(mapOpen)drawMap(p,reduce?0:risk)
  let markers=''
  function tag(q,name,c,height){
   let v=new THREE.Vector3(q.x,height+floorY(m,q.x,q.z),q.z).project(view.camera)
   if(v.z>0&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1)markers+='<span style="color:'+c+';left:'+(1+v.x)*50+'%;top:'+(1-v.y)*50+'%">'+esc(name)+'</span>'
  }
- if(!panel&&!mapOpen){
-  for(let q of s.players)if(p!==q&&!q.lost&&(q.down||dist(q,p)<13&&sight(m,p,q)))tag(q,q.down?'+ '+q.name:q.name,ink[q.id],q.down?.91:2.15)
+ if(!panel&&!mapOpen&&!hid){
+  for(let q of s.players)if(p!==q&&!q.lost&&q.hide==null&&(q.down||dist(q,p)<13&&sight(m,p,q)))tag(q,q.down?'+ '+q.name:q.name,ink[q.id],Math.max(q.down?.91:2.15,waterDepth(m,s,q)+.54))
   for(let q of s.pings)tag(q,'! '+Math.round(dist(q,p))+'m',ink[q.id],1.3)
   for(let q of s.items)if(dist(p,q)<5&&sight(m,p,q)){
    let surface=waterDepth(m,s,q)
-   if(q.type==='chalk')tag(q,q.text,'white',.35+surface)
+   if(q.type==='chalk')tag(q,q.text,'white',.24+surface)
    const sunk=surface>.35&&p.light<2
-   if((q.type==='gear'||q.type==='helmet'||q.type==='tape')&&!sunk)tag(q,q.gear||titles[q.type],'#a4fff1',.82+surface)
+   if((q.type==='gear'||q.type==='helmet'||q.type==='tape')&&!sunk)tag(q,q.gear||titles[q.type],'#a4fff1',.48+surface)
   }
   // The bright beam picks out drawer labels, log cards and plans ahead.
   const ahead=q=>{const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;return -(dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw))/d>.9}
   for(let q of s.items){
-   if(q.type==='cache'&&s.marks.includes(q.id)&&dist(p,q)<9&&sight(m,p,q))tag(q,'◎ '+(q.tape?.master?'MASTER REEL':'TAPE'),'#ffd475',1.3)
+   if(q.type==='cache'&&!q.searched&&s.marks.includes(q.id)&&dist(p,q)<9&&sight(m,p,q))tag(q,'◎ '+(q.tape?.master?'MASTER REEL':'TAPE'),'#ffd475',Math.max(1.3,waterDepth(m,s,q)+.3))
    else if(p.light===2&&dist(p,q)<8&&ahead(q)&&sight(m,p,q)){
-    if(q.type==='cache'&&!q.searched)tag(q,q.label,'#d9cfb4',1.15)
-    if(q.type==='note')tag(q,'LOG CARD','#d9cfb4',.9)
-    if(q.type==='plan')tag(q,'EVACUATION PLAN','#e9c46a',1.9)
-    if(q.type==='hide')tag(q,q.spot==='desk'?'UNDER DESK':'LOCKER','#9fb7b0',q.spot==='desk'?.5:1.3)
+    const water=waterDepth(m,s,q)
+    if(q.type==='cache'&&!q.searched)tag(q,q.label,'#d9cfb4',Math.max(1.15,water+.3))
+    if(q.type==='note')tag(q,'LOG CARD','#d9cfb4',water+.28)
+    if(q.type==='plan')tag(q,'EVACUATION PLAN','#e9c46a',Math.max(1.9,water+.3))
+    if(q.type==='hide'&&water<=hideLimit)tag(q,q.spot==='desk'?'UNDER DESK':'LOCKER','#9fb7b0',q.spot==='desk'?.5:1.3)
    }
   }
  }
