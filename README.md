@@ -1,6 +1,6 @@
 # Dead Air
 
-A 1–4 player co-op horror game that runs in the browser. Version 10.
+A 1–4 player co-op horror game that runs in the browser. Version 10.1.
 
 **Play:** https://alalwar14.github.io/dead-air/
 
