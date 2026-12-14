@@ -311,7 +311,7 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
 <h3>Call out landmarks</h3><p>Your display names a landmark in each room. The control room overlooks the studio through glass. The Carrier can see your light through the windows and must travel around them to reach you. On the map, thin teal lines mark glass and gold marks the pump catwalk. A teammate can stay dry on the catwalk during a power surge. The studio floor is lower than the hall and floods first.</p>
 <h3>Watch the water</h3><p>The corner breakers affect every room on the same grid. Restoring power takes a fuse. Get out of the water within three seconds. Flooded rooms then stay electrified for six seconds. Lure the Carrier in to stun it. The pumps drain the whole floor by almost a metre, then need a minute to prime. Hold crouch in deep water to hide until you need air. Dropped tapes lose quality in water.</p>
 <h3>Work in pairs</h3><p>On later shifts, hold E together on heavy doors or use an override learned from a recording. At a mainframe, one player holds H while the other threads the reel. In the control room, check cameras and broadcast a decoy. No one needs to stay there.</p>
-<h3>Stay quiet</h3><p>The Carrier walks. It only runs at someone it can see up close, and it searches for a while after losing you. A torch on bright can be seen from far away. Hide in a locker or under a desk with E, but not while it is watching you, and not once the water rises over it. Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Rising static, stuttering lights, glitching screens and creaks in the ducts mean it is near. Dark vocal booths block sound.</p>
+<h3>Stay quiet</h3><p>The Carrier walks. It only runs at someone it can see up close, and it lunges when it gets near. Once it has seen you it keeps you in sight a long way and follows your trail for a moment after you break away, so get distance or hide. A torch on bright can be seen from far away. Hide in a locker or under a desk with E, but not while it is watching you, and not once the water rises over it. Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Rising static, stuttering lights, glitching screens and creaks in the ducts mean it is near. Dark vocal booths block sound.</p>
 <h3>Get out</h3><p>Step through the hazard stripe into the lift car and use the side panel once you meet quota. The bell calls the Carrier. Survive 25 seconds, then use the panel again. Only people inside get out. Downed crew can crawl, whisper and wave a light. If your signal is lost, press F to flicker the screens. Left-behind crew return next shift, but their gear stays in a helmet recording. Anyone left on the final floor misses the ending.</p>
 <h3>First shift</h3><p>The floors are big. Mark your route with chalk, read the plans, and keep the lift in mind. While tuning you can look around and press Q to break away. A bright lamp gives away your position.</p>
 <p>Solo operators get one automatic revive per shift. If the crew goes down, choose Retry to return to the start of that shift. Your earlier shifts are safe.</p>
@@ -358,7 +358,7 @@ ten  /  1272-141231-0016  /  John Rose  /  Planet of the Damned
 <div id="testcard"><div class="bars"></div><div class="steps"><i></i><i></i><i></i><i></i></div><small id="pictureHelp">Raise brightness until the second square is just visible. The first should stay black.</small></div>
 <label class="patch"><span>Brightness</span><output id="brightOut"></output><input id="bright" aria-describedby="pictureHelp" type="range" min="0" max="90"></label>
 <label class="patch"><span>Render resolution</span><select id="quality"><option value="0.55">Low</option><option value="0.8">Medium</option><option value="1">High</option></select></label>
-<label class="check"><input type="checkbox" id="reduce"> Reduce flicker and camera bob</label>
+<label class="check"><input type="checkbox" id="reduce"> Reduce flicker, screen shake and camera bob</label>
 </div>
 <div class="pane" data-pane="sound" hidden>
 <label class="patch"><span>Master volume</span><output id="volOut"></output><input id="vol" type="range" min="0" max="100"></label>
@@ -1098,7 +1098,7 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  const nest=distant[(Math.floor(r()*distant.length)+attempt)%Math.max(1,distant.length)]||sh.find(room=>dist(room,m.lift)===edge)
  const b=[[0,0],[0,1.45],[0,-1.45],[1.45,0],[-1.45,0]].map(([x,z])=>coords(nest.x+x,nest.z+z)).find(v=>
   clearance(m,v.x,v.z,.5)&&!items.some(o=>solid.includes(o.type)&&dist(v,o)<1.24))||nest
- let beast={x:b.x,z:b.z,yaw:0,mode:'dormant',sleep:level===1?85:37-level*6,stun:0,target:null}
+ let beast={x:b.x,z:b.z,yaw:0,mode:'dormant',sleep:level===1?62:37-level*6,stun:0,target:null,surge:0,sense:false}
  let state={phase:'play',seed,level,quota,items,players,bank:0,time:720,duration:720,waterline:m.water,pumpWait:0,beast,pings:[],zones,doors,crate,code,fuseRooms,
   mod:level===1?'':condition??pick(conditions),lift:-1,tv:0,sweep:0,records:[],knowledge:prev?.knowledge?.slice()||[],adapt:prev?.adapt||'',habits:{flash:0,decoy:0,dark:0},
   source:'',nextID:200,logs:[],bell:0,selfRevive:players.length===1,attempt,marks:[],plans:[]}
@@ -1187,7 +1187,7 @@ function cue(s,t){
 class Simulation{
  constructor(s,m,checkpoint){
   this.s=s;this.m=m;this.checkpoint=checkpoint;this.path=[];this.hunt=0;this.wait=0;this.windup=0;this.repath=0;this.dark=s.level===1?150:100;this.next=58;this.tx=70;this.air=28;this.show=20;this.trace=0;this.history={};this.note=()=>{}
-  this.switches=new Map();this.peek=0;this.room=null;this.lastSeen=null
+  this.switches=new Map();this.peek=0;this.room=null;this.lastSeen=null;this.track=0;this.surgeCool=0;this.preyLast=this.preyVel=null
  }
  retry(){
   const {s}=this,{players,prev}=structuredClone(this.checkpoint)
@@ -1207,8 +1207,8 @@ class Simulation{
  }
  giveUp(){
   this.lastSeen=this.target=this.s.beast.target=null
-  this.peek=this.windup=this.hunt=this.repath=0;this.path=[]
-  this.s.beast.mode='wander'
+  this.peek=this.windup=this.hunt=this.repath=this.track=0;this.path=[]
+  this.s.beast.mode='wander';this.s.beast.surge=0;this.s.beast.sense=false
  }
  drop(p){
   if(p.carry&&!p.lost){
@@ -1579,14 +1579,17 @@ class Simulation{
  }
  moveCreature(dt){
   let {s,m}=this,b=s.beast
-  this.repath-=dt;this.hunt-=dt;this.wait-=dt;this.windup-=dt
+  this.repath-=dt;this.hunt-=dt;this.wait-=dt;this.windup-=dt;this.track-=dt;this.surgeCool-=dt
   if(this.hunt<=0&&this.target)this.giveUp()
   if(s.zones[roomID(m,b)]?.shock>0&&waterDepth(m,s,b)>.08){b.stun=5;b.sleep=0;this.giveUp()}
   b.stun=Math.max(0,b.stun-dt)
+  if(b.stun>0)b.surge=0
   if((b.sleep-=dt)>0||b.stun>0)return
   this.tx-=dt
   if(this.tx<0&&s.lift<0){
-   if(this.tx< -7)this.tx=90
+   // Never mid-chase: the broadcast waits until the chase is over.
+   if(b.mode==='hunt')this.tx=0
+   else if(this.tx< -7)this.tx=90
    else{b.mode='transmit';b.target=null;s.tv=2;return}
   }
   // Shift one: the bell draws it to the lift doorway, timed to arrive just
@@ -1595,7 +1598,10 @@ class Simulation{
   let seen=this.wait>0?null:closest(s.players.filter(p=>{
    if(p.lost||p.down||p.under||p.immune>0||inside(p)&&(s.lift<0||lured)||m.rooms[roomID(m,p)]?.kind==='booth'&&!p.light)return false
    if(p.hide!=null)return p.hideSeen&&dist(p,b)<17.2&&sight(m,b,p)
-   const d=dist(p,b),range=p.light===2?26:p.light?9:p.crouch?(s.adapt==='dark'?6:3.3):8
+   // Once it is chasing someone it holds them in sight far beyond the
+   // range at which it can pick a stranger out of the dark.
+   const chased=b.mode==='hunt'&&b.target===p.id
+   const d=dist(p,b),range=chased?(p.light===2?30:p.light?22:16):p.light===2?26:p.light?9:p.crouch?(s.adapt==='dark'?6:3.3):8
    // A lit silhouette can be seen across the long studio windows even
    // from the far side of the bridge. It still needs an unobstructed ray.
    if(d>=range){
@@ -1611,11 +1617,24 @@ class Simulation{
    }
    return sight(m,b,p,!!p.light)
   }),b)
+  // Losing sight is not losing the scent. For a moment it follows the
+  // signal to where its prey really is. Hiding, the lift car and a dark
+  // booth still shake it off.
+  let sensed=null
+  if(!seen&&b.mode==='hunt'&&this.track>0&&this.wait<=0){
+   const q=s.players.find(p=>p.id===b.target)
+   if(q&&!q.lost&&!q.down&&!q.under&&!(q.immune>0)&&q.hide==null&&!(inside(q)&&(s.lift<0||lured))&&!(m.rooms[roomID(m,q)]?.kind==='booth'&&!q.light))sensed=q
+  }
+  if(seen){
+   const l=this.preyLast,v=l&&l.id===seen.id&&dt>0?{x:(seen.x-l.x)/dt,z:(seen.z-l.z)/dt}:null
+   this.preyVel=v&&this.preyVel?{x:(v.x+this.preyVel.x)/2,z:(v.z+this.preyVel.z)/2}:v;this.preyLast={id:seen.id,x:seen.x,z:seen.z}
+  }else this.preyLast=this.preyVel=null
   if(seen&&this.wait<=0){
+   this.track=s.level===1?2.4:3.4;b.sense=false
    if(b.mode!=='hunt'||b.target!==seen.id){
     this.note('','hunt')
     this.repath=0
-    if(s.level===1)this.windup=1.35
+    if(s.level===1)this.windup=1.05
    }
    // Once it loses you it searches around the last place it saw you for
    // about twenty seconds before it gives up and wanders again.
@@ -1625,8 +1644,10 @@ class Simulation{
    if(this.windup<=0&&dist(b,seen)<1.17&&sight(m,b,seen)){
     this.down(seen);this.wait=6;this.giveUp();return
    }
+  }else if(sensed){
+   b.sense=true;this.hunt=20;this.target=coords(sensed.x,sensed.z);this.lastSeen=coords(sensed.x,sensed.z)
   }else{
-   b.target=null
+   b.target=null;b.sense=false
    if(lured){this.hunt=Math.max(this.hunt,1);this.target=coords(m.lift.x,m.lift.z)}
    b.mode=this.hunt>0?'investigate':'wander'
   }
@@ -1659,16 +1680,31 @@ class Simulation{
    }
    this.path=route(m,b,dest)
   }
-  if(b.mode==='hunt'&&this.windup>0){b.yaw=Math.atan2(seen.x-b.x,seen.z-b.z);return}
+  if(b.mode==='hunt'&&this.windup>0){if(seen)b.yaw=Math.atan2(seen.x-b.x,seen.z-b.z);return}
+  // Close in, it gathers itself for a beat, then lunges: a short burst
+  // well above its chase speed that punishes standing still.
+  if(b.surge<0){if(seen)b.yaw=Math.atan2(seen.x-b.x,seen.z-b.z);if((b.surge+=dt)>=0)b.surge=.62;return}
+  b.surge=Math.max(0,b.surge-dt)
+  if(seen&&b.mode==='hunt'&&!b.surge&&this.surgeCool<=0){
+   const d=dist(b,seen)
+   if(d<3.3&&d>1.4&&clearRun(m,b,seen)){b.surge=-.3;this.surgeCool=3.4+Math.random()*1.6;b.yaw=Math.atan2(seen.x-b.x,seen.z-b.z);return}
+  }
   let dest=this.path[0]
-  if(seen&&this.wait<=0&&clearRun(m,b,seen))dest=seen
+  if(seen&&this.wait<=0&&clearRun(m,b,seen)){
+   dest=seen
+   // Aim a little ahead of a moving target to cut it off.
+   const v=this.preyVel,lead=Math.min(.7,dist(b,seen)/4)
+   if(v){const ahead=coords(seen.x+v.x*lead,seen.z+v.z*lead);if(clearance(m,ahead.x,ahead.z,.3)&&clearRun(m,b,ahead))dest=ahead}
+  }
   if(!dest)return
-  // On shift one the chase stays below even unassisted wading speed.
-  // It walks. It only sprints at someone it can see within fifteen metres;
+  // On shift one a walking operator on dry floor still outpaces the chase,
+  // but wading at a walk does not: in water, sprint or break the line.
+  // It only sprints at someone it can see within fifteen metres;
   // a torch spotted further off is stalked at a walk.
   const close=seen&&dist(b,seen)<15
-  let d=dist(dest,b),speed=s.level===1?(close?2.02:b.mode==='hunt'?1.85:b.mode==='investigate'?1.75:1.45):
+  let d=dist(dest,b),speed=s.level===1?(close?2.3:b.mode==='hunt'?2:b.mode==='investigate'?1.86:1.55):
    (close?3.25+s.level*.29:b.mode==='hunt'?2.0+s.level*.12:b.mode==='investigate'?1.85+s.level*.12:1.55+s.level*.15)+(s.lift>=0?.34:0)
+  if(b.surge>0)speed*=1.55
   if(lured&&!seen){
    // Pace the approach to reach the doorway about three seconds before
    // the car arrives. Within earshot or sight it is never faster than a
@@ -3995,109 +4031,316 @@ function buildProp(type,tex,label=''){
  }
  return b
 }
-function actor(scene,mat,player){
- const mob=new T.Group();scene.add(mob)
- const b=new Batch(),h=new Batch(),creep=!player,color=creep?0x111313:parseInt(player.color.slice(1),16)
- const aerials=[],arms=[],legs=[],suit=0x645d4e,bone=0x433b36,pitch=0x0d1010
- if(creep){
-  const r=rnd(1243)
-  propSphere(b,0,1.571,-.04,.26,.235,.134,pitch,'rust')
-  propSphere(b,0,1.806,-.106,.155,.347,.16,black,'cord')
-  propSphere(b,0,1.998,0,.342,.239,.18,pitch,'rust')
-  for(let k of [-1,1]){
-   b.line(k*.076,1.401,-.02,k*.266,2.128,.014,.066,bone,.036,.44)
-   for(let n=0;n<7;n++){
-    let y=2.103-n*.074,w=.321-n*.031
-    propWire(b,[[0,y+.041,-.144],[k*w*.891,y+.019,-.131],[k*w,y,.053],[k*w*.616,y-.05,.132],[0,y-.032,.115]],.025-n*.0016,n%2?0x352c25:bone,.039,8)
+// The Carrier: a gaunt figure taller than a doorway, strung together from
+// signal wire, with a broken television aerial driven through its skull.
+// It is a small rig, so the upper body, neck, head, jaw, elbows, wrists and
+// knees each move on their own. Everything here is presentation: the
+// simulation decides where it goes and what it sees.
+function carrier(scene,mat){
+ const mob=new T.Group(),rig=new T.Group(),r=rnd(1243)
+ const bone=0x433b36,pitch=0x0d1010,cord=0x352c25,element=0x6b6151,ember=0xff7228
+ const thighs=[],shins=[],uppers=[],fores=[],hands=[],hangs=[],aerials=[]
+ scene.add(mob);mob.add(rig)
+ const joint=(parent,x,y,z,build)=>{const g=new T.Group(),b=new Batch();g.position.set(x,y,z);parent.add(g);build(b);b.finish(mat,g);return g}
+ const spine=new T.CatmullRomCurve3([[0,0,-.03],[0,.24,-.08],[0,.47,-.14],[0,.66,-.12],[0,.76,-.05]].map(a=>new V(...a)))
+ joint(rig,0,1.42,0,b=>{
+  propSphere(b,0,0,-.02,.14,.09,.09,pitch,'rust')
+  for(const k of [-1,1])propSphere(b,k*.1,-.03,0,.05,.055,.05,black)
+  propWire(b,[[-.15,.03,.04],[-.06,-.07,.1],[.07,-.05,.1],[.16,.02,.02]],.011,cord,.04,8)
+ })
+ const torso=joint(rig,0,1.42,0,b=>{
+  b.shape(new T.TubeGeometry(spine,14,.026,5,false),0,0,0,1,1,1,bone,'cord',.04)
+  for(let i=0;i<12;i++){const q=spine.getPoint(i/11);propSphere(b,q.x,q.y,q.z-.014,.034,.02,.03,i%2?black:bone)}
+  // A waist thinner than the neck.
+  propSphere(b,0,.25,-.06,.07,.17,.055,pitch,'rust')
+  propWire(b,[[-.27,.71,.02],[-.13,.77,-.04],[0,.75,-.06],[.13,.77,-.04],[.27,.71,.02]],.022,bone,.04,10)
+  for(const k of [-1,1]){
+   propSphere(b,k*.11,.6,-.155,.075,.11,.025,pitch,'rust',0,0,0,k*.2)
+   propSphere(b,k*.27,.71,.01,.065,.06,.06,black,'rust',.08)
+   propWire(b,[[k*.2,.7,.02],[k*.13,.42,.09],[k*.06,.18,.06],[k*.11,0,.04]],.012,cord,.05,9)
+   propWire(b,[[k*.16,.66,-.06],[k*.04,.38,-.15],[k*.09,.12,-.09],[k*.05,-.02,-.05]],.009,black,.06,9)
+  }
+ })
+ torso.rotation.x=.26
+ // The starved chest and its cage of ribs pant on their own when it is close.
+ const cage=joint(torso,0,.56,-.03,b=>{
+  propSphere(b,0,0,-.005,.125,.17,.09,pitch,'rust')
+  for(let n=0;n<6;n++){
+   const y=.13-n*.052,w=.15+n*.012-(n>3?(n-3)*.024:0)
+   for(const k of [-1,1])propWire(b,[[0,y+.03,-.1],[k*w*.85,y+.015,-.08],[k*w,y,.03],[k*w*.65,y-.04,.1],[k*.025,y-.03,.105]],.013-n*.001,n%2?cord:bone,.039,8)
+  }
+  b.line(0,.11,.11,0,-.11,.102,.017,black,0,.6)
+  for(const k of [-1,1])propWire(b,[[k*.15,-.01,.05],[k*.27,-.09,.13],[k*.25,-.26,.16]],.007,iron,.15,6)
+ })
+ // A neck of bundled cable that can pay out, so the head can be thrown at you.
+ const neck=joint(torso,0,.74,-.06,b=>{
+  b.line(0,0,0,0,.19,0,.03,black,.03,.75)
+  for(let i=0;i<3;i++){const a=i*2.1;propWire(b,[[Math.cos(a)*.03,0,Math.sin(a)*.03],[Math.cos(a+1.4)*.034,.07,Math.sin(a+1.4)*.034],[Math.cos(a+2.8)*.03,.14,Math.sin(a+2.8)*.03],[0,.19,.01]],.007,i?iron:cord,.1,8)}
+  for(let i=0;i<4;i++)b.tube(0,.03+i*.045,0,.036,.012,i%2?black:bone)
+ })
+ neck.rotation.x=.75
+ const head=joint(torso,0,.88,.08,b=>{
+  propSphere(b,0,.13,.02,.115,.14,.125,pitch,'rust')
+  // Pins for teeth along the upper rim, and a carrier glow in the throat
+  // that only shows when the jaw drops.
+  for(let i=0;i<7;i++){const x=(i-3)*.015;b.line(x,.035,.118-Math.abs(x)*.5,x*1.05,-.005,.122-Math.abs(x)*.5,.0045,iron,.2,.35)}
+  b.box(0,0,.085,.07,.03,.05,ember,'solid',.99)
+  // Wrapped in loose turns of signal wire, more on one side than the other.
+  for(let i=0;i<12;i++){
+   const y=.05+i*.014
+   propWire(b,[[-.085,y+.06,-.06],[-.135,y+.065,.04],[-.09,y,.11],[.02,y,.135],[.115,y+.02,.085],[.075,y-.05,-.04]],.011,i%3?0x1d1b19:0x514340,.05,9)
+  }
+  b.box(0,.15,.137,.15,.035,.02,0x080606,'solid',0,0,0,.27)
+ })
+ head.rotation.order='YXZ';head.rotation.set(.2,0,.35);head.name='carrier-head'
+ const slit=joint(head,0,.15,.147,b=>{for(let i=0;i<6;i++)b.box(-.052+i*.021,-.014+.0058*i,0,.019,.008+.003*(i%3),.012,ember,'solid',.99)})
+ const jaw=joint(head,0,.035,-.02,b=>{
+  propSphere(b,0,-.035,.09,.07,.04,.075,black,'rust')
+  for(let i=0;i<7;i++){const x=(i-3)*.014;b.line(x,-.03,.14-Math.abs(x)*.5,x*1.05,0,.142-Math.abs(x)*.5,.0045,iron,.2,.35)}
+  propWire(b,[[-.06,-.03,.05],[-.04,-.09,.08],[.02,-.13,.06],[.05,-.2,.03]],.005,black,.15,6)
+ })
+ // Wet black wire that slithers out over the teeth when the jaw comes open.
+ const tongue=joint(head,0,0,.07,b=>{
+  for(let i=0;i<5;i++){
+   const x=(i-2)*.012,s=i%2?1:-1,len=.2+r()*.16
+   propWire(b,[[x,0,0],[x+s*.02,-.02,len*.3],[x-s*.03,-.05,len*.62],[x+s*.025,-.1,len]],.0055,i===2?cord:black,.12,10)
+   b.box(x+s*.025,-.1,len,.008,.008,.012,ember,'solid',.99)
+  }
+ })
+ tongue.scale.set(1,1,.05)
+ for(const k of [-1,1])aerials.push(joint(head,0,.2,-.01,b=>{
+  // One half of a fishbone television aerial, driven through the skull.
+  const L=k>0?.74:.6,tilt=.1
+  b.line(0,0,-.02,k*L,k*L*tilt,-.03,.017,iron,.17,.5)
+  for(let j=0;j<7;j++){
+   const x=k*(.09+.088*j),by=x*tilt,up=.24-j*.022+r()*.04,down=.19-j*.02+r()*.03,lean=(r()-.5)*.08
+   if(Math.abs(x)>L)break
+   if(k<0&&j===4)b.line(x,by,-.02,x+.05,by-.2,.03,.009,element,.29,.7)
+   else b.line(x-lean,by-down,-.02,x+lean,by+up,-.02,.009,element,.29,.7)
+  }
+  if(k>0){
+   b.line(-.28,-.36,.04,.38,.38,-.06,.012,iron,.2,.7)
+   for(let j=0;j<4;j++){const f=.3+j*.17,x=-.28+.66*f,y=-.36+.74*f;b.line(x-.08,y+.07,-.01,x+.08,y-.07,-.01,.007,element,.26)}
+  }
+  for(let j=0;j<(k>0?3:2);j++){
+   const x=k*(.25+.16*j+r()*.08),y=x*tilt
+   propWire(b,[[x,y,-.02],[x+k*.03,y-.18-r()*.1,.03],[x-k*.02,y-.38-r()*.25,0]],.006,black,.15,8)
+  }
+  for(let i=0;i<4;i++){const d=.21+r()*.6,y=.05+r()*.25;b.line(k*.06,-.06,-.02,k*d*.45,y,.1,.011,black,.15,.7)}
+ }))
+ for(const k of [-1,1]){
+  // Arms long enough that the hooked fingers hang past the knees.
+  const upper=joint(torso,k*.27,.7,.01,b=>{
+   propSphere(b,0,0,0,.06,.065,.06,black,'rust',.08)
+   b.line(0,0,0,k*.02,-.6,-.02,.03,black,.03,.7)
+   propWire(b,[[k*.03,-.05,.03],[-k*.02,-.25,.04],[k*.035,-.42,-.02],[0,-.58,.02]],.009,iron,.08,8)
+   propSphere(b,k*.02,-.6,-.02,.036,.04,.036,bone)
+  })
+  const fore=joint(upper,k*.02,-.6,-.02,b=>{
+   b.line(0,0,0,0,-.56,.03,.022,bone,.04,.7)
+   propWire(b,[[0,-.05,-.02],[k*.025,-.3,0],[0,-.5,.035]],.007,cord,.05,6)
+  })
+  const hand=joint(fore,0,-.58,.03,b=>{
+   propSphere(b,0,-.02,.005,.032,.055,.028,black)
+   for(let j=0;j<4;j++){
+    const z=(j-1.5)*.022,sx=(j-1.5)*.015,a=[0,-.05,.005+z*.5],m=[k*.006+sx*.4,-.21,.01+z*1.4],tip=[-k*.02+sx,-.36+Math.abs(j-1.5)*.03,.055+z*1.9]
+    b.line(...a,...m,.011,bone,.06,.75);b.line(...m,...tip,.008,iron,.12,.3)
    }
-   propWire(b,[[k*.286,2.116,-.053],[k*.338,1.807,.037],[k*.243,1.443,.239],[k*.068,1.716,.15]],.014,0x4b3d2c)
-  }
-  b.line(0,1.907,.132,0,2.341,.071,.131,black,0,.69)
-  for(let i=0;i<8;i++)b.tube(0,2.148+i*.042,.084,.123,.022,i%2?black:bone,0,0,0,.047)
-  propSphere(h,0,.118,.054,.207,.268,.171,pitch,'rust',.12,-.21)
-  // Head built from layers of signal wire with an asymmetrical aerial tree.
-  for(let i=0;i<15;i++){
-   const y=-.063+i*.023
-   propWire(h,[[-.121,y+.093,-.081],[-.198,y+.101,.071],[-.139,y+.01,.163],[.035,y,.214],[.172,y+.033,.143],[.104,y-.074,-.055]],.014,i%3?0x1d1b19:0x514340,.05,9)
-  }
-  for(let k of [-1,1]){
-   const twig=new Batch();aerials.push(twig)
-   twig.line(0,.214,.023,k*.694,.48+.124*k,-.145,.023,iron,.17,.47)
-   for(let j=0;j<7;j++){
-    let x=k*(.209+.071*j),y=.214+(.266+.124*k)*Math.abs(x)/.694,z=-Math.abs(x)*.197,d=.217-j*.022
-    twig.line(x-.016,y-d*.89,z+d,x+.021,y+d,z-d,.012,0x6b6151,.29,.67)
-   }
-   for(let i=0;i<10;i++){
-    const d=.21+r()*.81,y=.11+r()*.39
-    twig.line(k*.096,.154,-.04,k*d*.45,y,.133,.014,black,.15,.7)
-    twig.line(k*d*.45,y,.133,k*d*.684,y+.416*r(),r()*.68-.34,.012,iron,.17,.32)
-   }
-   for(let j=0;j<4;j++)propWire(h,[[k*.156,.158,.13],[k*(.231+.034*j),-.074,.139],[k*.212,-.27-r()*.51,.102],[k*(r()*.348),-.348,.127]],.006,iron,.18,9)
-  }
-  h.box(0,.111,.258,.199,.045,.022,0x080606)
-  for(let i=0;i<7;i++)h.box((i-3)*.025,.106+.002*i,.273,.023,.012+(.003*(i%3)),.012,0xff7228,'solid',.99)
- }else{
-  propSphere(b,0,1.099,0,.285,.425,.209,suit,'rust',.18)
-  propShell(b,0,1.186,-.226,.406,.494,.197,.043,0x646254,'rust',.21)
-  b.face(0,1.24,-.331,.305,.227,white,'panel',.36,0,PI)
-  b.line(.149,1.24,-.283,.188,1.812,-.299,.011,black,0,.51)
-  b.tube(0,.963,0,.246,.071,black,0,0,0,.14,1,14)
-  for(let k of [-1,1]){
-   b.box(k*.144,1.205,.165,.066,.418,.084,black,'metal',.28,.16)
-   b.box(k*.143,1.296,.202,.068,.057,.021,color,'solid',.71)
-   propShell(b,k*.174,1.021,.166,.128,.16,.109,.013,suit,'rust',.24)
-   b.box(k*.128,1.087,-.328,.037,.277,.025,color,'solid',.73)
-  }
-  b.tube(0,1.414,0,.188,.1,iron,0,0,0,.24,1,16)
-  propSphere(h,0,.033,0,.184,.201,.178,black,'rust',.18)
-  propShell(h,0,.051,.124,.299,.128,.13,.041,0x17272c,'solid',.13)
-  h.box(0,.084,.192,.174,.009,.006,0x9bc9bf,'solid',.45)
-  propSphere(h,0,.134,0,.195,.134,.191,color,'rust',.41)
-  h.tube(0,.131,.02,.209,.024,color,0,0,0,.61,1,18)
-  for(let k of [-1,1]){
-   h.tube(.174*k,.022,.002,.082,.048,black,0,0,PI/2,.27,1,12)
-   h.tube(.203*k,.022,.002,.049,.018,color,0,0,PI/2,.62,1,12)
-   h.tube(.079*k,-.034,.131,.052,.086,iron,PI/2,.34*k,0,.23,1,12)
-   h.tube(.084*k,-.034,.178,.039,.022,black,PI/2,.34*k,0,.21)
-  }
-  propWire(h,[[.171,.016,-.054],[.224,-.126,-.182],[.202,-.336,-.29],[.135,-.356,-.292]],.014,black)
+   b.line(0,-.04,.02,-k*.02,-.14,.07,.009,bone,.06,.7);b.line(-k*.02,-.14,.07,-k*.03,-.22,.1,.007,iron,.12,.3)
+  })
+  upper.rotation.z=k*.06;fore.rotation.x=-.1
+  const thigh=joint(rig,k*.1,1.42,0,b=>{
+   b.line(0,0,0,k*.02,-.68,.05,.054,black,.03,.5)
+   propWire(b,[[0,-.06,.04],[k*.04,-.3,.06],[-k*.01,-.5,.05],[k*.03,-.66,.07]],.009,cord,.05,8)
+   propSphere(b,k*.02,-.68,.05,.045,.05,.045,bone)
+  })
+  const shin=joint(thigh,k*.02,-.68,.05,b=>{
+   b.line(0,0,0,0,-.64,-.08,.033,bone,.03,.55)
+   propSphere(b,0,-.65,-.08,.028,.03,.03,black)
+   b.line(0,-.65,-.08,0,-.715,.13,.022,black,.04,.55)
+   for(let j=-1;j<=1;j++)b.line(j*.012,-.71,.12,j*.032,-.73,.22,.008,bone,.06,.4)
+  })
+  const hang=joint(torso,k*.18,.72,-.05,b=>{
+   for(let i=0;i<3;i++){const L=.5+r()*.45,x=k*r()*.08;propWire(b,[[0,0,0],[x,-L*.35,-.04],[x*1.5+k*.02,-L*.7,-.02],[x*.5,-L,.03]],.007+r()*.004,i?black:cord,.05+i*.04,8)}
+  })
+  uppers.push(upper);fores.push(fore);hands.push(hand);thighs.push(thigh);shins.push(shin);hangs.push(hang)
  }
+ const ease=(v,to,rate,dt)=>v+(to-v)*(1-Math.exp(-dt*rate)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
+ const elbow=[0,0],elbowAt=[0,0],claw=[0,0],clawAt=[0,0]
+ let travel=0,pace=0,fold=0,held=0,sway=0,stoop=0,reach=0,mouth=0,wake=1,notice=0,mode='',body=null,last=null
+ let stretch=1,roll=0,breath=0,nextSnap=0,aim=[.2,0,.35],look=[.2,0,.35]
+ // Set by the view each frame: free height overhead (room), who it hunts
+ // (prey) and how far the viewer is (near). Read back: sound cues (events).
+ mob.events=[]
+ const cue=e=>{if(mob.events.length<6)mob.events.push(e)}
+ mob.sync=(p,dt,t,agitate=1)=>{
+  const d=Math.hypot(p.x-mob.position.x,p.z-mob.position.z),jump=d>3||dt>.1
+  if(jump)mob.position.set(p.x,0,p.z)
+  mob.position.lerp(new V(p.x,0,p.z),1-Math.exp(-dt*14))
+  mob.scale.y=1
+  const tx=p.mode==='transmit',hunt=p.mode==='hunt',sleep=p.mode==='dormant'||p.sleep>0,stun=p.stun>0,prey=hunt&&!stun?mob.prey:null
+  const gather=hunt&&p.surge<0,strike=hunt&&p.surge>0
+  // Speed comes from how far it actually moved, so the stride matches its pace
+  // on a guest's screen too. One footfall every 1.54 m, like its footsteps.
+  const v=last&&dt>0&&!jump?Math.min(7,Math.hypot(p.x-last.x,p.z-last.z)/dt):0
+  last={x:p.x,z:p.z};pace=ease(pace,v,5,dt);travel+=pace*dt
+  // The body turns slowly when it stands still, so a look round a room is
+  // done with the head alone, further than a neck should turn.
+  if(body==null||jump)body=p.yaw
+  body+=wrap(p.yaw-body)*(1-Math.exp(-dt*(pace>.3||hunt?12:1.4)))
+  mob.rotation.y=body
+  if(hunt&&mode!=='hunt'&&dt>0){notice=.85;held=0;cue('snap')}
+  mode=p.mode;notice=Math.max(0,notice-dt)
+  const gaze=prey?Math.hypot(prey.x-p.x,prey.z-p.z):99,close=clamp((5.5-Math.min(gaze,mob.near??99))/3.5,0,1)
+  reach=ease(reach,prey&&gaze<2.7&&!notice||strike?1:0,8,dt)
+  stoop=ease(stoop,clamp((2.92-(mob.room??9))/.42,0,1),5,dt)
+  // Now and then the pose holds for a beat while the body keeps gliding,
+  // like a frame dropped from a worn tape. Getting up from a stun is all
+  // dropped frames, and so is closing in on someone.
+  if(held>0){held-=dt;return}
+  const rising=!stun&&fold>.05
+  if(dt>0&&agitate>0&&!tx&&!gather&&!strike&&reach<.2&&!notice&&Math.random()<dt*(rising?2.6:.18+.5*close))held=(rising?.08:.1)+Math.random()*.2
+  fold=ease(fold,stun?1:0,stun?9:2.2,dt)
+  const gait=Math.min(1,pace/1.1),phase=travel/3.08*2*PI,w=phase+.32*Math.sin(2*phase)
+  const knee=.22*stoop+(gather?.25:0),bend=fold*.95+knee,n=notice>0?1:0
+  rig.position.y=-1.34*(1-Math.cos(bend))-.06*gait*Math.sin(w)**2
+  for(let i=0;i<2;i++){
+   const s=Math.sin(w+i*PI),lift=Math.max(0,Math.cos(w+i*PI)),drag=i?1:.6
+   thighs[i].rotation.x=-s*.56*gait*drag-bend
+   shins[i].rotation.x=lift*1.1*gait*drag+bend*2
+  }
+  const gate=agitate*Math.pow(Math.max(0,Math.sin(t*5.7)+Math.sin(t*2.2)*.4),6)*.118
+  const impulse=gate*Math.sin(Math.floor(t*23)*17.91)
+  const lean=sleep?.62:tx?-.22:n?-.08:gather?-.18:strike?1.05:hunt?.5+.25*reach:.26
+  torso.rotation.x=ease(torso.rotation.x,lean+fold*.75+stoop*.62+.07*Math.sin(2*w)*gait,n||gather||strike?18:6,dt)
+  torso.rotation.y=.14*Math.sin(w)*gait
+  torso.rotation.z=.07*(1-n)+.08*Math.sin(w)*gait+(tx?Math.sin(t*33)*.05:0)*agitate+impulse*.018
+  // Close to someone the starved chest pants, shallow and fast. It drags in
+  // one long breath before it lunges.
+  breath+=dt*(gather?2:3+9*close)
+  const heave=gather?.16*Math.min(1,1+p.surge/.3):(.012+.05*close)*Math.max(0,Math.sin(breath*2*PI))
+  cage.scale.set(1+heave,1+heave*.45,1+heave*1.3)
+  // The neck pays out to throw the head at its prey, and coils before it does.
+  stretch=ease(stretch,strike?3.1:gather?.72:1+.9*reach,strike?22:9,dt)
+  neck.scale.y=stretch
+  head.position.set(0,.74+.14*stretch,-.05+.13*stretch)
+  // The head holds an odd angle, then snaps to another, more often near you.
+  if(t>=nextSnap){
+   nextSnap=t+(.55+Math.random()*1.9)*(1-.6*close)
+   const wild=Math.random()<(.25+.35*close)*agitate
+   aim=[(Math.random()-.35)*.55,(Math.random()-.5)*(wild?2.2:.9),(Math.random()<.5?-1:1)*(wild?1.2:.15+Math.random()*.45)]
+   if(wild&&!sleep)cue('snap')
+  }
+  let [ax,ay,az]=aim,snap=agitate?32:8
+  ay+=wrap(p.yaw-body)*1.6
+  if(prey){
+   // Locked on. The head stays on its prey even while the body walks the
+   // corner, and turns well past where a neck should stop. Stalking in
+   // close, it slowly turns its face upside down.
+   const dx=prey.x-p.x,dz=prey.z-p.z,high=2.3+rig.position.y-(prey.y??1.5)
+   ay=clamp(wrap(Math.atan2(dx,dz)-body-torso.rotation.y),-2.4,2.4)
+   ax=clamp(Math.atan2(high,Math.max(.3,gaze))-torso.rotation.x,-1.1,1)
+   roll=ease(roll,gather||strike?roll:gaze<5.5?PI*.94*clamp((5.5-gaze)/2.6,0,1):0,1.6,dt)
+   az=n?(aim[2]<0?-1.05:1.05):roll+.22*Math.sign(aim[2]||1)*(1-roll/PI)
+   snap=n?60:agitate?16:8
+  }else roll=ease(roll,0,3,dt)
+  if(sleep||stun){ax=.85;ay*=.3}
+  if(tx){ax=-.95;ay=0;az=Math.sin(t*25)*.25*agitate}
+  ax-=.5*stoop;az*=1-.8*stoop
+  look=[ease(look[0],ax,snap,dt),ease(look[1],ay,snap,dt),ease(look[2],az,prey&&!n?8:snap,dt)]
+  const tremor=agitate*(hunt?.05+.05*close:.02)*Math.sin(t*53)
+  head.rotation.set(look[0]+tremor,look[1]+impulse*.19,look[2]+tremor*.6+impulse*.18)
+  // Asleep its face is dark. Waking, the slit stutters on. Spotting someone,
+  // it flares. Stunned, it cuts in and out.
+  wake=ease(wake,sleep?0:1,sleep?3:1.1,dt)
+  const cut=agitate>0&&Math.random()<(stun?.35:hunt?.06+.1*close:.02)
+  slit.visible=!cut&&(wake>.92||Math.random()<wake*.6)
+  slit.scale.y=ease(slit.scale.y,n||gather?2.4:strike?1.8:hunt?1.45:1,20,dt)
+  // Slack while it sleeps, chattering on a chase. Close in, the jaw comes
+  // off its hinge and the wire inside it slides out.
+  const chatter=hunt?agitate*(.09+.08*close)*(Math.sin(t*38)>0?1:0):0
+  mouth=ease(mouth,tx?.78:strike?1.3:gather?1.05:reach>.3?.55+.55*reach:hunt?.26+.3*close:sleep?.2:p.mode==='investigate'?.1:.03,14,dt)
+  const unhinge=Math.max(0,mouth-.55)
+  jaw.rotation.x=mouth+chatter
+  jaw.position.set(0,.035-.07*unhinge,-.02+.03*unhinge)
+  tongue.scale.z=ease(tongue.scale.z,.05+Math.max(0,mouth-.35)*(strike?2.1:1.3),strike?16:6,dt)
+  tongue.rotation.set(.18+.1*Math.sin(t*7.3),.25*Math.sin(t*4.1),.2*Math.sin(t*5.7))
+  for(let i=0;i<2;i++){
+   const k=i?1:-1,sw=Math.sin(w+i*PI+.8)*gait
+   // The right arm swings loose; the left mostly hangs. Elbows and claws
+   // jerk to a new angle and hold it, faster and harder near someone.
+   if(t>=elbowAt[i]){elbowAt[i]=t+(.4+Math.random()*2.6)*(1-.7*close);elbow[i]=Math.random()<(.3+.4*close)*agitate?.3+Math.random()*.45:Math.random()*.12}
+   if(t>=clawAt[i]){clawAt[i]=t+(.15+Math.random()*(hunt?.5:1.6))*(1-.75*close);claw[i]=agitate*(Math.random()*(.6+.5*close)-.38-.3*close)}
+   let x=-sw*(i?.34:.12)-fold*.2,z=k*.06,fx=-.08-elbow[i],hx=claw[i]*.6
+   if(sleep){x=.05;z=k*.03;fx=-.02;hx=.15}
+   else if(tx){x=-.2;z=k*1.35;fx=0;hx=-.3}
+   else if(n){x=-.25;z=k*.42;fx=-.85;hx=-.5}
+   else if(gather){x=-.85;z=k*1.0;fx=-1.15;hx=-.65+claw[i]*.3}
+   else if(strike){x=-1.5;z=k*.02;fx=-.08;hx=-.45+claw[i]*.3}
+   else if(reach>.05){x=-.55-.95*reach-sw*.1;z=k*(.18-.1*reach);fx=-.5+.2*reach;hx=-.55*reach+claw[i]*.5}
+   else if(hunt){x=-.6-sw*.18;z=k*.18;fx=-.55-elbow[i]*.5;hx=-.25+claw[i]}
+   const quick=n||gather||strike||reach>.05?16:7
+   uppers[i].rotation.x=ease(uppers[i].rotation.x,x,quick,dt)
+   uppers[i].rotation.z=ease(uppers[i].rotation.z,z,tx?12:quick,dt)
+   fores[i].rotation.x=ease(fores[i].rotation.x,fx,agitate?24:6,dt)
+   fores[i].rotation.z=tx?k*.4+.12*Math.sin(t*31+i)*agitate:0
+   hands[i].rotation.x=ease(hands[i].rotation.x,hx,agitate?30:6,dt)
+   const ant=aerials[i],q=i?1:-1,buzz=(tx?.12:n||gather?.08:.03*close)*agitate
+   ant.rotation.set(.05*Math.sin(t*2.6+i)+impulse*.24*q+buzz*Math.sin(t*41+i),.055*Math.cos(t*4+i)+impulse*.23,
+    q*(.024*Math.sin(t*3.9+i*2)+.26*gate*Math.sin(t*61+i*2))+buzz*Math.sin(t*57))
+  }
+  sway=ease(sway,gait*(hunt?.5:.3)+(strike?.6:0),2.2,dt)
+  for(let i=0;i<2;i++){hangs[i].rotation.x=sway+.06*Math.sin(t*1.7+i*2);hangs[i].rotation.z=.08*Math.sin(t*1.3+i)*(1+gait)}
+ }
+ return mob
+}
+function actor(scene,mat,player){
+ if(!player)return carrier(scene,mat)
+ const mob=new T.Group();scene.add(mob)
+ const b=new Batch(),h=new Batch(),color=parseInt(player.color.slice(1),16)
+ const arms=[],legs=[],suit=0x645d4e
+ propSphere(b,0,1.099,0,.285,.425,.209,suit,'rust',.18)
+ propShell(b,0,1.186,-.226,.406,.494,.197,.043,0x646254,'rust',.21)
+ b.face(0,1.24,-.331,.305,.227,white,'panel',.36,0,PI)
+ b.line(.149,1.24,-.283,.188,1.812,-.299,.011,black,0,.51)
+ b.tube(0,.963,0,.246,.071,black,0,0,0,.14,1,14)
+ for(let k of [-1,1]){
+  b.box(k*.144,1.205,.165,.066,.418,.084,black,'metal',.28,.16)
+  b.box(k*.143,1.296,.202,.068,.057,.021,color,'solid',.71)
+  propShell(b,k*.174,1.021,.166,.128,.16,.109,.013,suit,'rust',.24)
+  b.box(k*.128,1.087,-.328,.037,.277,.025,color,'solid',.73)
+ }
+ b.tube(0,1.414,0,.188,.1,iron,0,0,0,.24,1,16)
+ propSphere(h,0,.033,0,.184,.201,.178,black,'rust',.18)
+ propShell(h,0,.051,.124,.299,.128,.13,.041,0x17272c,'solid',.13)
+ h.box(0,.084,.192,.174,.009,.006,0x9bc9bf,'solid',.45)
+ propSphere(h,0,.134,0,.195,.134,.191,color,'rust',.41)
+ h.tube(0,.131,.02,.209,.024,color,0,0,0,.61,1,18)
+ for(let k of [-1,1]){
+  h.tube(.174*k,.022,.002,.082,.048,black,0,0,PI/2,.27,1,12)
+  h.tube(.203*k,.022,.002,.049,.018,color,0,0,PI/2,.62,1,12)
+  h.tube(.079*k,-.034,.131,.052,.086,iron,PI/2,.34*k,0,.23,1,12)
+  h.tube(.084*k,-.034,.178,.039,.022,black,PI/2,.34*k,0,.21)
+ }
+ propWire(h,[[.171,.016,-.054],[.224,-.126,-.182],[.202,-.336,-.29],[.135,-.356,-.292]],.014,black)
  b.finish(mat,mob)
  const head=h.finish(mat,mob)
- const antennas=aerials.map(a=>a.finish(mat,head))
- head.position.set(0,creep?2.207:1.51,creep?.102:0)
+ head.position.set(0,1.51,0)
  for(let k of [-1,1]){
   let l=new Batch(),a=new Batch()
-  if(creep){
-   l.line(0,0,0,k*.126,-.684,.139,.114,black,.029,.47)
-   l.line(k*.126,-.684,.139,k*.071,-1.187,-.166,.071,bone,.03,.43)
-   l.line(k*.071,-1.187,-.166,0,-1.452,.098,.049,black,.037,.52)
-   propWire(l,[[0,0,0],[k*.041,-.58,-.011],[k*.161,-.73,.141],[0,-1.367,.032]],.017,bone)
-   propSphere(a,0,0,0,.138,.141,.128,black,'rust',.08)
-   a.line(0,0,0,k*.21,-.62,-.22,.103,black,.04,.52)
-   a.line(k*.21,-.62,-.22,k*.152,-1.203,.172,.075,bone,.037,.41)
-   propSphere(a,k*.152,-1.244,.188,.073,.123,.056,black)
-   for(let j=-2;j<=2;j++){
-    let x=k*.152+j*.058,y=-1.528+.044*Math.abs(j)
-    a.line(k*.152+j*.019,-1.284,.193,x,y,.242,.019,bone,.079,.66)
-    a.line(x,y,.242,x-j*.013,y-.125,.368,.014,iron,.08,.16)
-   }
-   for(let i=0;i<3;i++)propWire(a,[[0,0,0],[k*(.213+.043*i),-.238,-.023],[k*.184,-.675,-.201],[k*(.156+i*.043),-.836,-.118],[k*.144,-1.224,.166]],.011,iron,.079)
-  }else{
-   l.tube(0,-.229,0,.093,.454,suit,0,0,0,.24,1.23,10)
-   propShell(l,0,-.391,.089,.155,.172,.059,.024,iron,'rust',.27)
-   l.tube(0,-.592,0,.081,.372,black,0,0,0,.21,1.19,10)
-   l.tube(0,-.511,0,.105,.036,color,0,0,0,.53,1,10)
-   propShell(l,0,-.761,.065,.195,.131,.322,.029,black,'rust',.27)
-   propSphere(a,0,-.051,0,.102,.124,.115,suit,'rust',.27)
-   a.tube(0,-.193,0,.079,.286,suit,0,0,0,.26,1.18)
-   a.tube(0,-.173,0,.098,.066,color,0,0,0,.72)
-   a.line(0,-.308,0,-k*.047,-.501,.172,.082,suit,.28,.86)
-   propSphere(a,-k*.059,-.521,.183,.087,.082,.113,black,'rust',.28)
-  }
+  l.tube(0,-.229,0,.093,.454,suit,0,0,0,.24,1.23,10)
+  propShell(l,0,-.391,.089,.155,.172,.059,.024,iron,'rust',.27)
+  l.tube(0,-.592,0,.081,.372,black,0,0,0,.21,1.19,10)
+  l.tube(0,-.511,0,.105,.036,color,0,0,0,.53,1,10)
+  propShell(l,0,-.761,.065,.195,.131,.322,.029,black,'rust',.27)
+  propSphere(a,0,-.051,0,.102,.124,.115,suit,'rust',.27)
+  a.tube(0,-.193,0,.079,.286,suit,0,0,0,.26,1.18)
+  a.tube(0,-.173,0,.098,.066,color,0,0,0,.72)
+  a.line(0,-.308,0,-k*.047,-.501,.172,.082,suit,.28,.86)
+  propSphere(a,-k*.059,-.521,.183,.087,.082,.113,black,'rust',.28)
   let arm=a.finish(mat,mob),leg=l.finish(mat,mob)
-  arm.position.set(k*(creep?.294:.269),creep?2.056:1.398,0)
-  leg.position.set(k*.121,creep?1.49:.825,0)
+  arm.position.set(k*.269,1.398,0)
+  leg.position.set(k*.121,.825,0)
   arms.push(arm);legs.push(leg)
  }
  const status=new Batch()
@@ -4108,38 +4351,21 @@ function actor(scene,mat,player){
  for(let i=0;i<6;i++)reel.tube(Math.cos(i*PI/3)*.14,1.069+Math.sin(i*PI/3)*.14,.473,.046,.011,black,PI/2)
  const load=reel.finish(mat,mob)
  let phase=0
- mob.sync=(p,dt,t,agitate=1)=>{
+ mob.sync=(p,dt,t)=>{
   let d=Math.hypot(p.x-mob.position.x,p.z-mob.position.z)
   if(d>3||dt>.1)mob.position.set(p.x,0,p.z)
-  let move=Math.min(1,d*7),tx=p.mode==='transmit'
-  phase+=dt*move*(creep?6:10)
+  let move=Math.min(1,d*7)
+  phase+=dt*move*10
   mob.position.lerp(new V(p.x,0,p.z),1-Math.exp(-dt*14))
-  mob.rotation.y=creep?p.yaw:p.yaw+PI
-  mob.scale.y=creep?(p.stun>0?.69:1):p.down?.34:p.crouch?.68:1
-  mob.rotation.z=creep?Math.sin(t*(tx?33:2))*.047:0
-  head.rotation.x=creep?(tx?-.76:.08)+Math.sin(phase)*.087:Math.sin(phase)*.036
-  head.rotation.y=creep?Math.sin(t*3)*.21:0
-  head.rotation.z=creep?(Math.sin(t*1.54)*.23+(tx?.21:.055)*Math.sin(t*25)):.023
-  headlamp.visible=!creep&&!!p.light&&!p.under
-  load.visible=!creep&&!!p.carry&&heavy(p)
-  if(creep){
-   const gate=agitate*Math.pow(Math.max(0,Math.sin(t*5.7)+Math.sin(t*2.2)*.4),6)*.118
-   const impulse=gate*Math.sin(Math.floor(t*23)*17.91)
-   head.rotation.y+=impulse*.19
-   head.rotation.z=head.rotation.z*(.38+.62*agitate)+impulse*.18
-   mob.rotation.z=mob.rotation.z*(.38+.62*agitate)+impulse*.018
-   for(let j=0;j<2;j++){
-    const ant=antennas[j],q=(j?1:-1)
-    ant.rotation.set(.05*Math.sin(t*2.6+j)+impulse*.24*q,
-      .055*Math.cos(t*4+j)+impulse*.23,
-      q*(.024*Math.sin(t*3.9+j*2)+.26*gate*Math.sin(t*61+j*2)))
-   }
-  }
+  mob.rotation.y=p.yaw+PI
+  mob.scale.y=p.down?.34:p.crouch?.68:1
+  head.rotation.set(Math.sin(phase)*.036,0,.023)
+  headlamp.visible=!!p.light&&!p.under
+  load.visible=!!p.carry&&heavy(p)
   for(let i=0;i<2;i++){
    let stride=Math.sin(phase)*(i===0?1:-1)*move
    legs[i].rotation.x=stride*.41
-   arms[i].rotation.x=load.visible?-.79:-stride*.34+(creep?Math.sin(t*.95+i)*.21:0)
-   arms[i].rotation.z=creep&&tx?(i===0?-1:1)*1.38:0
+   arms[i].rotation.x=load.visible?-.79:-stride*.34
   }
  }
  return mob
@@ -4386,8 +4612,8 @@ function finishFilm(u){
  const halo=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
  const cam=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2))
  quad.frustumCulled=false
- const base=`varying vec2 t;uniform sampler2D pic,soft;uniform vec2 px;uniform float clock,amount,stability,gamma;`
- let uniforms={pic:{value:frame.texture},soft:{value:halo.texture},px:{value:new T.Vector2()},clock:u.clock,amount:{value:1},stability:{value:1},gamma:{value:1}}
+ const base=`varying vec2 t;uniform sampler2D pic,soft,ident;uniform vec2 px;uniform float clock,amount,stability,gamma,dread,spike,neg;`
+ let uniforms={pic:{value:frame.texture},soft:{value:halo.texture},px:{value:new T.Vector2()},clock:u.clock,amount:{value:1},stability:{value:1},gamma:{value:1},dread:{value:0},spike:{value:0},neg:{value:0},ident:{value:null}}
  const mat=f=>new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:base+f,depthWrite:false,depthTest:false})
  const down=mat(`
  vec3 bright(vec2 a){vec3 c=texture2D(pic,t+a*px).rgb;return c*smoothstep(.42,.94,max(c.r,max(c.g,c.b)));}
@@ -4414,8 +4640,19 @@ function finishFilm(u){
   return mix(m,Y(b)<bottom||Y(b)>top?a:b,.89);
  }
  void main(){
-  vec2 d=t-.5;
-  vec3 c=resolveEdge(t);
+  vec2 d=t-.5,uv=t;
+  vec3 c;
+  // The Carrier's interference, worse the closer it is and violent when it
+  // spots you: rows tear sideways, the picture rolls, the channels split.
+  float fear=dread*stability,jolt=spike*stability;
+  if(fear+jolt>.01){
+   float row=floor(t.y*72.),tick=floor(clock*20.);
+   float band=step(1.-.22*fear-.45*jolt,hash(vec2(row*1.7+3.,tick)));
+   uv.x+=(hash(vec2(row,tick+7.))-.5)*(.03*fear+.11*jolt)*band;
+   uv.y=fract(uv.y+jolt*.12*step(.72,hash(vec2(tick,5.))));
+   vec2 split=d*(.006+.02*fear+.035*jolt);
+   c=vec3(resolveEdge(uv+split).r,resolveEdge(uv).g,resolveEdge(uv-split).b);
+  }else c=resolveEdge(t);
   if(amount>.0){
    vec3 h=vec3(0.);
    for(int i=0;i<8;i++){
@@ -4428,16 +4665,25 @@ function finishFilm(u){
   c=vec3(.986,1.005,1.03)*max(vec3(0.),(c-.012)*1.085);
   c=pow(c,vec3(gamma));
   c*=1.-.47*smoothstep(.065,.47,dot(d,d));
+  // Crushed toward red, the edges closing in.
+  float lum=Y(c);
+  c=mix(c,vec3(lum*1.7,lum*.52,lum*.44),.45*dread);
+  c*=1.-(.38*dread+.3*spike)*smoothstep(.04,.32,dot(d,d));
 
   float noise=hash(gl_FragCoord.xy+floor(clock*26.*stability));
-  c+=(noise-.5)*.019*smoothstep(.002,.08,max(c.r,max(c.g,c.b)));
+  c+=(noise-.5)*.019*(1.+5.*dread+4.*spike)*smoothstep(.002,.08,max(c.r,max(c.g,c.b)));
+  c+=(noise-.5)*.03*dread*stability;
+  // A frame or two of negative with its silhouette burned through.
+  if(neg>.5){float s=texture2D(ident,vec2(.5+(t.x-.5)*1.3,t.y)).r;c=mix(vec3(.92,.11,.04)*(1.-s),(1.-c)*.3,.3);}
   gl_FragColor=vec4(c,1.);
  }`)
  return {
   frame,
   resize(w,h){frame.setSize(w,h);halo.setSize(Math.ceil(w/4),Math.ceil(h/4));uniforms.px.value.set(1/w,1/h)},
-  run(r,quality,reduce,gamma=1){
+  uniforms,
+  run(r,quality,reduce,gamma=1,fx={}){
    uniforms.gamma.value=gamma
+   uniforms.dread.value=fx.dread||0;uniforms.spike.value=fx.spike||0;uniforms.neg.value=fx.neg?1:0
    uniforms.amount.value=quality<.65?0:1
    uniforms.stability.value=reduce?0:1
    if(quality>=.65){quad.material=down;r.setRenderTarget(halo);r.render(quad,cam)}
@@ -4501,10 +4747,10 @@ return class View{
   card.add(this.carrier)
   card.background=new T.Color(0xffffff)
   card.overrideMaterial=new T.MeshBasicMaterial({color:0x040404})
-  lens.position.set(0,1.854,3)
+  lens.position.set(0,1.75,3)
   this.renderer.setRenderTarget(this.ident);this.renderer.render(card,lens)
   this.renderer.setRenderTarget(null);card.overrideMaterial.dispose()
-  scene.add(this.carrier);u.ident={value:this.ident.texture}
+  scene.add(this.carrier);u.ident={value:this.ident.texture};this.post.uniforms.ident.value=this.ident.texture
   this.phase=0;this.t=0;this.lastFeed=-1;this.height=1.59;this.i=0
  }
  sync(s,p,dt,remote){
@@ -4554,14 +4800,21 @@ return class View{
    if(q.move&&!q.lost&&!q.under&&q.hide==null&&(!wade.z||q.id===p.id)&&waterDepth(this.m,s,q)>.04)
     wade.set(q.x,q.z,q.run?1.73:1.16)
   }
-  const stride=dist(this.carrier.position,s.beast)
-  this.carrier.sync(s.beast,dt,this.t,this.u.disturb.value)
+  const stride=dist(this.carrier.position,s.beast),b=s.beast,ground=floorY(this.m,b.x,b.z)
+  // It stoops under offices and through raised doors (their lower edge hangs
+  // at 2.61 m) instead of passing its aerial through them.
+  const under=s.doors.some(d=>!d.broken&&dist(d,b)<1.7)
+  this.carrier.room=Math.min(roofAt(this.m,b.x,b.z)-ground,under?2.61:9)
+  const prey=b.mode==='hunt'&&s.players.find(q=>q.id===b.target)
+  this.carrier.prey=prey?{x:prey.x,z:prey.z,y:floorY(this.m,prey.x,prey.z)+(prey.crouch?1.05:1.55)-ground}:null
+  this.carrier.near=remote?99:dist(p,b)
+  this.carrier.sync(b,dt,this.t,this.u.disturb.value)
   const body=this.carrier.position
   body.y=floorY(this.m,body.x,body.z)
   if(stride>.03&&stride<2&&wl>body.y+.04&&dist(body,p)<7)wade.set(body.x,body.z,1.04)
-  this.carrier.scale.y*=Math.min(1,(roofAt(this.m,body.x,body.z)-body.y-.06)/3.1)
+  this.carrier.scale.y*=Math.min(1,(roofAt(this.m,body.x,body.z)-body.y-.06)/2.5)
  }
- render(s,p,dt,{cam=null,pitch=0,quality=.8,flash=0,move=0,reduce=false,under=false,gamma=1}={}){
+ render(s,p,dt,{cam=null,pitch=0,quality=.8,flash=0,move=0,reduce=false,under=false,gamma=1,dread=0,spike=0,neg=false,hold=false,shake=0}={}){
   const c=this.camera,m=this.m,u=this.u,r=this.renderer,b=s.beast,t=this.t+=dt
   const awake=b.mode!=='dormant'&&!(b.sleep>0)&&!(b.stun>0)
   const monitor=m.rooms[cam],danger=awake?Math.max(0,1-dist(p,b)/11):0,wl=s.waterline??-9
@@ -4592,6 +4845,7 @@ return class View{
   }else{
    c.position.set(p.x,this.height+bob+(reduce||s.time<s.duration-2.7?0:Math.sin(34*t)*.016),p.z)
    c.rotation.set(pitch,p.yaw,bob*.29,'YXZ')
+   if(shake&&!reduce){c.rotation.x+=(Math.random()-.5)*.03*shake;c.rotation.z+=(Math.random()-.5)*.045*shake;c.position.y+=(Math.random()-.5)*.03*shake}
   }
   c.updateMatrixWorld()
   u.disturb.value=reduce?0:1;this.sync(s,p,dt,!!monitor)
@@ -4635,7 +4889,7 @@ return class View{
   if(show&&t-this.lastFeed>.097){
    this.lastFeed=t
    this.carrier.visible=false
-   this.eyes.position.set(b.x,this.carrier.position.y+2.26*this.carrier.scale.y,b.z)
+   this.eyes.position.set(b.x,this.carrier.position.y+2.34*this.carrier.scale.y,b.z)
    this.eyes.rotation.set(-.22,b.yaw+PI,0,'YXZ')
    let saveTorch=u.torch.value;u.torch.value=0;u.tv.value=this.tex.map
    const local=this.crew.get(p.id),before=local?.visible
@@ -4664,9 +4918,12 @@ return class View{
   this.dust.visible=u.torch.value>0 && !monitor
   this.dust.geometry.setDrawRange(0,quality<.65?1100:quality<1?2500:4200)
   u.grainScale.value=h/815
+  // A held frame: the feed freezes for a beat while it closes on you.
+  if(!hold){
   r.setRenderTarget(this.post.frame)
   r.render(this.scene,c)
-  if(!monitor&&!under&&!p.down&&!p.lost&&(p.light||p.carry)){
+  }
+  if(!hold&&!monitor&&!under&&!p.down&&!p.lost&&(p.light||p.carry)){
    const hand=this.hand
    hand.root.position.copy(c.position)
    hand.root.quaternion.copy(c.quaternion)
@@ -4680,7 +4937,7 @@ return class View{
    u.inHand.value=1;r.render(hand.scene,c);u.inHand.value=0
    r.autoClear=true
   }
-  this.post.run(r,quality,reduce,gamma)
+  this.post.run(r,quality,reduce,gamma,{dread,spike,neg})
  }
  dispose(){
   this.scene.traverse(x=>x.geometry?.dispose())
@@ -5214,6 +5471,29 @@ class Sound extends StationMix{
     this.play('relay',.66,a,.44);this.play('rattle',.36,a,.55,.082)
     this.play('radio',.31,a,.48,.035,'tape',{len:str==='lost'?2.7:.6,fade:.5});break
    case 'hunt':break // The speaker whine follows distance and occlusion below.
+   case 'spotted':
+    // A broadcast tearing open: a slammed relay, a shriek pitched down to a
+    // groan, hiss, and two bells a quarter-tone apart.
+    v=Math.max(v,.6)
+    this.play('relay',.7*v,a,.38)
+    this.play('squeak',.6*v,a,.46,0,'radio',{len:1.1,fade:.4})
+    this.play('squeak',.42*v,a,.31,.05,'tape',{len:1.3,fade:.5})
+    this.play('hiss',.46*v,a,.7,0,'bus',{len:.9,fade:.5})
+    this.play('bell',.15*v,a,.53,.02,'radio',{len:1.6,fade:.8})
+    this.play('bell',.13*v,a,.561,.03,'radio',{len:1.6,fade:.8})
+    break
+   case 'gather':
+    // It drags in a wet breath, its teeth rattle, and the shriek starts.
+    this.play('wet1',.5*v,a,.46);this.play('rattle',.5*v,a,2.2,0,'bus',{len:.35})
+    this.play('squeak',.36*v,a,.7,.1,'radio',{len:.5,fade:.2})
+    break
+   case 'lunge':this.play('metal2',.5*v,a,.55);this.play('hiss',.42*v,a,1.1,0,'radio',{len:.45,fade:.3});break
+   case 'snap':
+    // Its neck or an elbow cracks to a new angle.
+    if(v<.05)break
+    this.play('creak',.34*v,a,1.9+Math.random()*.6,0,'bus',{len:.16,low:5200,fade:.05})
+    this.play('tick',.22*v,a,.6)
+    break
    case 'flash':this.play('switch',.54,a,1.4);this.play('hiss',.3,a,.81,.014,'bus',{len:.48,fade:.24});break
    case 'static':this.squelch(a,.23*v);break
    case 'pump':this.play('ratchet',.4,a,.64);this.play('motor',.32,a,.66,.24);break
@@ -5299,6 +5579,17 @@ class Sound extends StationMix{
   const warning=tx?0:near*near*(hunt?.23:.125)*(speaker===p?.74:1)
   this.bed('danger','bell',warning,bearing,1.5+near*.41,'radio')
   this.bed('beat','bell',warning*.81,bearing,1.503+near*.418,'radio')
+  // Close to it: teeth chattering, a wet rasp, and a pulse in the ears that
+  // quickens as it gets nearer.
+  const dread=tx?0:this.dread||0,[,mouthPan]=this.point(b,20)
+  this.bed('teeth','rattle',dread*dread*.3,mouthPan,1.8+dread*.5,'bus',6500)
+  this.bed('rasp','wet2',dread*dread*.26,mouthPan,.42,'bus',1300)
+  this.bed('rumble','hvac',dread*.34,0,.34,'bus',240)
+  if(dread>.12&&now>(this.nextBeat||0)){
+   this.play('dry1',.18+.34*dread,0,.42,0,'bus',{low:150})
+   this.play('dry2',.12+.26*dread,0,.4,.14,'bus',{low:130})
+   this.nextBeat=now+60/(62+100*dread)
+  }
   if(tx&&!this.transmitting){this.squelch(0,.28);this.play('relay',.29)}
   this.transmitting=tx
   // Two different playback speeds of the same struck bell. No synthesized siren.
@@ -5937,6 +6228,8 @@ function results(){
 
 
 let replay=null,playbackStart=0
+// How close the Carrier is and whether it knows you are there.
+const fear={dread:0,spike:0,hunted:false,surge:0,hold:0,spotted:-9}
 let chalk='DANGER',record='steps',lastNoise='steps',lastHand=0
 const descriptions=['Z · Recharge your tools','R · Stun within 10 m','E · Restore grid power','Z · Leave a trail light','Z · Mark a route','P · Listen privately','Silence a live tape','Wade quietly at full speed','Z · Lure after 8 seconds']
 const beltInfo=['F · Cycle light','Tab · Map and scan','V · Crew radio']
@@ -6318,7 +6611,27 @@ function hud(now){
  if(panel&&panel!=='tune')renderPanel()
  if(p.move&&performance.now()>noteUntil)lastNoise='steps'
  let eye=p.lost?s.players.find(t=>!t.down)||p:p
- view.render(s,eye,Math.min(.1,(now-stale)/1000),{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under,gamma:1.45-+$('bright').value/100})
+ // Dread rises as it gets near, in the same room or in view, and further
+ // when it is hunting you. A spike marks the moment it spots you or lunges.
+ const fdt=Math.min(.1,(now-stale)/1000),gap=dist(eye,b),hunted=awake&&!p.lost&&b.mode==='hunt'&&b.target===p.id
+ const here=roomID(m,eye),close=awake&&!p.lost&&(here>=0&&here===roomID(m,b)||gap<13&&sight(m,b,eye))
+ const want=Math.max(hunted?.3+.7*clamp(1-gap/14,0,1):0,close?.9*clamp(1-gap/9,0,1):0)
+ fear.dread+=(want-fear.dread)*(1-Math.exp(-fdt*(want>fear.dread?4:1.1)))
+ if(hunted&&!fear.hunted&&now-fear.spotted>2500){fear.spike=1;fear.spotted=now;audio.fx('spotted',b)}
+ if(hunted&&b.surge<0&&!(fear.surge<0)){fear.spike=Math.max(fear.spike,.8);audio.fx('gather',b)}
+ if(awake&&b.surge>0&&!(fear.surge>0)&&gap<9)audio.fx('lunge',b)
+ fear.hunted=hunted;fear.surge=b.surge||0;fear.spike*=Math.exp(-fdt*2.4)
+ if(fear.hold>0)fear.hold--
+ else if(!reduce&&cam==null&&fear.dread>.55&&Math.random()<fdt*(fear.dread-.45)*4)fear.hold=2+Math.floor(Math.random()*3)
+ const neg=!reduce&&(fear.spike>.86||b.surge>0&&gap<3.2&&Math.random()<.15)
+ const shake=reduce?0:Math.min(1,fear.spike*.9+(b.surge>0&&gap<4?.5:0)+(fear.dread>.7?.15:0))
+ audio.dread=awake?fear.dread:0
+ view.render(s,eye,fdt,{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under,gamma:1.45-+$('bright').value/100,dread:cam==null?fear.dread:0,spike:cam==null?fear.spike:0,neg:cam==null&&neg,hold:cam==null&&fear.hold>0,shake})
+ for(const e of view.carrier.events.splice(0))if(awake)audio.fx(e,b)
+ // The HUD loses its hold too.
+ const hudStyle=$('hud').style
+ hudStyle.transform=!reduce&&fear.dread+fear.spike>.35?'translate('+((Math.random()-.5)*(fear.dread*3+fear.spike*10)).toFixed(1)+'px,'+((Math.random()-.5)*fear.spike*6).toFixed(1)+'px)':''
+ hudStyle.textShadow=!reduce&&fear.dread>.3?((fear.dread*3).toFixed(1)+'px 0 #ff2b1c99,-'+(fear.dread*3).toFixed(1)+'px 0 #2be0ff66'):''
  stale=now
  $('damage').style.background=p.down?'radial-gradient(transparent,#65000088)':p.under?'radial-gradient(#00697e15,#00697e55)':flash?'rgba(255,246,213,'+flash*(reduce?.14:.64)+')':'transparent'
  $('scanlines').style.opacity=reduce?.2:.43+.55*risk
@@ -6363,7 +6676,7 @@ function hud(now){
  const onScreen=()=>{const v=new THREE.Vector3(b.x,1.6+floorY(m,b.x,b.z),b.z).project(view.camera);return v.z>0&&v.z<1&&Math.abs(v.x)<.95&&Math.abs(v.y)<1}
  const seen=pursued&&onScreen()&&sight(m,p,b)&&clearRun(m,p,b)
  if(!p.lost&&!p.down&&(pursued||nearby)&&!(zone?.arming>0&&inWater)&&!(zone?.shock&&inWater)&&!s.sweep)
-  warning=(pursued?seen?'The Carrier sees you':'It knows where you are':'Antenna rattle nearby')+(tune?' · Q to break away':s.level===1?' · Break line of sight':'')
+  warning=(pursued?seen?'The Carrier sees you':b.sense?'It is following your signal':'It knows where you are':'Antenna rattle nearby')+(tune?' · Q to break away':s.level===1?(pursued&&b.sense?' · Keep moving or hide':' · Break line of sight'):'')
  html('notice',warning&&(!panel||panel==='tune')?'<span>'+esc(warning)+'</span>':'')
  if(s.time>s.duration-1.8&&inside(p)&&!panel)html('use','<span>WBN-9 &nbsp; / &nbsp; SERVICE LIFT &nbsp; · &nbsp; ↓ 0'+s.level+'</span>')
  let mapOpen=!panel&&!p.lost&&(keys.Tab||now<scanView&&p.scan>8)
