@@ -94,7 +94,7 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--red);flex-shrink:
 #markers>span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:.95em;padding:2px 6px;background:#02090880}
 #map{width:min(91vw,max(550px,78vh));padding:2vh;max-height:94vh}
 #floorplan{width:min(65vh,76vw,calc(94vh - 130px));display:block;margin:1vh auto}
-#hud:has(#map:not([hidden])) :is(#notice,#caption,#dot,#use){visibility:hidden}
+#hud:has(#map:not([hidden])) :is(#notice,#caption,#dot,#use,#downed){visibility:hidden}
 @media(max-width:990px){#hud:has(#map:not([hidden])) :is(#gameinfo,#gear,#controls){visibility:hidden}}
 #map p{font:inherit;margin:.5em 0 0}
 #drawer{position:fixed;inset:0;z-index:6}#drawer.camera{background:none;backdrop-filter:none;align-items:end;padding-bottom:5vh}
@@ -253,6 +253,35 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
 /* Interaction target and hold progress */
 #markers>span.aim{font:700 .72rem Plex,monospace;min-width:1.1em;padding:1px 5px;border:1px solid currentColor;background:#020908b3;box-shadow:0 0 8px #0009;opacity:.92}
 #use span.hold{background-image:linear-gradient(90deg,#ffd475 calc(var(--p)*100%),#ffd47526 0);background-size:100% 3px;background-repeat:no-repeat;background-position:bottom}
+
+/* A teammate down: a red bar under the alerts pointing their way, and a
+   beacon on their body or pinned to the screen edge. */
+#downed{transition:opacity .6s;position:fixed;left:50%;top:calc(9vh + 3.4rem);transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none}
+#downed div{font:700 .95rem Plex,monospace;letter-spacing:.05em;text-transform:uppercase;color:#fff0ea;background:linear-gradient(90deg,#6d0c06f0,#2b0604e8);border-left:4px solid var(--c);padding:6px 14px 6px 10px;box-shadow:0 0 18px #ff2a1a55;white-space:nowrap}
+#downed b,#markers>span.down b{display:inline-block;color:var(--c,currentColor)}
+#downed.fresh div{animation:sos .5s steps(2) 5}
+@keyframes sos{50%{background:#c8160b;box-shadow:0 0 34px #ff2a1acc}}
+#markers>span.down{font:700 .8rem Plex,monospace;background:none;padding:0;text-shadow:0 0 6px currentColor,0 0 2px #000}
+#reduceWhy:not([hidden]){display:block;color:#ffcf8a;font-size:.8rem;line-height:1.35;margin:-2px 0 10px 1.9em;max-width:34em}
+
+/* Voice in the lobby: one obvious button, a live meter, and a light on
+   each crew member while they are heard. */
+#voice{margin:0 0 14px;padding:10px 12px;border:1px solid #e0fffa2e;background:#03090899}
+#voice .vhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+#voicestate{font:700 .78rem Plex,monospace;letter-spacing:.08em;text-transform:uppercase;color:#ffcf8a}
+#voice.on #voicestate{color:#7ff0c9}
+#voice .vrow{display:flex;gap:12px;align-items:center}
+#voice p{margin:10px 0 0;font-size:.86rem;opacity:.85}
+#mic.call{border-color:#ffcf8a;color:#ffe3b8;box-shadow:0 0 0 1px #ffcf8a55,0 0 16px #ffb2483a}
+#meter{flex:1;height:8px;background:#ffffff14;border:1px solid #ffffff22;overflow:hidden}
+#meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fd6a8,#e9f77a);transition:width .08s}
+#roster .talk{display:inline-block;width:8px;height:8px;margin-left:9px;border-radius:50%;background:#ffffff1c;vertical-align:middle}
+#roster .talk.on{background:#7ff0c9;box-shadow:0 0 8px #7ff0c9}
+#talk.warn{color:#ffcf8a!important;border-color:#ffcf8a66}
+#voice .vrow>button{width:auto;flex:none;margin:0;padding:9px 16px}
+#voice p{margin:8px 0 0;font-size:.8rem;line-height:1.4}
+#lobby #roster{margin:10px 0 12px}
+#lobby #roster .row{padding:.4rem 0}
 </style></head>
 <body>
 <div id="scene"></div><div id="cover"></div><div id="shade"></div>
@@ -281,7 +310,10 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
 <button id="invite" data-i="link" hidden>Copy invite link</button>
 </div>
 <label id="manualInvite" hidden>Copy this invite link<input id="inviteURL" readonly spellcheck="false"></label>
-<div id="roster"></div><p>Enable your mic for proximity chat. Voice echoes are off by default. Change them in Settings.</p><button id="mic" data-i="mic">Enable proximity mic</button>
+<div id="roster"></div>
+<div id="voice"><div class="vhead"><span class="kicker">VOICE</span><span id="voicestate">Mic off</span></div>
+<div class="vrow"><button id="mic" data-i="mic">Turn on mic</button><div id="meter" aria-hidden="true"><i></i></div></div>
+<p>Say hello: your name lights up when the crew hears you. In the building voices carry about 20 m, and the Carrier listens. Hold V for the crew radio.</p></div>
 <button class="primary" id="start">Begin shift</button>
 <button class="plain" id="leave">Leave crew</button></section>
 <section id="end" hidden><div class="bars" aria-hidden="true"></div><div class="kicker" id="resulttop"></div><h2 id="result"></h2><p id="reason"></p><div id="scores"></div>
@@ -292,7 +324,7 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
 <div id="hud" hidden>
 <div id="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="rec"><b></b>REC</div>
 <div id="damage"></div><div id="gameinfo"><div id="sector"></div><div id="landmark" class="cyan"></div><div id="objective"></div><div id="party"></div></div>
-<div id="timer"></div><div id="dot"></div><div id="notice"></div><div id="caption" hidden></div><div id="markers"></div>
+<div id="timer"></div><div id="dot"></div><div id="notice"></div><div id="downed" aria-live="assertive"></div><div id="caption" hidden></div><div id="markers"></div>
 <div id="hideview"></div><div id="use"></div><div id="gear"><span id="kit"></span><div id="bar"><div></div></div><small id="stance"></small><div id="battery" aria-hidden="true"><i></i></div></div>
 <div id="controls"><div id="talk"></div><span id="keys"></span></div>
 <div id="map" hidden><div class="kicker" id="maptitle">EVACUATION PLAN / POCKET RECEIVER</div><canvas width="640" height="640" id="floorplan"></canvas><div class="legend"><b>L</b> Lift &nbsp; <span class="gold">◎ Logged tape &nbsp; ■ Recording &nbsp; ▤ Plan</span> &nbsp; <span class="cyan">+ Gear</span> &nbsp; <span class="danger">◆ Carrier</span></div><p id="scaninfo"></p></div>
@@ -311,6 +343,7 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
 <h3>Call out landmarks</h3><p>Your display names a landmark in each room. The control room overlooks the studio through glass. The Carrier can see your light through the windows and must travel around them to reach you. On the map, thin teal lines mark glass and gold marks the pump catwalk. A teammate can stay dry on the catwalk during a power surge. The studio floor is lower than the hall and floods first.</p>
 <h3>Watch the water</h3><p>The corner breakers affect every room on the same grid. Restoring power takes a fuse. Get out of the water within three seconds. Flooded rooms then stay electrified for six seconds. Lure the Carrier in to stun it. The pumps drain the whole floor by almost a metre, then need a minute to prime. Hold crouch in deep water to hide until you need air. Dropped tapes lose quality in water.</p>
 <h3>Work in pairs</h3><p>On later shifts, hold E together on heavy doors or use an override learned from a recording. At a mainframe, one player holds H while the other threads the reel. In the control room, check cameras and broadcast a decoy. No one needs to stay there.</p>
+<h3>Talk</h3><p>Turn on your mic in the lobby, or press M at any time. Your voice carries about 20 m through the building and is muffled by walls. Hold V to talk to the whole crew on the walkie, from anywhere, as long as everyone is on the same channel (C changes it). Hold B to whisper. The Carrier hears talking, and hears the radio further.</p>
 <h3>Stay quiet</h3><p>The Carrier walks. It only runs at someone it can see up close, and it lunges when it gets near. Once it has seen you it keeps you in sight a long way and follows your trail for a moment after you break away, so get distance or hide. A torch on bright can be seen from far away. Hide in a locker or under a desk with E, but not while it is watching you, and not once the water rises over it. Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Rising static, stuttering lights, glitching screens and creaks in the ducts mean it is near. Dark vocal booths block sound.</p>
 <h3>Get out</h3><p>Step through the hazard stripe into the lift car and use the side panel once you meet quota. The bell calls the Carrier. Survive 25 seconds, then use the panel again. Only people inside get out. Downed crew can crawl, whisper and wave a light. If your signal is lost, press F to flicker the screens. Left-behind crew return next shift, but their gear stays in a helmet recording. Anyone left on the final floor misses the ending.</p>
 <h3>First shift</h3><p>The floors are big. Mark your route with chalk, read the plans, and keep the lift in mind. While tuning you can look around and press Q to break away. A bright lamp gives away your position.</p>
@@ -359,6 +392,7 @@ ten  /  1272-141231-0016  /  John Rose  /  Planet of the Damned
 <label class="patch"><span>Brightness</span><output id="brightOut"></output><input id="bright" aria-describedby="pictureHelp" type="range" min="0" max="90"></label>
 <label class="patch"><span>Render resolution</span><select id="quality"><option value="0.55">Low</option><option value="0.8">Medium</option><option value="1">High</option></select></label>
 <label class="check"><input type="checkbox" id="reduce"> Reduce flicker, screen shake and camera bob</label>
+<small id="reduceWhy" class="hint" hidden>On because your system asks apps for reduced motion. The Carrier's tearing, shake and frame freezes are off.</small>
 </div>
 <div class="pane" data-pane="sound" hidden>
 <label class="patch"><span>Master volume</span><output id="volOut"></output><input id="vol" type="range" min="0" max="100"></label>
@@ -370,7 +404,7 @@ ten  /  1272-141231-0016  /  John Rose  /  Planet of the Damned
 <div id="bindings2"></div>
 </div>
 <div class="pane" data-pane="voice" hidden>
-<button id="openmic" data-i="mic">Enable proximity mic</button>
+<button id="openmic" data-i="mic">Turn on mic</button>
 <label class="check"><input type="checkbox" id="consent"> Allow the Carrier to copy my voice. Clips stay in crew memory for this session. Uncheck to clear them.</label>
 </div>
 <div class="actions"><button id="instructions" data-i="book">Field manual</button><button id="resume" class="primary">Done</button><button class="plain" id="exit">Leave game</button></div>
@@ -4031,6 +4065,24 @@ function buildProp(type,tex,label=''){
  }
  return b
 }
+// Positions of other players and the Carrier arrive 15–20 times a second on
+// a guest's screen. Chasing each one makes them lurch, so a figure glides
+// from where it is shown to the newest position over the time the last
+// update took to arrive. On the host they update every frame and it simply
+// follows.
+function glide(mob,p,dt){
+ let g=mob.glide
+ if(!g||Math.hypot(p.x-mob.position.x,p.z-mob.position.z)>3||dt>.1){mob.position.set(p.x,0,p.z);g=mob.glide={x:p.x,z:p.z,fx:p.x,fz:p.z,t:0,gap:.016};return}
+ if(p.x!==g.x||p.z!==g.z){
+  // A pause in movement is not a slow update: only short gaps count.
+  if(g.t<.3)g.gap+=(Math.max(.012,g.t)-g.gap)*.3
+  g.fx=mob.position.x;g.fz=mob.position.z;g.x=p.x;g.z=p.z;g.t=0
+ }
+ g.t+=dt
+ // A little slack so uneven arrival does not stop it between updates.
+ const k=Math.min(1,g.t/(g.gap*1.15))
+ mob.position.x=g.fx+(g.x-g.fx)*k;mob.position.z=g.fz+(g.z-g.fz)*k
+}
 // The Carrier: a gaunt figure taller than a doorway, strung together from
 // signal wire, with a broken television aerial driven through its skull.
 // It is a small rig, so the upper body, neck, head, jaw, elbows, wrists and
@@ -4167,23 +4219,22 @@ function carrier(scene,mat){
  }
  const ease=(v,to,rate,dt)=>v+(to-v)*(1-Math.exp(-dt*rate)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
  const elbow=[0,0],elbowAt=[0,0],claw=[0,0],clawAt=[0,0]
- let travel=0,pace=0,fold=0,held=0,sway=0,stoop=0,reach=0,mouth=0,wake=1,notice=0,mode='',body=null,last=null
+ let travel=0,pace=0,fold=0,held=0,sway=0,stoop=0,reach=0,mouth=0,wake=1,notice=0,mode='',body=null
  let stretch=1,roll=0,breath=0,nextSnap=0,aim=[.2,0,.35],look=[.2,0,.35]
  // Set by the view each frame: free height overhead (room), who it hunts
  // (prey) and how far the viewer is (near). Read back: sound cues (events).
  mob.events=[]
  const cue=e=>{if(mob.events.length<6)mob.events.push(e)}
  mob.sync=(p,dt,t,agitate=1)=>{
-  const d=Math.hypot(p.x-mob.position.x,p.z-mob.position.z),jump=d>3||dt>.1
-  if(jump)mob.position.set(p.x,0,p.z)
-  mob.position.lerp(new V(p.x,0,p.z),1-Math.exp(-dt*14))
+  const d=Math.hypot(p.x-mob.position.x,p.z-mob.position.z),jump=d>3||dt>.1,was={x:mob.position.x,z:mob.position.z}
+  glide(mob,p,dt)
   mob.scale.y=1
   const tx=p.mode==='transmit',hunt=p.mode==='hunt',sleep=p.mode==='dormant'||p.sleep>0,stun=p.stun>0,prey=hunt&&!stun?mob.prey:null
   const gather=hunt&&p.surge<0,strike=hunt&&p.surge>0
   // Speed comes from how far it actually moved, so the stride matches its pace
   // on a guest's screen too. One footfall every 1.54 m, like its footsteps.
-  const v=last&&dt>0&&!jump?Math.min(7,Math.hypot(p.x-last.x,p.z-last.z)/dt):0
-  last={x:p.x,z:p.z};pace=ease(pace,v,5,dt);travel+=pace*dt
+  const v=dt>0&&!jump?Math.min(7,Math.hypot(mob.position.x-was.x,mob.position.z-was.z)/dt):0
+  pace=ease(pace,v,5,dt);travel+=pace*dt
   // The body turns slowly when it stands still, so a look round a room is
   // done with the head alone, further than a neck should turn.
   if(body==null||jump)body=p.yaw
@@ -4353,11 +4404,10 @@ function actor(scene,mat,player){
  let phase=0
  mob.sync=(p,dt,t)=>{
   let d=Math.hypot(p.x-mob.position.x,p.z-mob.position.z)
-  if(d>3||dt>.1)mob.position.set(p.x,0,p.z)
   let move=Math.min(1,d*7)
   phase+=dt*move*10
-  mob.position.lerp(new V(p.x,0,p.z),1-Math.exp(-dt*14))
-  mob.rotation.y=p.yaw+PI
+  glide(mob,p,dt)
+  mob.rotation.y+=Math.atan2(Math.sin(p.yaw+PI-mob.rotation.y),Math.cos(p.yaw+PI-mob.rotation.y))*(d>3||dt>.1?1:1-Math.exp(-dt*20))
   mob.scale.y=p.down?.34:p.crouch?.68:1
   head.rotation.set(Math.sin(phase)*.036,0,.023)
   headlamp.visible=!!p.light&&!p.under
@@ -4643,15 +4693,23 @@ function finishFilm(u){
   vec2 d=t-.5,uv=t;
   vec3 c;
   // The Carrier's interference, worse the closer it is and violent when it
-  // spots you: rows tear sideways, the picture rolls, the channels split.
+  // spots you. The steady parts (the bend, the doubled image, the split
+  // channels, the red crush) stay with reduced motion. The tearing, roll,
+  // waver and throb do not.
   float fear=dread*stability,jolt=spike*stability;
-  if(fear+jolt>.01){
+  if(dread+spike>.01){
    float row=floor(t.y*72.),tick=floor(clock*20.);
-   float band=step(1.-.22*fear-.45*jolt,hash(vec2(row*1.7+3.,tick)));
-   uv.x+=(hash(vec2(row,tick+7.))-.5)*(.03*fear+.11*jolt)*band;
+   // The picture bends in around the middle, breathing while it is close.
+   uv=.5+d*(1.-(.5*dread+.25*spike)*dot(d,d)*(1.+.4*sin(clock*2.3)*stability));
+   // Rows tear sideways in bands, the line sync wavers, a jolt rolls it.
+   float band=step(1.-.32*fear-.45*jolt,hash(vec2(row*1.7+3.,tick)));
+   uv.x+=(hash(vec2(row,tick+7.))-.5)*(.05*fear+.11*jolt)*band;
+   uv.x+=sin(t.y*31.+clock*8.)*.004*fear;
    uv.y=fract(uv.y+jolt*.12*step(.72,hash(vec2(tick,5.))));
-   vec2 split=d*(.006+.02*fear+.035*jolt);
+   vec2 split=d*(.008+.03*dread+.035*jolt);
    c=vec3(resolveEdge(uv+split).r,resolveEdge(uv).g,resolveEdge(uv-split).b);
+   // A ghost of the frame beside it, as if the signal doubles.
+   c=mix(c,resolveEdge(uv+vec2(.016,.003)*(.4+dread+spike)),.24*dread+.2*jolt);
   }else c=resolveEdge(t);
   if(amount>.0){
    vec3 h=vec3(0.);
@@ -4668,7 +4726,11 @@ function finishFilm(u){
   // Crushed toward red, the edges closing in.
   float lum=Y(c);
   c=mix(c,vec3(lum*1.7,lum*.52,lum*.44),.45*dread);
-  c*=1.-(.38*dread+.3*spike)*smoothstep(.04,.32,dot(d,d));
+  // The edges close in, and throb with its pulse.
+  float beat=pow(max(0.,sin(clock*(6.5+10.5*dread))),12.)*stability;
+  c*=1.-(.38*dread+.3*spike+.3*dread*beat)*smoothstep(.04,.32,dot(d,d));
+  // A bright interference bar crawls up the frame.
+  c+=smoothstep(.97,1.,sin((t.y-clock*.35)*11.))*.07*fear;
 
   float noise=hash(gl_FragCoord.xy+floor(clock*26.*stability));
   c+=(noise-.5)*.019*(1.+5.*dread+4.*spike)*smoothstep(.002,.08,max(c.r,max(c.g,c.b)));
@@ -4847,6 +4909,9 @@ return class View{
    c.rotation.set(pitch,p.yaw,bob*.29,'YXZ')
    if(shake&&!reduce){c.rotation.x+=(Math.random()-.5)*.03*shake;c.rotation.z+=(Math.random()-.5)*.045*shake;c.position.y+=(Math.random()-.5)*.03*shake}
   }
+  // Up close the view narrows onto it, as if pulled in.
+  const narrow=monitor||reduce?72:72*(1-.1*dread-.06*spike)
+  if(Math.abs(c.fov-narrow)>.01){c.fov=narrow;c.updateProjectionMatrix()}
   c.updateMatrixWorld()
   u.disturb.value=reduce?0:1;this.sync(s,p,dt,!!monitor)
   u.carrier.value.set(this.carrier.position.x,this.carrier.position.z)
@@ -5317,6 +5382,8 @@ class Sound extends StationMix{
    return false
   }
  }
+ // Whether someone's voice is playing here right now.
+ heard(id){const v=this.voices.get(id);return !!v&&!!this.c&&v.until>this.c.currentTime-.15}
  powered(p){return !!p.channel&&p.energy>0&&(!p.kit||p.kit.includes('Walkie'))}
  capture(samples){
   const s=this.state,p=this.me,c=this.c
@@ -5324,6 +5391,7 @@ class Sound extends StationMix{
   let energy=0
   for(let x of samples)energy+=x*x
   const rms=Math.sqrt(energy/samples.length)
+  this.inputLevel=Math.min(1,Math.sqrt(rms*6))
   if(rms>.004)this.tail=c.currentTime+.19
   else if(!(this.tail>c.currentTime))return
   let str=''
@@ -5494,6 +5562,14 @@ class Sound extends StationMix{
     this.play('creak',.34*v,a,1.9+Math.random()*.6,0,'bus',{len:.16,low:5200,fade:.05})
     this.play('tick',.22*v,a,.6)
     break
+   case 'sos':{
+    // A downed teammate's radio distress tone, findable by ear through walls.
+    const [,,blocked]=this.point(where,70),g=Math.max(v,.09)
+    this.play('tick',.55*g,a,1.75,0,blocked?'radio':'bus')
+    this.play('tick',.45*g,a,1.75,.13,blocked?'radio':'bus')
+    this.play('squeak',.2*g,a,2.1,.05,'radio',{len:.2,fade:.08})
+    break
+   }
    case 'flash':this.play('switch',.54,a,1.4);this.play('hiss',.3,a,.81,.014,'bus',{len:.48,fade:.24});break
    case 'static':this.squelch(a,.23*v);break
    case 'pump':this.play('ratchet',.4,a,.64);this.play('motor',.32,a,.66,.24);break
@@ -5941,12 +6017,16 @@ for(const k of prefs)if(!checks.includes(k)&&stored[k]!=null&&Number.isFinite(+s
 if(!$('quality').value)$('quality').value='0.8'
 $('reduce').checked=stored.reduce??matchMedia('(prefers-reduced-motion: reduce)').matches
 $('crouchToggle').checked=!!stored.crouchToggle
+// True when reduced motion is on only because the system asks for it.
+const reduceAuto=()=>{try{return $('reduce').checked&&!localStorage.getItem('deadair.reduceSet')&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}}
+let reduceTold=false
 function reduceMotion(){
  document.body.classList.toggle('reduce',$('reduce').checked)
+ show('reduceWhy',reduceAuto())
  $('scanlines').style.opacity=$('reduce').checked?'.2':'.62'
  $('scanlines').style.transform=''
 }
-$('reduce').addEventListener('change',reduceMotion);reduceMotion()
+$('reduce').addEventListener('change',()=>{try{localStorage.setItem('deadair.reduceSet','1')}catch{}reduceMotion()});reduceMotion()
 function savePrefs(){try{localStorage.setItem('deadair.prefs',JSON.stringify(Object.fromEntries(prefs.map(k=>[k,checks.includes(k)?$(k).checked:$(k).value]))))}catch{}}
 for(const k of prefs)$(k).addEventListener('change',savePrefs)
 // Settings read like an engineering patch sheet: tabs, numeric readouts,
@@ -5995,18 +6075,29 @@ document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)
 $('fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Use F11 to toggle fullscreen'))}
 document.addEventListener('click',e=>{if(e.target.closest('button'))audio.unlock()},true)
 function micUI(){
- for(let id of ['mic','openmic'])html(id,icon('mic')+(mic?'Mute proximity mic':'Enable proximity mic'))
+ for(let id of ['mic','openmic'])html(id,icon('mic')+(mic?'Mute mic':'Turn on mic'))
+ $('mic').classList.toggle('call',!mic);$('voice').classList.toggle('on',mic);txt('voicestate',mic?'Mic on':'Mic off')
 }
-$('mic').onclick=$('openmic').onclick=async()=>{
- let wanted=!mic;mic=await audio.mic(wanted);micUI()
- if(wanted&&!mic)toast('Microphone unavailable. Check your input device and browser mic permission.')
+// The choice is remembered, so a crew that has talked once is talking
+// again as soon as they join the next room.
+async function setMic(wanted,quiet=false){
+ mic=await audio.mic(wanted);micUI()
+ if(mic||!wanted)try{localStorage.setItem('deadair.mic',mic?'on':'off')}catch{}
+ if(wanted&&!mic&&!quiet)toast('Microphone unavailable. Allow the mic for this site from the icon at the left of the address bar, and check your input device.')
+}
+$('mic').onclick=$('openmic').onclick=()=>setMic(!mic)
+// Live voice feedback in the lobby: your meter, and a light on whoever is heard.
+function voiceLive(){
+ const level=mic?audio.inputLevel||0:0
+ $('meter').firstChild.style.width=Math.round(Math.min(1,level*1.6)*100)+'%'
+ for(const el of document.querySelectorAll('#roster .talk')){const id=+el.dataset.talk;el.classList.toggle('on',id===my?mic&&level>.12:audio.heard(id))}
 }
 $('consent').onchange=()=>{audio.opt($('consent').checked);toast($('consent').checked?'Session voice echoes enabled':'Voice echoes cleared')}
 function reset(initial=false){
  if(initial!==true && inviteCode())history.replaceState(history.state,'',location.pathname+location.search)
  reduceMotion()
  if(s)audio.opt(false)
- audio.reset();net?.close();net=null;mic=false;micUI();$('consent').checked=false
+ audio.reset();net?.close();net=null;sent=base=null;baseSeq=-1;caps.clear();joined.clear();warnedOld.clear();capsSent=0;hostBuild=null;versionTold=false;mic=false;micUI();$('consent').checked=false
  solo=false;s=m=sim=null;messages=[];my=0;prevPhase='';keys={};show('modal',false);show('chat',false);page('home')
  txt('status','');$('go').disabled=false;txt('channel',Network.lan?'LAN RELAY':'SIGNAL ONLINE')
 }
@@ -6048,15 +6139,89 @@ $('invite').onclick=async()=>{
   $('inviteURL').select()
  }
 }
-// Search spots, log cards and plans never move. Send them whole every two
+// Search spots, log cards and plans never move. Send them whole every few
 // seconds (and to anyone joining), and only their search progress between.
 const fixed=['cache','note','plan']
 let packs=0,packSeed,fixtures=new Map(),fixtureSeed,leftSpot=null
 const shiftKey=v=>v.seed+'/'+v.level+'/'+(v.attempt||0)
+const pack=v=>Array.isArray(v.items)?{...v,items:v.items.map(q=>fixed.includes(q.type)?{id:q.id,fx:1,searched:q.searched||undefined,dig:q.dig||undefined}:q)}:v
 function packState(){
  if(shiftKey(s)!==packSeed){packSeed=shiftKey(s);packs=0}
- if(s.phase!=='play'||packs++%25===0)return s
- return {...s,items:s.items.map(q=>fixed.includes(q.type)?{id:q.id,fx:1,searched:q.searched||undefined,dig:q.dig||undefined}:q)}
+ if(s.phase!=='play'||packs++%60===0)return s
+ return pack(s)
+}
+// Between full snapshots each guest is sent only what changed since the
+// last one: fields, list entries and the keys of an entry, with numbers
+// rounded to the millimetre. The channel is reliable and ordered, so the
+// guest rebuilds each snapshot from the last, and asks for a full one if
+// a snapshot was dropped on a congested link.
+const wire=x=>JSON.stringify(x,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1000)/1000:v)
+let sentSeq=0,sent=null,base=null,baseSeq=-1,asked=-1e9
+// Every player should run the same version. A guest tells the host its
+// version and that it understands compact snapshots. A guest that does not
+// (an older page from the browser cache) still gets full ones, and both
+// sides are told to reload.
+const BUILD='10.4',caps=new Map(),joined=new Map(),warnedOld=new Set()
+let capsSent=0,hostBuild=null,versionTold=false
+function versionCheck(now){
+ if(!net||!s)return
+ if(my){
+  if(!versionTold&&capsSent&&now-capsSent>4000&&hostBuild!==BUILD){versionTold=true;toast((hostBuild?'The host has version '+hostBuild+' and you have '+BUILD:'The host has an older version')+'. Everyone should press Ctrl+F5 to reload.')}
+  return
+ }
+ for(const q of s.players)if(q.id&&!caps.has(q.id)&&now-(joined.get(q.id)??now)>5000&&!warnedOld.has(q.id)){warnedOld.add(q.id);toast(q.name+' has an older version. Ask them to press Ctrl+F5 to reload.')}
+}
+function parts(v){
+ const top={},rows={}
+ for(const k in v){
+  const x=v[k];if(x===undefined)continue
+  top[k]=wire(x)
+  if(Array.isArray(x)&&x.length&&x.every(e=>e&&typeof e==='object'&&!Array.isArray(e)))rows[k]=x.map(wire)
+ }
+ return {top,rows}
+}
+function delta(a,b){
+ const D={},gone=Object.keys(a.top).filter(k=>!(k in b.top))
+ if(gone.length)D.g=gone
+ for(const k in b.top){
+  if(a.top[k]===b.top[k])continue
+  const was=a.rows[k],now=b.rows[k]
+  if(!was||!now||was.length!==now.length){(D.s??={})[k]=JSON.parse(b.top[k]);continue}
+  const list=(D.a??={})[k]=[]
+  now.forEach((row,i)=>{
+   if(row===was[i])return
+   const o=JSON.parse(was[i]),n=JSON.parse(row),d={}
+   for(const key in n)if(!(key in o)||wire(o[key])!==wire(n[key]))(d.s??={})[key]=n[key]
+   for(const key in o)if(!(key in n))(d.g??=[]).push(key)
+   list.push([i,d])
+  })
+ }
+ return D
+}
+// Returns the full snapshot a message stands for, or null if it cannot be
+// rebuilt. Snapshots without a base are complete.
+function rebuild(msg){
+ const v=msg.v
+ if(msg.base==null){base=structuredClone(pack(v));baseSeq=Number.isInteger(msg.seq)?msg.seq:-1;return v}
+ const lost=()=>{
+  if(performance.now()-asked>1000){asked=performance.now();net?.send({k:'refresh',seed:s?.seed})}
+  return null
+ }
+ if(!base||msg.base!==baseSeq)return lost()
+ const next={...base}
+ for(const k of v.g||[])delete next[k]
+ Object.assign(next,v.s)
+ for(const k in v.a||{}){
+  if(!Array.isArray(next[k]))return lost()
+  const rows=next[k].slice()
+  for(const [i,d] of v.a[k]){
+   if(!rows[i]||typeof rows[i]!=='object')return lost()
+   const e={...rows[i]};for(const key of d.g||[])delete e[key];rows[i]=Object.assign(e,d.s)
+  }
+  next[k]=rows
+ }
+ base=structuredClone(next);baseSeq=msg.seq
+ return next
 }
 function unpackState(v){
  if(!Array.isArray(v.items))return true
@@ -6075,9 +6240,17 @@ function unpackState(v){
 }
 function sendState(id){
  if(my||!s||!net)return
- const v=id!=null?s:packState()
- // Initial, recovery and periodic keyframes use the reliable queue.
- net.send({k:'state',v},id,v===s)
+ // Initial, recovery and periodic full snapshots use the reliable queue.
+ if(id!=null){net.send({k:'state',v:s,seq:sentSeq},id,true);return}
+ const v=packState(),now=parts(v===s?pack(s):v),seq=++sentSeq,full=v===s||!sent
+ const msg=full?{k:'state',v:s,seq}:{k:'state',v:delta(sent,now),seq,base:seq-1}
+ sent=now
+ const older=s.players.filter(q=>q.id&&!caps.get(q.id)?.delta)
+ if(!older.length){net.send(msg,null,full);return}
+ for(const q of s.players)if(q.id){
+  if(caps.get(q.id)?.delta)net.send(msg,q.id,full)
+  else net.send({k:'state',v},q.id,v===s)
+ }
 }
 $('connectform').onsubmit=e=>{
  e.preventDefault();let name=$('name').value.trim()
@@ -6087,16 +6260,17 @@ $('connectform').onsubmit=e=>{
   open:(id,code)=>{
    my=id;roomCode=code;s={phase:'lobby',players:my?[]:[crew(0,name)]}
    page('lobby');roster();txt('code',code);txt('mode',Network.lan?'LAN':'ONLINE')
+   try{if(!mic&&localStorage.getItem('deadair.mic')==='on')setMic(true,true)}catch{}
    show('invite',webInvites);show('manualInvite',false)
    $('lobby').scrollTop=0
    txt('channel','ENTER · TEXT CHAT')
   },
-  join:(id,n)=>{s.players.push(crew(id,n));roster();sendState()},
+  join:(id,n)=>{s.players.push(crew(id,n));joined.set(id,performance.now());roster();sendState()},
   leave:id=>{
    let q=s.players.find(p=>p.id===id)
    if(!q)return
    if(s.phase==='play'){sim.release(q);sim.drop(q);for(let p of s.players)if(p.drag===id)sim.release(p)}
-   s.players=s.players.filter(p=>p!==q);audio.clear(id);net.send({k:'revoke',id})
+   s.players=s.players.filter(p=>p!==q);audio.clear(id);caps.delete(id);joined.delete(id);net.send({k:'revoke',id})
    if(s.phase==='lobby')roster()
    allNote(q.name+' disconnected','alert');sendState()
   },
@@ -6110,7 +6284,7 @@ function roster(){
  let str=''
  for(let i=0;i<4;i++){
   let p=s.players.find(q=>q.id===i)
-  str+='<div class="row" style="color:'+(p?ink[i]:'#8c9290')+'"><span>0'+(i+1)+' &nbsp; '+(p?esc(p.name):'Open slot')+'</span><small>'+(p?(i?'CREW':'HOST')+(i===my?' · YOU':''):'—')+'</small></div>'
+  str+='<div class="row" style="color:'+(p?ink[i]:'#8c9290')+'"><span>0'+(i+1)+' &nbsp; '+(p?esc(p.name)+'<i class="talk" data-talk="'+i+'"></i>':'Open slot')+'</span><small>'+(p?(i?'CREW':'HOST')+(i===my?' · YOU':'')+(!my&&i&&caps.has(i)&&caps.get(i).build!==BUILD?' · V'+esc(caps.get(i).build)+', RELOAD':''):'—')+'</small></div>'
  }
  html('roster',str);$('start').disabled=!!my;txt('start',my?'Waiting for host':'Begin shift')
 }
@@ -6136,7 +6310,10 @@ function receive(id,msg){
  if(k==='chat'){line(my?msg.id:id,v);return}
  if(my){
   if(k==='note')note(msg.msg,msg.fx)
+  if(k==='caps'){hostBuild=String(msg.build||'?').slice(0,12);return}
   if(k==='state'){
+   if(!capsSent){capsSent=performance.now();net.send({k:'caps',delta:1,build:BUILD})}
+   if(!(v=rebuild(msg)))return
    let old=me(),phase=s.phase,init=shiftKey(v)!==shiftKey(s)||phase!=='play'
    if(!unpackState(v)){net.send({k:'refresh',seed:v.seed});return}
    s=v
@@ -6155,6 +6332,14 @@ function receive(id,msg){
   return
  }
  let p=s.players.find(p=>p.id===id)
+ // Sent once from the lobby or on joining, so it carries no shift seed.
+ if(k==='caps'&&p){
+  const b=String(msg.build||'?').slice(0,12),q=s.players.find(o=>o.id===id)
+  caps.set(id,{delta:!!msg.delta,build:b});net.send({k:'caps',build:BUILD},id,true)
+  if(b!==BUILD&&q)toast(q.name+' has version '+b+'. Everyone should press Ctrl+F5 to reload.')
+  if(s.phase==='lobby')roster()
+  return
+ }
  if(!p||s.phase!=='play'||msg.seed!==s.seed)return
  if(k==='refresh'){sendState(id);return}
  if(msg.attempt!=null&&msg.attempt!==s.attempt)return
@@ -6196,6 +6381,7 @@ function enter(){
  $('keys').classList.toggle('learned',s.level>1)
  show('caption',false)
  pitch=sel=0;keys={};chosen=[];noteUntil=0;show('modal',false);resetLook();page('play');echo=null;closePanel(false);show('chat',false);scanView=0
+ if(net&&!mic&&!micNag){micNag=true;setTimeout(()=>{if(!mic&&mode==='play')toast('Your mic is off. Press M to talk to your crew.')},2500)}
  try{view=new View($('scene'),m)}catch(e){console.error(e);reset();toast('3D graphics unavailable. Enable WebGL 2 or try another desktop browser.');return}
  lastFrame=performance.now()
  note((me().copy?'Reclaim tools at the lift crate · ':'')+'Shift 0'+s.level+(s.mod?'  /  '+s.mod+' · '+modifiers[conditions.indexOf(s.mod)]:
@@ -6230,6 +6416,7 @@ function results(){
 let replay=null,playbackStart=0
 // How close the Carrier is and whether it knows you are there.
 const fear={dread:0,spike:0,hunted:false,surge:0,hold:0,spotted:-9}
+let downs=new Map(),downFlash=0,micNag=false
 let chalk='DANGER',record='steps',lastNoise='steps',lastHand=0
 const descriptions=['Z · Recharge your tools','R · Stun within 10 m','E · Restore grid power','Z · Leave a trail light','Z · Mark a route','P · Listen privately','Silence a live tape','Wade quietly at full speed','Z · Lure after 8 seconds']
 const beltInfo=['F · Cycle light','Tab · Map and scan','V · Crew radio']
@@ -6626,6 +6813,7 @@ function hud(now){
  const neg=!reduce&&(fear.spike>.86||b.surge>0&&gap<3.2&&Math.random()<.15)
  const shake=reduce?0:Math.min(1,fear.spike*.9+(b.surge>0&&gap<4?.5:0)+(fear.dread>.7?.15:0))
  audio.dread=awake?fear.dread:0
+ if(fear.dread>.4&&!reduceTold&&reduce&&reduceAuto()){reduceTold=true;toast('Reduced motion is on from your system settings, so the Carrier\'s full distortion is off. Settings, Picture to change it.')}
  view.render(s,eye,fdt,{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under,gamma:1.45-+$('bright').value/100,dread:cam==null?fear.dread:0,spike:cam==null?fear.spike:0,neg:cam==null&&neg,hold:cam==null&&fear.hold>0,shake})
  for(const e of view.carrier.events.splice(0))if(awake)audio.fx(e,b)
  // The HUD loses its hold too.
@@ -6642,7 +6830,7 @@ function hud(now){
  txt('objective',s.time>s.duration-1.8?'Descending  /  B0'+s.level:obj)
  txt('sector','0'+s.level+'  /  '+(id===0?(inside(p)?'Service lift':'Lift lobby'):roomAt(m,p))+(id>0?'  ·  G'+(m.rooms[id].sector+1):''))
  txt('timer',clock(Math.ceil(s.time)))
- html('party',s.players.map(t=>'<div style="color:'+ink[t.id]+'">'+(t.id+1)+' '+esc(t.name)+(t.lost?' × LOST':t.down?' + DOWN':t.carry?' ▪ '+t.carry.value+'s':'')+(t.speaking>0?' )))':'')+'</div>').join(''))
+ html('party',s.players.map(t=>'<div style="color:'+ink[t.id]+'">'+(t.id+1)+' '+esc(t.name)+(t.lost?' × LOST':t.down?' + DOWN '+Math.max(0,Math.ceil(t.bleed))+'s':t.carry?' ▪ '+t.carry.value+'s':'')+(t.speaking>0||t.id!==my&&audio.heard(t.id)?' )))':'')+'</div>').join(''))
  if(sel>=p.bag.length)sel=0
  let gear=p.bag[sel],hand=p.carry
  txt('kit',hand?(hand.live?'LIVE ':'')+titles[hand.type]+' · '+hand.grade+'  [P] Play  [T] Drop':(gear?'['+(sel+1)+'] '+gear:'Empty')+'   [I] Pack '+p.bag.length+'/6')
@@ -6652,7 +6840,12 @@ function hud(now){
  txt('stance',p.under?'AIR '+Math.ceil(p.breath)+'s':Math.ceil(p.energy)+'% · '+(heavy(p)?'HANDS FULL':['DARK','DIM','BRIGHT'][p.light])+' · '+p.bag.filter(q=>q==='Flash').length+' FLASH')
  // The darkness on the walk back is deliberate. Say why the first time.
  if(reelHint&&p.carry&&heavy(p)&&now>noteUntil){reelHint=false;note('Reels take both hands · lamp off until you set it down with T');noteUntil=now+6500}
- txt('talk',(mic?(keys.KeyB?'WHISPER':keys.KeyV?'RADIO':'MIC ON'):'M · MIC OFF')+'  /  CH '+(p.channel||'OFF'))
+ // Say plainly whether you can be heard, and why the radio is silent.
+ const radioOK=audio.powered(p)&&s.beast.mode!=='transmit',crewCh=s.players.filter(q=>q!==p&&!q.lost&&q.channel).map(q=>q.channel)
+ const why=!p.kit?.includes('Walkie')?'no walkie':!p.channel?'C to switch on':p.energy<=0?'battery flat':'jammed'
+ let say=!mic?(solo?'M · MIC OFF':'MIC OFF · M to talk'):keys.KeyV?(radioOK?'RADIO':'NO RADIO · '+why):keys.KeyB?'WHISPER':'MIC ON'+(radioOK&&!solo?' · V radio':'')
+ txt('talk',say+'  /  CH '+(p.channel||'OFF')+(p.channel&&crewCh.length&&!crewCh.includes(p.channel)?' · crew on CH '+crewCh[0]:''))
+ $('talk').classList.toggle('warn',!solo&&!mic||mic&&keys.KeyV&&!radioOK)
  txt('keys',mic?'B Whisper · V Radio · C Channel · O Menu':'Tab Map · Q Ping · F Lamp · R Flash · O Menu')
  let message=p.lost?'Lost signal · F flickers TVs · voice via radio':p.down?'Crawl to crew · '+Math.ceil(p.bleed)+'s · F wave light'+(p.revive?' · recovering '+Math.floor(p.revive/1.8*100)+'%':''):p.drag!=null?'H · Set teammate down':a?(a.kind==='revive'?a.label:(a.q.heavy&&!a.q.open&&!s.override?'':'[E]  ')+a.label):zone?.shock&&inWater?'Live water!':p.carry?'Return to lift to bank '+p.carry.value+'s':inside(p)?s.level===3&&!s.source&&s.bank>=s.quota?'Locate MAST · Tab Map':s.bank>=s.quota?'Find the CALL panel on the side wall':'WASD Move  ·  E Interact  ·  Tab Map':''
  if(p.down&&s.selfRevive)message='Self-revive in '+Math.max(1,Math.ceil(3-p.revive))+'s · once per shift'
@@ -6687,8 +6880,35 @@ function hud(now){
   let v=new THREE.Vector3(q.x,height+floorY(m,q.x,q.z),q.z).project(view.camera)
   if(v.z>0&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1)markers+='<span'+(cls?' class="'+cls+'"':'')+' style="color:'+c+';left:'+(1+v.x)*50+'%;top:'+(1-v.y)*50+'%">'+esc(name)+'</span>'
  }
+ // Where a downed teammate lies relative to the view: 0 ahead, positive to
+ // the right. Their marker sits on their body when it is on screen and is
+ // pinned to the screen edge, pointing their way, when it is not.
+ const look=view.camera.getWorldDirection(new THREE.Vector3()),flat=Math.hypot(look.x,look.z)||1,fx=look.x/flat,fz=look.z/flat
+ const turn=q=>{const dx=q.x-view.camera.position.x,dz=q.z-view.camera.position.z;return Math.atan2(-dx*fz+dz*fx,dx*fx+dz*fz)}
+ function beacon(q){
+  const v=new THREE.Vector3(q.x,Math.max(.91,waterDepth(m,s,q)+.54)+floorY(m,q.x,q.z),q.z).project(view.camera)
+  let x=(1+v.x)*50,y=(1-v.y)*50,arrow=''
+  if(!(v.z>0&&v.z<1&&Math.abs(v.x)<.9&&Math.abs(v.y)<.86)){
+   const a=turn(q),sx=Math.sin(a),sy=-Math.cos(a),k=Math.min(.43/Math.max(.001,Math.abs(sx)),.38/Math.max(.001,Math.abs(sy)))
+   x=50+sx*k*100;y=50+sy*k*100;arrow='<b style="transform:rotate('+a.toFixed(2)+'rad)">▲</b> '
+  }
+  markers+='<span class="down" style="color:'+ink[q.id]+';left:'+x+'%;top:'+y+'%;opacity:'+blip(q).toFixed(2)+'">'+arrow+'+ '+Math.round(dist(q,p))+'m</span>'
+ }
+ // A downed teammate's radio sends a distress tone every couple of seconds.
+ // Their marker blips with it and fades between, like a signal on the
+ // camera, so it reads as their radio rather than a game marker. The bar
+ // shows when they go down and again in their last seconds.
+ const fallen=s.players.filter(q=>q!==p&&q.down&&!q.lost)
+ for(const q of fallen)if(!downs.has(q.id)){downs.set(q.id,{at:now,next:now+1200});downFlash=now+2600}
+ for(const id of downs.keys())if(!fallen.some(q=>q.id===id))downs.delete(id)
+ for(const q of fallen){const d=downs.get(q.id);if(now>=d.next){d.next=now+2100;d.last=now;audio.fx('sos',q)}}
+ function blip(q){const d=downs.get(q.id);return d?.last==null?0:Math.max(0,1-(now-d.last)/1300)**1.5}
+ const urgent=q=>now-downs.get(q.id).at<6000||q.bleed<12
+ html('downed',fallen.filter(urgent).map(q=>'<div style="--c:'+ink[q.id]+'"><b style="transform:rotate('+turn(q).toFixed(2)+'rad)">▲</b> '+esc(q.name)+' is down · '+Math.round(dist(q,p))+' m · '+Math.max(0,Math.ceil(q.bleed))+' s</div>').join(''))
+ $('downed').classList.toggle('fresh',now<downFlash&&!reduce)
  if(!panel&&!mapOpen&&!hid){
-  for(let q of s.players)if(p!==q&&!q.lost&&q.hide==null&&(q.down||dist(q,p)<13&&sight(m,p,q)))tag(q,q.down?'+ '+q.name:q.name,ink[q.id],Math.max(q.down?.91:2.15,waterDepth(m,s,q)+.54))
+  for(let q of fallen)beacon(q)
+  for(let q of s.players)if(p!==q&&!q.lost&&!q.down&&q.hide==null&&dist(q,p)<13&&sight(m,p,q))tag(q,q.name,ink[q.id],Math.max(2.15,waterDepth(m,s,q)+.54))
   for(let q of s.pings)tag(q,'! '+Math.round(dist(q,p))+'m',ink[q.id],1.3)
   // Mark what E will use, so the prompt never refers to the wrong shelf.
   if(a&&p.hide==null&&a.kind!=='revive'){
@@ -6724,12 +6944,14 @@ function frame(now){
  audio.update(s,m,me(),{whisper:keys.KeyB,radio:keys.KeyV})
  let lines=messages.filter(t=>now-t.t<9500||mode==='lobby'||!$('chat').hidden).map(t=>t.str).join('<br>')
  if($('messages').innerHTML!==lines)html('messages',lines)
+ versionCheck(now)
+ if(mode==='lobby')voiceLive()
  if(s.phase!=='play'&&mode==='play'&&!my){sendState();results();return}
  if(s.phase!=='play'||!view)return
  // Solo pauses in the menu, the supply crate and the field pack.
  if(solo&&(!$('modal').hidden||panel==='crate'||panel==='pack'))return
  for(let left=dt;left>0&&s.phase==='play';left-=.04)step(Math.min(left,.04),now)
- if(!my&&(now-lastSent>80||s.phase!=='play')){sendState();lastSent=now}
+ if(!my&&(now-lastSent>55||s.phase!=='play')){sendState();lastSent=now}
  if(s.phase!=='play'){results();return}
  if(tune)tuneFrame(dt)
  hud(now)
