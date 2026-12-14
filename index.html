@@ -249,6 +249,10 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
  #testcard .steps{margin:5px 0}
  #options .actions{margin-top:5px;padding:2px 0}
 }
+
+/* Interaction target and hold progress */
+#markers>span.aim{font:700 .72rem Plex,monospace;min-width:1.1em;padding:1px 5px;border:1px solid currentColor;background:#020908b3;box-shadow:0 0 8px #0009;opacity:.92}
+#use span.hold{background-image:linear-gradient(90deg,#ffd475 calc(var(--p)*100%),#ffd47526 0);background-size:100% 3px;background-repeat:no-repeat;background-position:bottom}
 </style></head>
 <body>
 <div id="scene"></div><div id="cover"></div><div id="shade"></div>
@@ -300,7 +304,7 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
 <button id="close" class="icons" aria-label="Close" data-i="close"></button>
 <div id="manual" hidden><div class="kicker">WBN-9 &nbsp; / &nbsp; FIELD MANUAL</div><h2>Recovery orders</h2>
 <p>Three shifts, one floor each, twelve minutes per shift. Split supplies in the lift. Each operator starts with three belt tools, a flash and a glowstick. Return belt tools or claim spares at the crate. Batteries power your lamp, radio and scanner together. Mic access and voice echoes are separate opt-ins under Settings. Follow signs to the studio, tune a yellow machine and bring its tape into the lift to bank the airtime. Everyone can do every job.</p>
-<h3>Search the floor</h3><p>Only a few machines on each floor still hold a recording. Tune one with E, then carry the tape to the lift. Most airtime is hidden: hold E at shelves, lockers, drawers, racks and filing trays to search them. Searching rattles, and the Carrier can hear it. Each floor hides five cassettes and one master reel. The master reel takes both hands, so your lamp stays off on the way back.</p>
+<h3>Search the floor</h3><p>Only a few machines on each floor still hold a recording. E uses whatever you face, and a small E marks it. Tune a machine, then carry the tape to the lift. Most airtime is hidden: hold E at shelves, lockers, drawers, racks and filing trays to search them. Searching rattles, and the Carrier can hear it. Each floor hides five cassettes and one master reel. The master reel takes both hands, so your lamp stays off on the way back.</p>
 <p>Log cards name the room and the shelf where a tape was filed. Reading one marks that tape on your map. The bright lamp picks out drawer labels, log cards, plans and tapes lying under water.</p>
 <p>Play a tape with P <b>before banking it</b>. Headphones keep it private. Shift + P uses the speaker. Hear at least one story from each shift to unlock another choice at the mast on shift three.</p>
 <h3>No floor plan</h3><p>Your receiver only remembers where you have been. Read the evacuation plans in the halls to chart a wing. Space sends a loud pulse that sketches the rooms around you and shows the Carrier for a moment. Some doors are jammed and open only from the far side: they are shortcuts back.</p>
@@ -362,6 +366,7 @@ ten  /  1272-141231-0016  /  John Rose  /  Planet of the Damned
 </div>
 <div class="pane" data-pane="controls" hidden>
 <label class="patch"><span>Look sensitivity</span><output id="sensOut"></output><input id="sens" type="range" min="1" max="20"></label>
+<label class="check"><input type="checkbox" id="crouchToggle"> Toggle crouch with X (sprint stands you up)</label>
 <div id="bindings2"></div>
 </div>
 <div class="pane" data-pane="voice" hidden>
@@ -747,8 +752,17 @@ function walk(m,a,dx,dz,beast=false){
  let ok=(x,z)=>clearance(m,x,z)&&(beast||!doorAt(m,x,z,.32)&&!m.items.some(o=>solid.includes(o.type)&&Math.hypot(o.x-x,o.z-z)<.64))
  const count=Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/.49)
  if(count>1){for(let k=0;k<count;k++)walk(m,a,dx/count,dz/count,beast);return}
+ const x0=a.x,z0=a.z
  if(ok(a.x+dx,a.z))a.x+=dx
  if(ok(a.x,a.z+dz))a.z+=dz
+ // Glance off a machine instead of stopping dead against it.
+ if(!beast&&a.x===x0&&a.z===z0&&(dx||dz)){
+  const o=m.items.find(o=>solid.includes(o.type)&&Math.hypot(o.x-a.x-dx,o.z-a.z-dz)<.64)
+  if(o){
+   const l=Math.hypot(a.x-o.x,a.z-o.z)||1,nx=(a.x-o.x)/l,nz=(a.z-o.z)/l,n=dx*nx+dz*nz
+   if(n<0&&ok(a.x+dx-n*nx,a.z+dz-n*nz)){a.x+=dx-n*nx;a.z+=dz-n*nz}
+  }
+ }
 }
 function linkedGlass(m,a,b){
  const A=m.rooms[roomID(m,a)],B=m.rooms[roomID(m,b)]
@@ -1093,22 +1107,47 @@ function newShift(players,level,seed,prev,condition,attempt=0){
 }
 function closest(list,p,limit=Infinity){let best=null;for(let x of list){let d=dist(p,x);if(d<limit){limit=d;best=x}}return best}
 const hideLimit=.5
-function action(s,m,p){
+// Distance plus how far the target sits from the centre of view. Anything
+// in front beats anything behind; underfoot counts from every angle.
+function aimCost(p,x,z){
+ const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz)
+ return d<.3||!Number.isFinite(p.yaw)?d:d+5*(1+(Math.sin(p.yaw)*dx+Math.cos(p.yaw)*dz)/d)
+}
+// Aim at the nearest part of a wide door, not only its centre.
+function doorSpot(d,p){
+ const t=d.axis==='x'?'z':'x',q={x:d.x,z:d.z}
+ q[t]=clamp(p[t],d[t]-1.05,d[t]+1.05);return q
+}
+function action(s,m,p,prefer){
  if(p.down||p.lost)return null
  if(p.hide!=null){const h=s.items.find(i=>i.id===p.hide);if(h)return {kind:'hide',q:h,label:'Leave the '+h.spot}}
  let q=closest(s.players.filter(t=>t.down&&!t.lost&&sight(m,p,t)),p,2.25)
  if(q)return {kind:'revive',q,label:'Hold E to revive '+q.name+(q.held==null?'   /   H carry':'')}
- let d=closest(s.doors.filter(v=>!v.broken),p,1.85)
  // A full pack or occupied hands must not mask the lift panel, supply
  // crate, breaker, or something underneath a stack of dropped equipment.
  let free=!p.carry&&p.drag==null
  let nearby=s.items.filter(i=>!['chalk','glow','decoy','husk'].includes(i.type)&&!(i.type==='cache'&&i.searched)&&dist(i,p)<2.12&&sight(m,p,i))
- let usable=nearby.filter(i=>i.type==='gear'?(!p.bag||p.bag.length<6):i.type==='tape'||i.type==='helmet'?free:true)
- let o=closest(usable,p)
- if(d&&(!d.open||!o||!['gear','tape','plan'].includes(o.type)||dist(p,o)>1.15))
-  return {kind:'door',q:d,label:d.open?'Close door':d.oneway&&Math.sign(p[d.axis]-d[d.axis])!==d.oneway?'Jammed · opens from the other side':d.heavy?(s.override?'Use override '+s.code:'Hold E together · heavy door'):'Open door'}
- if(!o)o=closest(nearby,p)
+ let fits=i=>i.type==='gear'?(!p.bag||p.bag.length<6):i.type==='tape'||i.type==='helmet'?free:true
+ let doors=s.doors.filter(v=>!v.broken&&dist(v,p)<1.85)
+ let door=d=>({kind:'door',q:d,label:d.open?'Close door':d.oneway&&Math.sign(p[d.axis]-d[d.axis])!==d.oneway?'Jammed · opens from the other side':d.heavy?(s.override?'Use override '+s.code:'Hold E together · heavy door'):'Open door'})
+ let o=null
+ // The host sees a remote player's turn a moment late. Keep the target
+ // their screen offered while it is still in reach.
+ if(prefer){
+  const d=prefer.kind==='door'&&doors.find(v=>v.id===prefer.id)
+  if(d)return door(d)
+  o=nearby.find(i=>i.id===prefer.id&&i.type===prefer.kind)||null
+ }
+ if(!o){
+  let cost=Infinity
+  const score=(c,v)=>{if(c<cost){cost=c;o=v}}
+  for(const i of nearby)if(fits(i))score(aimCost(p,i.x,i.z),i)
+  // An open door you are walking through should not steal the prompt.
+  for(const d of doors){const t=doorSpot(d,p);score(aimCost(p,t.x,t.z)+(d.open?.5:0),d)}
+  if(!o)for(const i of nearby)score(aimCost(p,i.x,i.z),i)
+ }
  if(!o)return null
+ if(s.doors.includes(o))return door(o)
  let kind=o.type,label=titles[kind]
  if(kind==='gear')label=p.bag?.length>=6?'Pack full · G drops selected item':'Take '+o.gear
  if(!free&&(kind==='tape'||kind==='helmet'))label='Hands full · put down your load'
@@ -1209,7 +1248,7 @@ class Simulation{
   if(s.phase!=='play'||!p||!s.players.includes(p))return
   // Only re-evaluate context for actions that depend on a nearby target.
   // A stale interaction cannot silently switch from pickup to a breaker.
-  let use=['use','help','drag','work'].includes(k)?action(s,m,p):null
+  let use=['use','help','drag','work'].includes(k)?action(s,m,p,expected):null
   let q=use?.q,kind=use?.kind,pos=coords(p.x,p.z)
   if((k==='use'||k==='help')&&expected&&(kind!==expected.kind||q?.id!==expected.id||kind==='door'&&q.open!==expected.open))return
   const stationKind=({buy:'crate',belt:'crate',store:'crate',pump:'pump',pa:'pa',source:'source'})[k]
@@ -1488,7 +1527,7 @@ class Simulation{
    if(!p.energy){p.light=0;p.channel=0}
    // Searching takes a few seconds and rattles enough to be heard.
    if(p.help>0&&!p.down){
-    const a=action(s,m,p)
+    const a=action(s,m,p,{kind:'cache',id:p.helpTarget})
     if(a?.kind==='cache'&&a.q.id===p.helpTarget&&!searched.has(a.q)){
      const c=a.q
      searched.add(c)
@@ -5553,7 +5592,7 @@ document.fonts.load('360px Anton').then(()=>{
  for(let i=0;i<12;i++){let y=r()*402;a.drawImage(c,0,y,1270,3,r()*16-8,y,1270,3)}
 })
 const bindingsDone=()=>html('bindings2',$('bindings').innerHTML)
-html('bindings',[['Move / look','WASD / Mouse or arrows'],['Sprint / crouch','Shift / X'],['Use / revive / search','E / hold E'],['Hide / leave hiding','E at a locker or desk / move'],['Carry teammate / power','H / hold H'],['Lamp / flash','F / R'],['Map / scanner pulse','Hold Tab / Space'],['Ping / play tape','Q / P'],['Pack / select / use','I / 1–6 / Z'],['Drop gear / tape','G / T'],['Mic / whisper','M / hold B'],['Radio / change channel','Hold V / C'],['Crew text / menu','Enter / O or Esc']].map(([a,b])=>'<div class="row"><span>'+a+'</span><span class="cyan">'+b+'</span></div>').join(''))
+html('bindings',[['Move / look','WASD / Mouse or arrows'],['Sprint / crouch','Shift / X (hold, or toggle in Controls)'],['Use / revive / search','E / hold E'],['Hide / leave hiding','E at a locker or desk / move'],['Carry teammate / power','H / hold H'],['Lamp / flash','F / R'],['Map / scanner pulse','Hold Tab / Space'],['Ping / play tape','Q / P'],['Pack / select / use','I / 1–6 / Z'],['Drop gear / tape','G / T'],['Mic / whisper','M / hold B'],['Radio / change channel','Hold V / C'],['Crew text / menu','Enter / O or Esc']].map(([a,b])=>'<div class="row"><span>'+a+'</span><span class="cyan">'+b+'</span></div>').join(''))
 bindingsDone()
 let s=null,m=null,sim=null,view=null,net=null,my=0,solo=false,hosting=false,mic=false,roomCode='',mode='home',fromOptions=false,
  panel='',cam=null,tune=null,pitch=0,sel=0,keys={},noteUntil=0,toastTimer,notice='',messages=[],lastSent=0,chosen=[],dirty='',t0=performance.now(),lastFrame=t0,prevPhase='',lastHold=0,stale=0,interact=0,scanView=0,echo=null,shifts=0
@@ -5605,18 +5644,19 @@ $('close').onclick=$('resume').onclick=dismiss
 $('guide').onclick=$('instructions').onclick=()=>menu(true)
 $('modal').onclick=e=>{if(e.target===$('modal'))dismiss()}
 // Settings persist between visits when storage is available.
-const prefs=['quality','sens','vol','bright','reduce'],stored=(()=>{try{return JSON.parse(localStorage.getItem('deadair.prefs'))||{}}catch{return {}}})()
+const prefs=['quality','sens','vol','bright','reduce','crouchToggle'],checks=['reduce','crouchToggle'],stored=(()=>{try{return JSON.parse(localStorage.getItem('deadair.prefs'))||{}}catch{return {}}})()
 $('quality').value='0.8';$('sens').value=9;$('vol').value=74;$('bright').value=45
-for(const k of prefs)if(k!=='reduce'&&stored[k]!=null&&Number.isFinite(+stored[k]))$(k).value=stored[k]
+for(const k of prefs)if(!checks.includes(k)&&stored[k]!=null&&Number.isFinite(+stored[k]))$(k).value=stored[k]
 if(!$('quality').value)$('quality').value='0.8'
 $('reduce').checked=stored.reduce??matchMedia('(prefers-reduced-motion: reduce)').matches
+$('crouchToggle').checked=!!stored.crouchToggle
 function reduceMotion(){
  document.body.classList.toggle('reduce',$('reduce').checked)
  $('scanlines').style.opacity=$('reduce').checked?'.2':'.62'
  $('scanlines').style.transform=''
 }
 $('reduce').addEventListener('change',reduceMotion);reduceMotion()
-function savePrefs(){try{localStorage.setItem('deadair.prefs',JSON.stringify(Object.fromEntries(prefs.map(k=>[k,k==='reduce'?$(k).checked:$(k).value]))))}catch{}}
+function savePrefs(){try{localStorage.setItem('deadair.prefs',JSON.stringify(Object.fromEntries(prefs.map(k=>[k,checks.includes(k)?$(k).checked:$(k).value]))))}catch{}}
 for(const k of prefs)$(k).addEventListener('change',savePrefs)
 // Settings read like an engineering patch sheet: tabs, numeric readouts,
 // segmented meters, and a test card that previews the brightness curve.
@@ -5843,7 +5883,7 @@ function receive(id,msg){
  if(k==='act'&&typeof msg.act==='string'&&msg.act!=='voice')sim.act(p,msg.act,v,msg.expected)
 }
 function act(k,v){
- const a=k==='use'||k==='help'?action(s,m,me()):null
+ const a=['use','help','drag','work'].includes(k)?action(s,m,me()):null
  const expected=a?{kind:a.kind,id:a.q.id,open:a.q.open}:undefined
  if(my)net.send({k:'act',act:k,v,seed:s.seed,attempt:s.attempt,expected})
  else sim?.act(me(),k,v,expected)
@@ -5858,10 +5898,10 @@ function begin(advance=false){
 $('solo').onclick=()=>{solo=true;my=0;s={players:[crew(0,'Operator')]};begin()}
 $('start').onclick=()=>begin()
 $('again').onclick=()=>begin(s.phase==='clear')
-let torchHint=true,reelHint=true,ctrlHint=true,explored,atCell
+let torchHint=true,reelHint=true,ctrlHint=true,crouchOn=false,holdId=null,explored,atCell
 function enter(){
  m=sim?.m||station(s.seed,s.level);m.items=s.items;m.doors=s.doors
- explored=new Uint8Array(m.w*m.w);atCell=-1;charted=0;pulsed=false;leftSpot=null
+ explored=new Uint8Array(m.w*m.w);atCell=-1;charted=0;pulsed=false;leftSpot=null;crouchOn=false
  $('keys').classList.toggle('learned',s.level>1)
  show('caption',false)
  pitch=sel=0;keys={};chosen=[];noteUntil=0;show('modal',false);resetLook();page('play');echo=null;closePanel(false);show('chat',false);scanView=0
@@ -6031,7 +6071,7 @@ function tuneFrame(dt){
   t.value=clamp(t.value+((keys.KeyD?1:0)-(keys.KeyA?1:0))*dt*35,0,100)
   t.lock=Math.abs(hz-t.value)<6
   h=k==='radio'?(88+t.value*.2).toFixed(1)+' MHz':k==='reel'?'Splice '+(t.pass+1)+' / 2':'Fix tracking'
-  hint='A / D adjust · E '+(k==='reel'?'splice':'lock');sub=t.lock?'SIGNAL LOCKED':'Align the needle with the green band'
+  hint='A / D adjust · E '+(k==='reel'?'splice':'lock');sub=t.lock?'SIGNAL LOCKED':t.miss>t.time?'OFF BAND · nudge A / D onto the green':'Align the needle with the green band'
  }else{
   band=false;h='Signal captured'
   hint='E · quick copy   /   Hold Space · clean copy'
@@ -6064,7 +6104,7 @@ function lockTape(){
  }else if(t.stage==='tune'&&t.lock){
   if(t.type!=='reel'||t.pass++===1)t.stage='quality'
   t.lock=false;audio.fx('tune')
- }
+ }else if(t.stage==='tune'){t.miss=t.time+.9;audio.fx('static')}
 }
 function sendMove(){
  let {x,z,yaw,move,run,crouch,scanning,hide}=me()
@@ -6081,13 +6121,17 @@ function step(dt,now){
  let walkFree=free&&s.time<s.duration-1.85
  const before=p.hide,f=walkFree?(keys.KeyW?1:0)-(keys.KeyS?1:0):0,r=walkFree?(keys.KeyD?1:0)-(keys.KeyA?1:0):0
  if(!my&&before!=null&&(f||r))sim.unhide(p)
- moveCrew(m,s,p,{f,r,crouch:free&&keys.KeyX,run:free&&(keys.ShiftLeft||keys.ShiftRight)},dt)
+ const sprint=free&&(keys.ShiftLeft||keys.ShiftRight)
+ // Toggled crouch ends when you sprint, go down, hide or run out of air.
+ if(crouchOn&&(!$('crouchToggle').checked||p.down||p.gasp||p.hide!=null||sprint&&(f||r)))crouchOn=false
+ moveCrew(m,s,p,{f,r,crouch:free&&($('crouchToggle').checked?crouchOn:keys.KeyX),run:sprint},dt)
  if(my&&before!=null&&p.hide==null)leftSpot=before
  if(my&&now-lastSent>42){lastSent=now;sendMove()}
  if(free&&now-lastHold>92){
   lastHold=now
   let a=action(s,m,p)
-  if(keys.KeyE&&(a?.kind==='revive'||a?.kind==='cache'))act('help')
+  // A hold works on one target. Finishing a search needs a fresh press.
+  if(keys.KeyE&&(a?.kind==='revive'||a?.kind==='cache')){holdId??=a.q.id;if(holdId===a.q.id)act('help')}
   if(keys.KeyE&&a?.kind==='door'&&a.q.heavy&&!a.q.open)act('use')
   if(keys.KeyH&&a?.kind==='mainframe'&&!p.carry&&p.drag==null)act('drag')
  }
@@ -6119,6 +6163,7 @@ addEventListener('keydown',e=>{
  if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ControlLeft'].includes(k))e.preventDefault()
  if(e.repeat)return
  keys[k]=true;let p=me()
+ if(k==='KeyX'&&$('crouchToggle').checked)crouchOn=!crouchOn
  if(!panel&&performance.now()<scanView&&['Space','KeyE','KeyI','KeyR','Tab'].includes(k)){
   scanView=0
   if(k==='Space')return
@@ -6146,8 +6191,8 @@ addEventListener('keydown',e=>{
  if(k==='KeyQ')act('ping')
  if(/^Digit[1-6]$/.test(k))sel=Number(k.slice(-1))-1
 })
-addEventListener('keyup',e=>keys[e.code]=false)
-addEventListener('blur',()=>keys={})
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')holdId=null})
+addEventListener('blur',()=>{keys={};holdId=null})
 function inField(){return mode==='play'&&!!me()&&(!panel||panel==='tune')&&$('modal').hidden&&$('chat').hidden}
 $('scene').onpointerdown=capture
 let edgeTurn=0,edgeTilt=0
@@ -6258,6 +6303,8 @@ function drawMap(p,noise){
  for(let i=0;i<noise*160;i++){ctx.fillStyle='#d9cfb430';ctx.fillRect(0,Math.random()*640,640,1)}
  txt('scaninfo',(!p.kit.includes('Scanner')?'No scanner · check the crate':power?'Pulse · nearby rooms and the Carrier':p.energy<=5?'Low battery · memory only':p.scan>0?'Charging · '+Math.ceil(p.scan)+'s':'Space · loud pulse')+'  /  Arrows show one-way doors')
 }
+// Marker heights above the floor for each kind of target.
+const aimAt={cache:.78,note:.14,plan:1.45,hide:1.05,gear:.18,tape:.18,helmet:.18,crate:.78,lift:1.25,breaker:1.25,pump:.95,pa:.95,radio:.85,reel:.95,vhs:.8,mainframe:1.3,source:1.2,door:1.25}
 function hud(now){
  let p=me(),id=roomID(m,p),zone=s.zones[id],risk=Math.max(0,1-dist(p,s.beast)/15),reduce=$('reduce').checked
  survey(p)
@@ -6302,7 +6349,9 @@ function hud(now){
  if(a?.kind==='note')message='[E] Read log card · locate a recording'
  if(a?.kind==='pump')message=s.pumpWait>0?'Pump priming · '+Math.ceil(s.pumpWait)+'s':'[E] Flood pumps · drain floor'
  if(p.hide!=null)message='Hiding · E or move to leave'
- html('use',message&&!panel?'<span>'+esc(message)+'</span>':'')
+ // Hold actions fill a bar under the prompt.
+ const hold=a?.kind==='cache'?a.q.dig/2.4:a?.kind==='revive'?(a.q.revive||0)/1.8:p.down&&p.revive?p.revive/(s.selfRevive?3:1.8):0
+ html('use',message&&!panel?'<span'+(hold>0?' class="hold" style="--p:'+Math.min(1,hold).toFixed(3)+'"':'')+'>'+esc(message)+'</span>':'')
  const hid=p.hide!=null&&s.items.find(q=>q.id===p.hide)
  document.body.classList.toggle('locker',!!hid&&hid.spot==='locker')
  document.body.classList.toggle('desk',!!hid&&hid.spot==='desk')
@@ -6321,13 +6370,18 @@ function hud(now){
  show('map',!!mapOpen)
  if(mapOpen)drawMap(p,reduce?0:risk)
  let markers=''
- function tag(q,name,c,height){
+ function tag(q,name,c,height,cls){
   let v=new THREE.Vector3(q.x,height+floorY(m,q.x,q.z),q.z).project(view.camera)
-  if(v.z>0&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1)markers+='<span style="color:'+c+';left:'+(1+v.x)*50+'%;top:'+(1-v.y)*50+'%">'+esc(name)+'</span>'
+  if(v.z>0&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1)markers+='<span'+(cls?' class="'+cls+'"':'')+' style="color:'+c+';left:'+(1+v.x)*50+'%;top:'+(1-v.y)*50+'%">'+esc(name)+'</span>'
  }
  if(!panel&&!mapOpen&&!hid){
   for(let q of s.players)if(p!==q&&!q.lost&&q.hide==null&&(q.down||dist(q,p)<13&&sight(m,p,q)))tag(q,q.down?'+ '+q.name:q.name,ink[q.id],Math.max(q.down?.91:2.15,waterDepth(m,s,q)+.54))
   for(let q of s.pings)tag(q,'! '+Math.round(dist(q,p))+'m',ink[q.id],1.3)
+  // Mark what E will use, so the prompt never refers to the wrong shelf.
+  if(a&&p.hide==null&&a.kind!=='revive'){
+   const at=a.kind==='door'?doorSpot(a.q,p):a.q,lift=a.kind==='hide'&&a.q.spot==='desk'?.35:aimAt[a.kind]??.9
+   tag(at,'E',a.kind==='door'?'#cfe9e2':'#ffd475',Math.max(lift,waterDepth(m,s,at)+.15),'aim')
+  }
   for(let q of s.items)if(dist(p,q)<5&&sight(m,p,q)){
    let surface=waterDepth(m,s,q)
    if(q.type==='chalk')tag(q,q.text,'white',.24+surface)
