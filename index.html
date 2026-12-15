@@ -339,13 +339,15 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
 <h3>Search the floor</h3><p>Only a few machines on each floor still hold a recording. E uses whatever you face, and a small E marks it. Tune a machine, then carry the tape to the lift. Most airtime is hidden: hold E at shelves, lockers, drawers, racks and filing trays to search them. Searching rattles, and the Carrier can hear it. Each floor hides five cassettes and one master reel. The master reel takes both hands, so your lamp stays off on the way back.</p>
 <p>Log cards name the room and the shelf where a tape was filed. Reading one marks that tape on your map. The bright lamp picks out drawer labels, log cards, plans and tapes lying under water.</p>
 <p>Play a tape with P <b>before banking it</b>. Headphones keep it private. Shift + P uses the speaker. Hear at least one story from each shift to unlock another choice at the mast on shift three.</p>
-<h3>No floor plan</h3><p>Your receiver only remembers where you have been. Read the evacuation plans in the halls to chart a wing. Space sends a loud pulse that sketches the rooms around you and shows the Carrier for a moment. Some doors are jammed and open only from the far side: they are shortcuts back.</p>
+<h3>No floor plan</h3><p>Your receiver knows only the lift lobby and what the crew has charted. Walking into a room does not add it. Read the evacuation plans on the hall walls to chart a wing for everyone. Off the chart the receiver cannot place you, so mark your way with chalk: chalk marks always show. Space sends a loud pulse that shows the Carrier for a moment. Some doors are jammed and open only from the far side: they are shortcuts back.</p>
 <h3>Call out landmarks</h3><p>Your display names a landmark in each room. The control room overlooks the studio through glass. The Carrier can see your light through the windows and must travel around them to reach you. On the map, thin teal lines mark glass and gold marks the pump catwalk. A teammate can stay dry on the catwalk during a power surge. The studio floor is lower than the hall and floods first.</p>
 <h3>Watch the water</h3><p>The corner breakers affect every room on the same grid. Restoring power takes a fuse. Get out of the water within three seconds. Flooded rooms then stay electrified for six seconds. Lure the Carrier in to stun it. The pumps drain the whole floor by almost a metre, then need a minute to prime. Hold crouch in deep water to hide until you need air. Dropped tapes lose quality in water.</p>
+<h3>Hot tapes</h3><p>Some recordings are hot. They are worth double, and the lift will not run until the crew banks enough of them. The Carrier can hear a hot tape in your hands, your lamp stutters and your walkie leaks static. A lead case muffles it. Press T facing a teammate to hand it over, or put it down: a hot tape left behind whispers for a while and draws the Carrier to it. The more airtime you bank, the stronger it gets: it hears further, searches longer, and late in a shift it checks hiding spots the crew has already used.</p>
+<h3>It comes through the wiring</h3><p>The Carrier can travel through the wiring and climb out of any machine, panel or pump in a powered room. Stay too long in one room and it notices. On the first shift this is rare. Later it happens more, and on the last shift it happens whenever someone lingers: a faint buzz is the warning. When the lights dip, the walls hum and crackling crawls toward a machine, leave. Cutting that grid at its breaker stops it, but only before a screen shows its face. A flash at its face sends it back in, briefly. Hiding in that room does not work.</p>
 <h3>Work in pairs</h3><p>On later shifts, hold E together on heavy doors or use an override learned from a recording. At a mainframe, one player holds H while the other threads the reel. In the control room, check cameras and broadcast a decoy. No one needs to stay there.</p>
 <h3>Talk</h3><p>Turn on your mic in the lobby, or press M at any time. Your voice carries about 20 m through the building and is muffled by walls. Hold V to talk to the whole crew on the walkie, from anywhere, as long as everyone is on the same channel (C changes it). Hold B to whisper. The Carrier hears talking, and hears the radio further.</p>
 <h3>Stay quiet</h3><p>The Carrier walks. It only runs at someone it can see up close, and it lunges when it gets near. Once it has seen you it keeps you in sight a long way and follows your trail for a moment after you break away, so get distance or hide. A torch on bright can be seen from far away. Hide in a locker or under a desk with E, but not while it is watching you, and not once the water rises over it. Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Rising static, stuttering lights, glitching screens and creaks in the ducts mean it is near. Dark vocal booths block sound.</p>
-<h3>Get out</h3><p>Step through the hazard stripe into the lift car and use the side panel once you meet quota. The bell calls the Carrier. Survive 25 seconds, then use the panel again. Only people inside get out. Downed crew can crawl, whisper and wave a light. If your signal is lost, press F to flicker the screens. Left-behind crew return next shift, but their gear stays in a helmet recording. Anyone left on the final floor misses the ending.</p>
+<h3>Get out</h3><p>Step through the hazard stripe into the lift car and use the side panel once you meet quota, including the hot tapes it needs. The bell calls the Carrier. Survive 25 seconds, then use the panel again. Only people inside get out. Downed crew can crawl, whisper and wave a light. If your signal is lost, press F to flicker the screens. Left-behind crew return next shift, but their gear stays in a helmet recording. Anyone left on the final floor misses the ending.</p>
 <h3>First shift</h3><p>The floors are big. Mark your route with chalk, read the plans, and keep the lift in mind. While tuning you can look around and press Q to break away. A bright lamp gives away your position.</p>
 <p>Solo operators get one automatic revive per shift. If the crew goes down, choose Retry to return to the start of that shift. Your earlier shifts are safe.</p>
 <h3>Controls</h3><div id="bindings"></div>
@@ -901,7 +903,41 @@ function route(m,a,b){
 const belt=['Flashlight','Scanner','Walkie']
 const equipment=['Battery','Flash','Fuse','Glowstick','Chalk','Headphones','Lead case','Waders','Recorder']
 const machine=['radio','reel','vhs','mainframe']
-function airtime(q,clean){return Math.round(({radio:65,reel:105,vhs:85,mainframe:145})[q.type]*(clean?1:.54)*(q.live?1.8:1))}
+function airtime(q,clean){return Math.round(({radio:65,reel:105,vhs:85,mainframe:145})[q.type]*(clean?1:.54)*(q.live?2:1))}
+// Hot tapes: which recordings on each shift are hot, and how many the lift
+// needs banked before it will run.
+const hotPicks=[[],[2],[2,3],[2,3,4]],hotNeed=[0,1,1,2]
+// The Carrier grows as the crew banks airtime: under a third, a third to
+// two thirds, and beyond.
+function stage(s){const f=s.bank/Math.max(1,s.quota);return f>=2/3?2:f>=1/3?1:0}
+// It can travel through the wiring and come out of any machine, panel or
+// pump in a powered room. warn is the time from the first cue to it bursting
+// out; the cues inside it fall at fixed shares (dip 0, hum .25, every screen
+// .5, its face .75). linger is how long someone can stay in one room.
+const wireRules=[null,
+ {warn:6,linger:60,first:180,max:2,gap:120},
+ {warn:6,linger:40,roll:90,gap:45},
+ {warn:4.5,linger:35,buzz:22,gap:20}]
+const wired=['radio','reel','vhs','mainframe','husk','pa','source','breaker','pump']
+// Where the crawl is inside the walls at time t: which machine it heads for
+// and how far along the cable from where it enters the room. Sometimes it
+// heads for one machine, then doubles back to the real one.
+function crawl(w,t){
+ const a=w.warn*.25,b=w.warn*.75
+ if(t<a||t>=w.warn)return null
+ if(w.fake<0)return {to:w.dev,u:clamp((t-a)/(b-a),0,1)}
+ const f1=w.warn*.45,f2=w.warn*.55
+ if(t<f1)return {to:w.fake,u:.7*(t-a)/(f1-a)}
+ if(t<f2)return {to:w.fake,u:.7*(1-(t-f1)/(f2-f1))}
+ return {to:w.dev,u:clamp((t-f2)/(b-f2),0,1)}
+}
+function faceOf(o){const a=o.type==='breaker'?Math.PI/4:o.yaw??0;return {a,sin:Math.sin(a),cos:Math.cos(a)}}
+// The teammate a tape would be handed to: close, in front, hands free.
+function passTo(s,p){
+ if(!p.carry)return null
+ const fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw)
+ return s.players.find(t=>t!==p&&!t.lost&&!t.down&&t.hide==null&&!t.carry&&t.drag==null&&dist(p,t)<1.9&&((t.x-p.x)*fx+(t.z-p.z)*fz)/Math.max(.01,dist(p,t))>.55)||null
+}
 const titles={radio:'Radio receiver',reel:'Reel-to-reel',vhs:'VHS deck',mainframe:'Mainframe archive',helmet:'Helmet camera',gear:'Supply',crate:'Split supplies',lift:'Call lift',breaker:'Breaker',pa:'Camera desk',pump:'Drain floor',source:'Signal source',tape:'Take recording',cassette:'Cassette',cache:'Search',note:'Log card',plan:'Evacuation plan',hide:'Hide'}
 const stories=[
  ['We moved the midnight show below ground. The humming followed.','The children on the weather line are reading tomorrow’s forecast.','Nobody was in the booth when the host said goodnight.'],
@@ -980,7 +1016,7 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  // host, outside the snapshots sent to the crew every few frames.
  const checkpoint=structuredClone({players,prev:prev&&{crate:prev.crate,picked:prev.picked,helmets:prev.helmets,knowledge:prev.knowledge,adapt:prev.adapt}})
  const m=station(seed,level),r=rnd(seed+21),sh=shuffle(m.rooms.slice(1),r)
- let quota=[0,200,280,360][level]+(players.length-1)*30,items=m.items,doors=m.doors
+ let quota=[0,240,340,460][level]+(players.length-1)*30,items=m.items,doors=m.doors
  const add=(room,type,x=0,z=0,other={})=>{
   if(room.blocks[0]?.kind==='chase'&&type==='breaker')x=-.91
   if(type==='gear'||type==='helmet'||type==='note'){
@@ -1026,11 +1062,19 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  let total=[3,4,5][level-1]
  // The two-person mainframe always starts on a powered grid.
  if(level>1){const k=pool.findIndex((q,i)=>i>=1&&zones[q.id].on);if(k>1)[pool[1],pool[k]]=[pool[k],pool[1]]}
+ // At least as many hot tapes as the lift needs start on a powered grid.
+ const hotIdx=hotPicks[level].filter(i=>i<total)
+ for(const i of hotIdx){
+  if(hotIdx.filter(j=>zones[pool[j].id].on).length>=hotNeed[level])break
+  if(zones[pool[i].id].on)continue
+  const k=pool.findIndex((q,j)=>j>=2&&!hotIdx.includes(j)&&zones[q.id].on)
+  if(k>=0)[pool[i],pool[k]]=[pool[k],pool[i]]
+ }
  for(let i=0;i<total;i++){
   let type=['radio','reel','vhs','radio','vhs','reel','radio','vhs','reel','radio','vhs','reel'][i]
   if(i===1&&players.length>1&&level>1)type='mainframe'
   let q=pool[i],at=recorderSpot(m,q,level===1)
-  add(q,type,0,0,{...at,hz:20+Math.floor(r()*60),live:i===(level===1?2:3),story:i%3,info:i%4})
+  add(q,type,0,0,{...at,hz:20+Math.floor(r()*60),live:hotPicks[level].includes(i),story:i%3,info:i%4})
   if(i%2===0)add(q,'gear',2.3,-1.8,{gear:equipment[Math.floor(r()*equipment.length)]})
  }
  for(let [i,h] of (prev?.helmets||[]).entries())add(sh[i],'helmet',-1.7,1.8,{helmet:h})
@@ -1135,7 +1179,8 @@ function newShift(players,level,seed,prev,condition,attempt=0){
  let beast={x:b.x,z:b.z,yaw:0,mode:'dormant',sleep:level===1?62:37-level*6,stun:0,target:null,surge:0,sense:false}
  let state={phase:'play',seed,level,quota,items,players,bank:0,time:720,duration:720,waterline:m.water,pumpWait:0,beast,pings:[],zones,doors,crate,code,fuseRooms,
   mod:level===1?'':condition??pick(conditions),lift:-1,tv:0,sweep:0,records:[],knowledge:prev?.knowledge?.slice()||[],adapt:prev?.adapt||'',habits:{flash:0,decoy:0,dark:0},
-  source:'',nextID:200,logs:[],bell:0,selfRevive:players.length===1,attempt,marks:[],plans:[]}
+  source:'',nextID:200,logs:[],bell:0,selfRevive:players.length===1,attempt,marks:[],plans:[],
+  need:hotNeed[level],hot:0,stage:0,wire:null,buzz:null,burst:null,cut:null,dip:0,used:[],wires:0}
  soak(m,state)
  return new Simulation(state,m,checkpoint)
 }
@@ -1185,7 +1230,7 @@ function action(s,m,p,prefer){
  let kind=o.type,label=titles[kind]
  if(kind==='gear')label=p.bag?.length>=6?'Pack full · G drops selected item':'Take '+o.gear
  if(!free&&(kind==='tape'||kind==='helmet'))label='Hands full · put down your load'
- if(kind==='lift')label=s.lift<0&&s.bank<s.quota?'Lift locked · bank '+Math.ceil(s.quota-s.bank)+'s more':s.lift<0&&s.level===3&&!s.source?'Lift locked · resolve the source at the mast':s.lift<0?'Call elevator':s.lift>0?'Arriving in '+Math.ceil(s.lift)+'s':'Depart with crew inside'
+ if(kind==='lift')label=s.lift<0&&s.bank<s.quota?'Lift locked · bank '+Math.ceil(s.quota-s.bank)+'s more':s.lift<0&&(s.hot||0)<(s.need||0)?'Lift locked · bank a hot tape':s.lift<0&&s.level===3&&!s.source?'Lift locked · resolve the source at the mast':s.lift<0?'Call elevator':s.lift>0?'Arriving in '+Math.ceil(s.lift)+'s':'Depart with crew inside'
  if(kind==='breaker')label='Grid '+(o.sector+1)+(s.zones[roomID(m,o)].on?' · switch off':' · restore with fuse')
  if(machine.includes(kind)&&!s.zones[roomID(m,o)].on)label='No power · repair grid'
  if(kind==='mainframe')label+=' · partner hold H'
@@ -1218,26 +1263,109 @@ function unlocked(s){return [1,2,3].every(i=>s.knowledge.some(k=>k.startsWith(i+
 function cue(s,t){
  return stories[t.level-1][t.story]+' '+['Override for heavy doors is '+s.code+'.','Spare fuses in '+s.fuseRooms.join(', ')+'.',s.items.some(q=>q.type==='cache'&&!q.searched&&q.tape?.master)?'Master reel location marked on the map.':'Master reel already found.','Kill your lamp and crouch in the booth. It listens at the glass.'][t.info]
 }
+// The host chooses the pose. Routes, timers and candidate corners stay local.
+function facesPoint(p,q,cosine){
+ return (p.x-q.x)*Math.sin(p.yaw)+(p.z-q.z)*Math.cos(p.yaw)>dist(p,q)*cosine
+}
+function canWatch(m,p){
+ return !p.lost&&!p.down&&!p.under&&p.hide==null&&p.immune<=0&&!inside(p)&&
+  !(m.rooms[roomID(m,p)]?.kind==='booth'&&!p.light)
+}
+function stalkSpot(m,q){
+ return clearance(m,q.x,q.z,.36)&&!doorAt(m,q.x,q.z,.5)&&!inside(q)&&
+  !m.items.some(o=>solid.includes(o.type)&&dist(o,q)<.65)
+}
+function peekPoints(m){
+ const points=[]
+ // A missing quadrant between three open tiles gives two real wall edges.
+ for(let j=1;j<m.w;j++)for(let i=1;i<m.w;i++){
+  const quad=[m.g[j-1][i-1],m.g[j-1][i],m.g[j][i-1],m.g[j][i]]
+  if(quad.filter(Boolean).length!==3)continue
+  const k=quad.findIndex(x=>!x),sx=k%2?1:-1,sz=k>1?1:-1
+  for(const [u,v] of [[-.6,.48],[.48,-.6],[-.52,.84],[.84,-.52]]){
+   const q=coords((i-.5)*tile+sx*u,(j-.5)*tile+sz*v)
+   if(clearance(m,q.x,q.z,.38))points.push(q)
+  }
+ }
+ return points
+}
+function peekPose(m,s,p,q){
+ const d=dist(p,q)
+ if(d<6||d>13||!stalkSpot(m,q)||sight(m,p,q)||waterDepth(m,s,q)>1.8)return
+ const yaw=Math.atan2(p.x-q.x,p.z-q.z),x=Math.cos(yaw),z=-Math.sin(yaw)
+ const side=(u,f=0)=>coords(q.x+u*x-f*z,q.z+u*z+f*x)
+ for(const lean of [.94,-.94]){
+  const head=side(lean,.06),shoulder=side(lean*.38)
+  if(sight(m,p,shoulder)||!clearance(m,head.x,head.z,.17)||!sight(m,q,head)||!sight(m,p,head))continue
+  if(!sight(m,p,side(lean*.8,.06))||Math.abs(floorY(m,p.x,p.z)-floorY(m,q.x,q.z))>1.5)continue
+  return {yaw,lean,head}
+ }
+}
+// Prefer a nearby route behind a solid corner. Never flee through the observer.
+function boltPath(m,b,p,crew){
+ const choices=[],gap=dist(p,b)
+ // At a jamb, the centre of the next tile can be on the exposed side.
+ // Duck into the recess first, even when it is less than one tile deep.
+ if(b.lean&&!sight(m,p,b)){
+  for(const d of [3.4,2,1.3])for(let i=0;i<16;i++){
+   const yaw=b.yaw+Math.PI+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/8
+   const q=coords(b.x+Math.sin(yaw)*d,b.z+Math.cos(yaw)*d)
+   if(!stalkSpot(m,q)||sight(m,p,q)||!sight(m,b,q)||!clearRun(m,b,q))continue
+   if(sight(m,p,coords((q.x+b.x)/2,(q.z+b.z)/2))||crew.some(v=>dist(q,v)<4))continue
+   return route(m,b,q)
+  }
+  return []
+ }
+ for(const t of m.tiles){
+  const d=dist(t,b)
+  if(d<3||d>15||dist(p,t)<Math.min(gap-1,8)||!stalkSpot(m,t))continue
+  choices.push({t,cost:d+Math.max(0,gap-dist(p,t))})
+ }
+ choices.sort((a,b)=>a.cost-b.cost)
+ let best,score=Infinity
+ for(const {t,cost} of choices.slice(0,28)){
+  const cover=!sight(m,p,t)
+  if(!cover&&dist(p,t)<gap+2)continue
+  const rank=cost+(cover?0:22)
+  if(rank>=score)continue
+  const path=route(m,b,t)
+  let from=b,len=0,ok=path.length>0
+  for(const q of path){
+   len+=dist(q,from)
+   if(len>17||!sight(m,from,q)||crew.some(v=>{
+    const dx=q.x-from.x,dz=q.z-from.z
+    const u=clamp(((v.x-from.x)*dx+(v.z-from.z)*dz)/(dx*dx+dz*dz||1),0,1)
+    return Math.hypot(from.x+dx*u-v.x,from.z+dz*u-v.z)<Math.min(4,dist(v,b)-.05)
+   })){ok=false;break}
+   from=q
+  }
+  if(ok){best=path;score=rank;if(cover)break}
+ }
+ return best||[]
+}
 class Simulation{
  constructor(s,m,checkpoint){
   this.s=s;this.m=m;this.checkpoint=checkpoint;this.path=[];this.hunt=0;this.wait=0;this.windup=0;this.repath=0;this.dark=s.level===1?150:100;this.next=58;this.tx=70;this.air=28;this.show=20;this.trace=0;this.history={};this.note=()=>{}
   this.switches=new Map();this.peek=0;this.room=null;this.lastSeen=null;this.track=0;this.surgeCool=0;this.preyLast=this.preyVel=null
+  this.watchRand=rnd(s.seed^0x73480);this.watchAt=[0,84,48,36][s.level];this.scenes=0;this.scene=null
+  this.linger=new Map();this.occupant=new Map();this.lures=new Map();this.roll=s.level===2?wireRules[2].roll:Infinity;this.wireCool=0;this.afterBank=false;this.wireHome=null;this.lunge=false;this.ram=0
  }
  retry(){
   const {s}=this,{players,prev}=structuredClone(this.checkpoint)
   const active=players.filter(p=>s.players.some(q=>q.id===p.id))
   return newShift(active,s.level,s.seed,prev,s.mod,(s.attempt||0)+1)
  }
- add(o){this.s.items.push({id:this.s.nextID++,...o})}
+ add(o){const q={id:this.s.nextID++,...o};this.s.items.push(q);return q}
  remove(q){let a=this.s.items,i=a.indexOf(q);if(i>=0)a.splice(i,1)}
  hear(p,range,force=false){
   let {s,m}=this,b=s.beast
+  if((this.scene?.live||this.hush>0)&&!force)return
   if(!force&&(p.under||p.hide!=null&&range<20||m.rooms[roomID(m,p)]?.kind==='booth'||s.doors.some(d=>!d.open&&dist(d,b)+dist(p,d)<dist(b,p)+1.3)&&dist(p,b)>range*.44))return
-  if((!force&&dist(b,p)>range)||b.stun>0||this.wait>0||b.mode==='hunt'||b.mode==='transmit')return
+  if((!force&&dist(b,p)>range*(s.stage?1.2:1))||b.stun>0||this.wait>0||b.mode==='hunt'||b.mode==='transmit'||b.mode==='wire')return
   if(b.sleep>0&&!force)return
   b.sleep=0
   if(!this.target||dist(p,this.target)>1){this.repath=0;this.peek=0;this.lastSeen=null}
-  this.target=coords(p.x,p.z);this.hunt=Math.max(this.hunt,10)
+  this.target=coords(p.x,p.z);this.hunt=Math.max(this.hunt,s.stage?13:10)
  }
  giveUp(){
   this.lastSeen=this.target=this.s.beast.target=null
@@ -1248,7 +1376,8 @@ class Simulation{
   if(p.carry&&!p.lost){
    let t=p.carry
    if(waterDepth(this.m,this.s,p)>.08){t.grade='D';t.value=Math.max(10,Math.floor(t.value*.6))}
-   this.add({type:'tape',x:p.x,z:p.z,tape:t});p.carry=null
+   const q=this.add({type:'tape',x:p.x,z:p.z,tape:t,...(t.live?{whisper:1}:{})});p.carry=null
+   if(t.live)this.lures.set(q.id,25)
   }
  }
  release(p){for(let t of this.s.players)if(t.held===p.id)t.held=null;p.drag=null}
@@ -1332,6 +1461,7 @@ class Simulation{
     if(!inside(p))return say('Step inside the lift car')
     if(s.lift<0){
      if(s.bank<s.quota)return say('Airtime quota not met')
+     if((s.hot||0)<(s.need||0))return say('Bank '+(s.need-s.hot)+' more hot tape'+(s.need-s.hot>1?'s':'')+' first')
      if(s.level===3&&!s.source)return say('Resolve the source at the mast')
      s.lift=25;say('Bell ringing · survive 25 seconds','bell');this.hear(q,100,true);this.lure=s.level===1
     }else if(s.lift===0)this.finish()
@@ -1346,6 +1476,7 @@ class Simulation{
     if(waterDepth(m,s,q)>hideLimit)return say('Flooded · drain the floor before hiding')
     if(p.carry||p.drag!=null||s.players.some(t=>t.hide===q.id))return
     const watching=b.mode==='hunt'&&b.target===p.id&&dist(b,p)<15&&sight(m,b,p)
+    p.hideOld=s.used.includes(q.id);if(!p.hideOld)s.used.push(q.id)
     p.hide=q.id;p.hideSeen=watching;p.light=0;p.run=p.move=p.under=false;p.crouch=q.spot==='desk';p.x=q.x;p.z=q.z;p.help=0
     say(q.spot==='desk'?'Under the desk · stay still':'In the locker · stay still','door');this.hear(p,4)
    }
@@ -1405,7 +1536,11 @@ class Simulation{
    s.pings.push({...a,id:p.id,color:p.color,time:11});say(p.name+' marked '+roomAt(m,a),'ping')
   }
   if(k==='drop'){
-   if(v==='tape')this.drop(p)
+   if(v==='tape'){
+    const mate=passTo(s,p)
+    if(mate){mate.carry=p.carry;p.carry=null;if(heavy(mate))mate.light=0;say(p.name+' passed '+(mate.carry.live?'the hot tape':'a tape')+' to '+mate.name,'cell')}
+    else this.drop(p)
+   }
    else if(take(p,v))this.add({...pos,type:'gear',gear:v})
   }
   if(k==='deploy'&&has(p,v?.gear)){
@@ -1424,7 +1559,10 @@ class Simulation{
   }
   if(k==='flash'&&p.flash<=0&&take(p,'Flash')){
    p.flash=1.2;s.habits.flash++;say(p.name+' fired a flash','flash')
-   if(dist(p,b)<10&&sight(m,p,b)){b.stun=s.adapt==='flash'?2.7:5;this.wait=0;this.giveUp()}
+   const w=s.wire,face=w&&w.t>=w.warn*.75&&s.items.find(o=>o.id===w.dev)
+   if(face&&dist(p,face)<10&&sight(m,p,face))this.pushBack(w.room,face.id)
+   else if(b.out>0&&dist(p,b)<10&&sight(m,p,b))this.pushBack(roomID(m,b),-1)
+   else if(b.mode!=='wire'&&dist(p,b)<10&&sight(m,p,b)){b.stun=s.adapt==='flash'?2.7:5;this.wait=0;this.giveUp()}
    else this.hear(p,32)
   }
   if(k==='scan'&&p.kit.includes('Scanner')&&p.scan<=0&&p.energy>5){
@@ -1456,7 +1594,11 @@ class Simulation{
  bank(p){
   const {s}=this,t=p.carry
   s.bank+=t.value;p.saved+=t.value;s.records.push({name:titles[t.type],grade:t.grade,value:t.value});p.carry=null
-  this.note(s.bank>=s.quota?'Quota met · '+(s.level===3&&!s.source?'find the mast':'call the lift'):p.name+' banked '+t.value+'s','win')
+  if(t.live)s.hot=(s.hot||0)+1
+  s.dip=1.5
+  if(s.level>1){this.roll=Math.min(this.roll,12+Math.random()*8);this.afterBank=true}
+  const short=(s.need||0)-(s.hot||0)
+  this.note(s.bank>=s.quota&&short>0?'Airtime met · bank '+short+' more hot tape'+(short>1?'s':''):s.bank>=s.quota?'Quota met · '+(s.level===3&&!s.source?'find the mast':'call the lift'):p.name+' banked '+t.value+'s'+(t.live?' · hot tape':''),'win')
  }
  remaining(){
   const s=this.s
@@ -1472,6 +1614,17 @@ class Simulation{
       (fuse||s.zones[roomID(this.m,item)]?.on))total+=airtime(item,true)
   }
   return total
+ }
+ hotLeft(){
+  const s=this.s
+  let n=s.hot||0,crew=0
+  for(const p of s.players)if(!p.lost){crew++;if(p.carry?.live)n++}
+  const fuse=s.crate.includes('Fuse')||s.players.some(p=>!p.lost&&has(p,'Fuse'))||s.items.some(q=>q.gear==='Fuse'||q.helmet?.bag.includes('Fuse'))
+  for(const q of s.items){
+   if(q.type==='tape'&&q.tape.live)n++
+   else if(machine.includes(q.type)&&q.live&&(q.type!=='mainframe'||crew>1)&&(fuse||s.zones[roomID(this.m,q)]?.on))n++
+  }
+  return n
  }
  power(sector,on,delay=0){
   let {s,m}=this
@@ -1543,6 +1696,17 @@ class Simulation{
    if((o.delay-=dt)<-6)this.remove(o)
   }
   s.pings=s.pings.filter(q=>(q.time-=dt)>0)
+  s.dip=Math.max(0,(s.dip||0)-dt)
+  for(const k of ['burst','cut'])if(s[k]&&(s[k].t-=dt)<=0)s[k]=null
+  for(const [id,t] of this.lures){
+   const o=s.items.find(q=>q.id===id),left=t-dt
+   if(!o){this.lures.delete(id);continue}
+   if(Math.floor(left/5)!==Math.floor(t/5))this.hear(o,24)
+   if(left<=0){this.lures.delete(id);delete o.whisper}else this.lures.set(id,left)
+  }
+  const grown=stage(s)
+  if(grown>(s.stage||0))this.note('','stage')
+  s.stage=grown
   const searched=new Set()
   for(let p of s.players){
    for(let k of ['immune','speaking','pulse','scan','help','flash','work','signal','marked','paWait'])p[k]=Math.max(0,p[k]-dt)
@@ -1585,6 +1749,7 @@ class Simulation{
      p.down=false;p.immune=6;rev.rescues++;for(let f of s.players)if(f.drag===p.id)this.release(f)
      this.note(rev.name+' revived '+p.name,'win')
     }else if((p.bleed-=dt)<=0){
+     this.drop(p)
      p.lost=true;p.light=0;for(let f of s.players)if(f.drag===p.id)this.release(f)
      this.note(p.name+' · signal lost','static')
     }
@@ -1608,27 +1773,327 @@ class Simulation{
     s.phase='lost';s.reason='There is too little recoverable airtime left to meet the quota.'
     this.note('Transmission lost','lost');return
    }
+   if((s.hot||0)<(s.need||0)&&this.hotLeft()<s.need){
+    s.phase='lost';s.reason='Too few hot tapes are left. The lift will not run without them.'
+    this.note('Transmission lost','lost');return
+   }
   }
+  this.wiring(dt)
   this.moveCreature(dt)
+ }
+ // Count how long the crew stays in each powered room, and decide when the
+ // Carrier comes through that room's wiring. Leaving a room pauses its
+ // count, which then drains slowly.
+ wiring(dt){
+  const {s,m}=this,b=s.beast,rule=wireRules[s.level]
+  if(!rule)return
+  this.wireCool-=dt;this.roll-=dt
+  const late=s.stage===2?1.25:1,occupied=new Map()
+  for(const p of s.players){
+   if(p.lost||p.down)continue
+   const id=roomID(m,p)
+   if(id<1||m.rooms[id].kind==='booth'||!s.zones[id]?.on)continue
+   // A hot tape makes the wiring notice a room twice as fast.
+   occupied.set(id,Math.max(occupied.get(id)||0,p.carry?.live?2:1))
+   this.occupant.set(id,p.id)
+  }
+  for(const [id,t] of this.linger)if(!occupied.has(id)){if(t<=dt*.25)this.linger.delete(id);else this.linger.set(id,t-dt*.25)}
+  for(const [id,k] of occupied)this.linger.set(id,(this.linger.get(id)||0)+dt*k*late)
+  let top=-1,most=0
+  for(const [id,t] of this.linger)if(occupied.has(id)&&t>most){most=t;top=id}
+  // Shift three: a faint buzz warns that the crew has stayed too long.
+  s.buzz=!s.wire&&rule.buzz&&top>0&&most>=rule.buzz?{room:top,k:+Math.min(1,(most-rule.buzz)/(rule.linger-rule.buzz)).toFixed(2)}:null
+  if(s.wire||b.mode==='hunt'||b.mode==='transmit'||b.mode==='dormant'||b.sleep>0||b.stun>0||b.out>0||this.wait>0||s.lift>=0||this.wireCool>0)return
+  const ok=id=>id>0&&roomID(m,b)!==id&&dist(m.rooms[id],b)>10
+  const elapsed=s.duration-s.time
+  let room=-1
+  if(s.level===1){
+   if((s.wires||0)<rule.max&&elapsed>=rule.first){
+    if(most>=rule.linger&&ok(top)&&Math.random()<dt*.2)room=top
+    else if(!s.wires&&elapsed>=360){const any=[...occupied.keys()].find(id=>this.linger.get(id)>=25&&ok(id));if(any!=null&&Math.random()<dt*.1)room=any}
+   }
+  }else if(s.level===3&&most>=rule.linger&&ok(top))room=top
+  if(room<0&&s.level>1&&this.roll<=0){
+   const bank=this.afterBank;this.afterBank=false
+   this.roll=s.level===2?rule.roll/late*(.85+Math.random()*.3):Infinity
+   if(most>=(bank?15:rule.linger)&&ok(top))room=top
+   else{const any=[...occupied.keys()].filter(id=>this.linger.get(id)>=12&&ok(id));if(any.length&&Math.random()<(bank?.6:.35))room=pick(any)}
+  }
+  if(room>0)this.startWire(room)
+ }
+ startWire(room,not=[]){
+  const {s,m}=this,b=s.beast,rule=wireRules[s.level]
+  const devices=s.items.filter(o=>wired.includes(o.type)&&roomID(m,o)===room&&!not.includes(o.id))
+  if(!devices.length)return false
+  const crew=s.players.filter(p=>!p.lost&&!p.down&&roomID(m,p)===room)
+  const gap=o=>crew.length?Math.min(...crew.map(p=>dist(p,o))):5
+  // Never right beside someone: a moment out of reach, close enough to matter.
+  const fair=devices.filter(o=>gap(o)>=2.6&&gap(o)<=11)
+  const dev=pick(fair.length?fair:devices),others=devices.filter(o=>o!==dev)
+  const r=m.rooms[room],away=Math.atan2(b.x-r.x,b.z-r.z)
+  s.wire={room,t:0,warn:rule.warn,dev:dev.id,
+   from:{x:+(r.x+Math.sin(away)*2.9).toFixed(2),z:+(r.z+Math.cos(away)*2.9).toFixed(2)},
+   // On shift three the lights sometimes give no warning dip at all.
+   dip:s.level<3||Math.random()<.5,
+   // Sometimes the crawl heads for one machine, then doubles back.
+   fake:others.length&&Math.random()<.5?pick(others).id:-1,
+   // In its last stage a second screen shows its face too. Only one is real.
+   two:s.stage===2&&others.length?pick(others).id:-1}
+  if(this.scene)this.clearWatch()
+  this.wireHome??={x:b.x,z:b.z}
+  b.mode='wire';b.target=null;b.surge=0;b.sense=false;b.out=0;this.lunge=false
+  this.path=[];this.hunt=0;this.target=this.lastSeen=null;this.peek=0
+  s.wires=(s.wires||0)+1;this.linger.set(room,0)
+  return true
+ }
+ pushBack(room,not){
+  const {s,m}=this,b=s.beast
+  s.wire=null;b.out=0;this.lunge=false;this.windup=0
+  // It comes back out of another machine in the same room about ten seconds later.
+  const far=m.rooms.slice(1).filter(r=>dist(r,b)>20)
+  const home=far.length?pick(far):b;this.wireHome={x:home.x,z:home.z}
+  if(room<=0||!this.startWire(room,[not])&&!this.startWire(room)){b.mode='wander';b.stun=3;return}
+  s.wire.t=s.wire.warn-10;s.wires--
+  this.note('It went back into the wiring','static')
+ }
+ emerge(dev,room){
+  const {s,m}=this,b=s.beast,f=faceOf(dev)
+  let spot=null
+  for(const d of [.85,1.2,.55,1.6]){const q=coords(dev.x+f.sin*d,dev.z+f.cos*d);if(clearance(m,q.x,q.z,.3)&&roomID(m,q)===room){spot=q;break}}
+  spot??=coords(m.rooms[room].x,m.rooms[room].z)
+  b.x=spot.x;b.z=spot.z;b.yaw=f.a;this.wireHome=null
+  const crew=s.players.filter(p=>!p.lost&&!p.down&&!p.under&&roomID(m,p)===room)
+  // Hiding in the room it came into does not work: it knows you are there.
+  for(const p of crew)if(p.hide!=null)p.hideSeen=true
+  // A hot tape is always the one it comes for. Otherwise the closest.
+  let prey=crew.find(p=>p.carry?.live)||closest(crew,b)
+  if(!prey){const id=this.occupant.get(room);prey=s.players.find(p=>p.id===id&&!p.lost&&!p.down)}
+  this.bursts=(this.bursts||0)+1
+  s.wire=null;s.burst={id:dev.id,x:spot.x,z:spot.z,t:1.6,n:this.bursts}
+  // About a second to pull free, then it lunges at its prey. A shut door
+  // only holds it for a couple of seconds.
+  b.out=1;this.windup=1;this.lunge=true;this.ram=10;this.wireCool=wireRules[s.level].gap
+  if(prey){b.mode='hunt';b.target=prey.id;this.hunt=20;this.track=3.4;this.target=coords(prey.x,prey.z);this.lastSeen=coords(prey.x,prey.z)}
+  else{b.mode='investigate';this.hunt=12;this.target=coords(m.rooms[room].x,m.rooms[room].z)}
+  this.repath=0;this.path=[]
+ }
+ // A scene can lose its slot to normal play. Never queue a jump scare
+ // behind a broadcast, a flash, a real chase or a wiring entry.
+ clearWatch(){
+  const b=this.s.beast
+  this.scene=null
+  delete b.act;delete b.watch;delete b.lean;delete b.low
+ }
+ endWatch(quiet=true){
+  const active=this.scene?.live
+  this.clearWatch()
+  if(active){
+   this.path=[];this.repath=0
+   if(quiet)this.hush=2.6
+   this.windup=Math.max(this.windup,.65)
+  }
+ }
+ planWatch(p){
+  const {m,s}=this,b=s.beast,d=dist(p,b),prev=this.lastAct
+  if(d<6)return
+  const safe=q=>s.players.every(v=>v.lost||dist(v,q)>=5)
+  const visible=sight(m,p,b)
+  const behind=q=>s.players.every(v=>v.lost||!facesPoint(v,q,.32)||!sight(m,v,q,true))
+  if(visible&&stalkSpot(m,b)&&safe(b)){
+   if(prev!=='s'&&d>=14&&d<=26&&facesPoint(p,b,.64))return {kind:'s',spot:coords(b.x,b.z)}
+   if(prev!=='f'&&d>=9&&d<=16&&!facesPoint(p,b,.15)&&behind(b))return {kind:'f',spot:coords(b.x,b.z)}
+  }
+  // Reuse nearby cover, or approach a doorway while the player looks away.
+  let spot,kind
+  if(prev!=='p'&&!visible){
+   const edges=m.peekPoints??=peekPoints(m)
+   let score=Infinity
+   for(const q of edges){
+    const gap=dist(p,q)
+    if(gap<6||gap>13)continue
+    const rank=dist(b,q)+Math.abs(gap-8)*1.3+(facesPoint(p,q,.45)?0:5)
+    if(rank>=score||!safe(q)||!peekPose(m,s,p,q))continue
+    spot=q;score=rank;kind='p'
+   }
+  }
+  if(!spot){
+   let score=Infinity
+   for(const q of m.tiles){
+    const gap=dist(q,p)
+    if(gap<9||gap>23)continue
+    const k=gap>=14&&facesPoint(p,q,.65)?'s':gap<=16&&!facesPoint(p,q,.15)?'f':null
+    if(!k||k===prev)continue
+    const cost=dist(b,q)+Math.abs(gap-(k==='s'?16:12))
+    if(cost>=score||!safe(q)||!stalkSpot(m,q)||!sight(m,p,q)||k==='f'&&!behind(q))continue
+    spot=q;score=cost;kind=k
+   }
+  }
+  if(spot)return {kind,spot}
+ }
+ beginWatch(c,p,pose){
+  const {s}=this,b=s.beast,r=this.watchRand
+  this.giveUp()
+  c.live=true;c.t=0;c.from=coords(b.x,b.z);c.gap=dist(b,p);c.still=0;c.limit=6+4*r()
+  c.step=s.level>1&&r()<.22
+  b.act=c.kind;b.watch=p.id;b.yaw=Math.atan2(p.x-b.x,p.z-b.z)
+  if(pose){
+   b.yaw=pose.yaw;b.lean=pose.lean;b.low=waterDepth(this.m,s,b)<.42&&r()<.4
+   c.head=pose.head
+  }
+  this.lastAct=c.kind;this.scenes++
+  this.watchAt=s.duration-s.time+[0,235,126,74][s.level]*(.92+.16*r())*(s.stage===2?.8:1)
+ }
+ // Movement is clipped at every waypoint, including doors closed since planning.
+ watchStep(path,dt,speed,act){
+  const {m,s}=this,b=s.beast
+  while(path.length&&dist(b,path[0])<.01)path.shift()
+  if(!path.length)return false
+  const q=path[0],yaw=Math.atan2(q.x-b.x,q.z-b.z)
+  const step=v=>{const d=Math.min(dist(b,q),dt*v,.7);return coords(b.x+Math.sin(yaw)*d,b.z+Math.cos(yaw)*d)}
+  const crew=s.players.filter(v=>!v.lost)
+  let next=step(speed)
+  // Approach runs are wholly invisible. A visible escape can scuttle away,
+  // but the fast stride may never bring it across an operator's 8 m ring.
+  const fast=act==='r'||act==='b'
+  if(fast&&crew.some(v=>dist(v,b)<8||dist(v,next)<8||act==='r'&&(sight(m,v,b,true)||sight(m,v,next,true)))){
+   speed=act==='b'?3.05:1.9;next=step(speed)
+   if(act==='r')act=''
+  }
+  if(this.scene.kind!=='s'&&!this.scene.live&&crew.some(v=>facesPoint(v,next,.32)&&sight(m,v,next,true)||facesPoint(v,b,.32)&&sight(m,v,b,true)))return false
+  if(!clearance(m,next.x,next.z,.28)||doorAt(m,next.x,next.z,.42)||inside(next)||
+    crew.some(v=>dist(v,next)<Math.min(4,dist(v,b))))return false
+  if(act!=='v'&&act!=='f'&&act!=='s')b.yaw=yaw
+  if(act)b.act=act;else delete b.act
+  walk(m,b,next.x-b.x,next.z-b.z,true)
+  return true
+ }
+ watchCrew(dt,seen){
+  const {s,m}=this,b=s.beast,now=s.duration-s.time
+  const crew=s.players.filter(v=>!v.lost),fast=s.level===1?5.5:s.level===2?6.2:6.7
+  let c=this.scene
+  if(!c){
+   if(now<this.watchAt||this.lastSeen||s.level===1&&this.scenes>=3||seen&&dist(seen,b)<8)return false
+   this.watchAt=now+1.25
+   const p=closest(crew.filter(v=>canWatch(m,v)),b)
+   if(!p)return false
+   const plan=this.planWatch(p)
+   if(!plan)return false
+   c=this.scene={...plan,id:p.id,path:route(m,b,plan.spot),origin:coords(p.x,p.z),t:0}
+  }
+  const p=crew.find(v=>v.id===c.id)
+  if(!p||!canWatch(m,p)){this.endWatch();return false}
+  c.t+=dt
+  const gap=dist(b,p),face=()=>{b.yaw=Math.atan2(p.x-b.x,p.z-b.z)}
+  if(!c.live){
+   if(c.t>30||dist(c.origin,p)>4||crew.some(v=>dist(v,b)<5)||seen&&seen!==p){
+    if(crew.some(v=>dist(v,b)<4))this.windup=Math.max(this.windup,.65)
+    this.endWatch();return false
+   }
+   if(dist(b,c.spot)>.025){
+    if(seen||!this.watchStep(c.path,dt,fast,'r')){
+     // Ordinary patrol deals with closed doors. Never bypass a slab.
+     if(!seen&&this.hunt<=0&&c.path.length&&!crew.some(v=>sight(m,v,b,true)))this.path=c.path
+     this.endWatch();return false
+    }
+    return true
+   }
+   const pose=c.kind==='p'&&peekPose(m,s,p,b)
+   if(!stalkSpot(m,b)||(c.kind==='p'?!pose:!sight(m,p,b)||(c.kind==='s'?gap<14:gap<9||gap>16||facesPoint(p,b,.15)))){
+    this.endWatch();return false
+   }
+   this.beginWatch(c,p,pose)
+  }
+  const change=act=>{b.act=act;c.t=0}
+  const flee=()=>{
+   c.path=boltPath(m,b,p,crew);change('b')
+   delete b.lean;delete b.low;delete b.watch
+  }
+  if(b.act==='b'){
+   if(c.t>=4||c.t>.48&&crew.every(v=>!sight(m,v,b,true))||!this.watchStep(c.path,dt,fast,'b'))this.endWatch()
+   return true
+  }
+  if(b.act==='n'){if(c.t>=.14)flee();return true}
+  if(b.act==='w'){if(c.t>=1.05)this.endWatch();return true}
+  if(b.act==='v'){
+   if(c.t>.56||!this.watchStep(c.path,dt,1.95,'v'))flee()
+   return true
+  }
+  const near=crew.some(v=>dist(v,b)<4)
+  if(b.act==='p'){
+   if(c.caught!=null){
+    if((c.caught+=dt)>=.3)change('n')
+   }else if(near||crew.some(v=>!v.down&&v.hide==null&&facesPoint(v,c.head,.94)&&sight(m,v,c.head)&&
+     (dist(v,c.head)<=10||v.light&&dist(v,c.head)<=(v.light===2?26:12))))c.caught=0
+   else if(c.t>c.limit||sight(m,p,b)){
+    if(c.step&&!near&&clearRun(m,b,c.head)&&sight(m,b,c.head)){
+     c.path=[c.head];c.reveal=true;delete b.lean;delete b.low;change('s')
+    }else change('w')
+   }
+   return true
+  }
+  if(b.act==='f'){
+   if(gap<=4.1&&!facesPoint(p,b,.32)&&sight(m,p,b)){
+    this.endWatch(false);return false
+   }
+   if(c.freeze!=null){
+    if((c.freeze+=dt)>.36){
+     if(c.step){c.path=boltPath(m,b,p,crew);change('v')}else flee()
+    }
+   }else if(near||crew.some(v=>facesPoint(v,b,.32)&&sight(m,v,b,true)))c.freeze=0
+   else if(c.t>15||gap>19||!sight(m,p,b))flee()
+   else{
+    face();c.still=p.move?0:c.still+dt
+    const creep=c.still>3&&c.still<7
+    if(gap>(creep?7:9.4)&&(p.move||creep)&&clearRun(m,b,p))this.watchStep([p],dt,creep?.64:p.run?4.6:3.12,'f')
+   }
+   return true
+  }
+  if(c.reveal&&c.t<1.1&&!near){this.watchStep(c.path,dt,.96,'s');return true}
+  if(near||c.t>(c.reveal?2.4:c.limit)||dist(c.from,p)<c.gap-1||!sight(m,p,b)||
+    crew.some(v=>v.light&&facesPoint(v,b,.94)&&sight(m,v,b)&&dist(v,b)<(v.light===2?27:16)))flee()
+  else if(!c.reveal&&c.step&&c.t>1.3&&c.t<3.7&&(c.t-1.3)%.8<.48&&clearRun(m,b,p))this.watchStep([p],dt,1.12,'s')
+  return true
  }
  moveCreature(dt){
   let {s,m}=this,b=s.beast
-  this.repath-=dt;this.hunt-=dt;this.wait-=dt;this.windup-=dt;this.track-=dt;this.surgeCool-=dt
+  this.repath-=dt;this.hunt-=dt;this.wait-=dt;this.windup-=dt;this.track-=dt;this.surgeCool-=dt;this.ram-=dt
+  if(this.scene&&(s.lift>=0||b.out>0||b.stun>0||b.sleep>0||b.mode==='wire'||b.mode==='transmit'||b.mode==='hunt'))this.clearWatch()
+  b.out=Math.max(0,(b.out||0)-dt)
+  if(b.mode==='wire'){
+   const w=s.wire,dev=w&&s.items.find(o=>o.id===w.dev)
+   if(!w){b.mode='wander';return}
+   w.t+=dt
+   // Cut the room's power before it picks its way out and it is thrown back
+   // where it came from. Once a screen shows its face, the dark is no help.
+   if(!dev||!s.zones[w.room]?.on&&w.t<w.warn*.75){
+    s.wire=null;b.mode='wander';b.stun=2.5
+    if(this.wireHome){b.x=this.wireHome.x;b.z=this.wireHome.z}
+    this.wireHome=null;this.cuts=(this.cuts||0)+1;s.cut={room:w.room,t:2,n:this.cuts};this.wireCool=wireRules[s.level].gap
+    this.note('Something screams in the wiring','static');return
+   }
+   if(w.t>=w.warn)this.emerge(dev,w.room)
+   return
+  }
   if(this.hunt<=0&&this.target)this.giveUp()
   if(s.zones[roomID(m,b)]?.shock>0&&waterDepth(m,s,b)>.08){b.stun=5;b.sleep=0;this.giveUp()}
   b.stun=Math.max(0,b.stun-dt)
-  if(b.stun>0)b.surge=0
+  if(b.stun>0){b.surge=0;if(this.scene)this.clearWatch()}
   if((b.sleep-=dt)>0||b.stun>0)return
   this.tx-=dt
   if(this.tx<0&&s.lift<0){
    // Never mid-chase: the broadcast waits until the chase is over.
    if(b.mode==='hunt')this.tx=0
    else if(this.tx< -7)this.tx=90
-   else{b.mode='transmit';b.target=null;s.tv=2;return}
+   else{if(this.scene)this.endWatch();b.mode='transmit';b.target=null;s.tv=2;return}
   }
   // Shift one: the bell draws it to the lift doorway, timed to arrive just
   // before the doors close. It never crosses into the car on this shift.
   const lured=!!this.lure&&s.lift>=0
+  if(this.hush>0){
+   if(s.lift>=0||b.out>0||b.mode==='hunt')this.hush=0
+   else if((this.hush-=dt)>0)return
+  }
+  if(s.stage===2)for(const p of s.players)if(p.hide!=null&&p.hideOld&&!p.hideSeen&&dist(p,b)<2.4&&sight(m,b,p))p.hideSeen=true
   let seen=this.wait>0?null:closest(s.players.filter(p=>{
    if(p.lost||p.down||p.under||p.immune>0||inside(p)&&(s.lift<0||lured)||m.rooms[roomID(m,p)]?.kind==='booth'&&!p.light)return false
    if(p.hide!=null)return p.hideSeen&&dist(p,b)<17.2&&sight(m,b,p)
@@ -1651,6 +2116,12 @@ class Simulation{
    }
    return sight(m,b,p,!!p.light)
   }),b)
+  if(b.act==='f'&&!seen){
+   const tail=s.players.find(p=>p.id===b.watch)
+   if(tail&&canWatch(m,tail)&&dist(b,tail)<=4.1&&!facesPoint(tail,b,.32)&&sight(m,b,tail))seen=tail
+  }
+  if(s.lift<0&&!s.wire&&!b.out&&!b.surge&&b.mode!=='hunt'&&b.mode!=='transmit'&&this.wait<=0&&
+   (this.scene||s.duration-s.time>=this.watchAt)&&this.watchCrew(dt,seen))return
   // Losing sight is not losing the scent. For a moment it follows the
   // signal to where its prey really is. Hiding, the lift car and a dark
   // booth still shake it off.
@@ -1672,7 +2143,7 @@ class Simulation{
    }
    // Once it loses you it searches around the last place it saw you for
    // about twenty seconds before it gives up and wanders again.
-   b.mode='hunt';b.target=seen.id;this.hunt=20;this.peek=0;this.target=coords(seen.x,seen.z);this.lastSeen=coords(seen.x,seen.z)
+   b.mode='hunt';b.target=seen.id;this.hunt=s.stage?26:20;this.peek=0;this.target=coords(seen.x,seen.z);this.lastSeen=coords(seen.x,seen.z)
    // Give the first crew a visible, audible beat to cancel a recording
    // and escape even when they round a corner directly into the Carrier.
    if(this.windup<=0&&dist(b,seen)<1.17&&sight(m,b,seen)){
@@ -1708,6 +2179,14 @@ class Simulation{
    this.path=route(m,b,this.target);this.repath=.48
   }else if(this.hunt<=0&&!this.path.length){
    let dest=pick(m.rooms.slice(1).filter(v=>dist(v,b)>9))
+   // In its last stage it checks the crew's old hiding spots and, after the
+   // first shift, keeps coming back to the lift.
+   if(s.stage===2){
+    const roll=Math.random(),hides=s.items.filter(o=>o.type==='hide'&&s.used?.includes(o.id)&&dist(o,b)>9)
+    const near=s.level>1?m.rooms.slice(1).filter(v=>dist(v,m.lift)<16&&dist(v,b)>9):[]
+    if(roll<.35&&hides.length)dest=pick(hides)
+    else if(roll<.7&&near.length)dest=pick(near)
+   }
    if(s.adapt==='flash'){
     let q=pick(s.players.filter(v=>!v.down))
     if(q)dest=closest(m.tiles,coords(q.x+Math.sin(q.yaw)*5,q.z+Math.cos(q.yaw)*5))
@@ -1715,6 +2194,11 @@ class Simulation{
    this.path=route(m,b,dest)
   }
   if(b.mode==='hunt'&&this.windup>0){if(seen)b.yaw=Math.atan2(seen.x-b.x,seen.z-b.z);return}
+  // Out of the wiring it lunges straight at its prey instead of hunting first.
+  if(this.lunge&&b.mode==='hunt'){
+   this.lunge=false
+   if(seen&&dist(b,seen)>1.2&&dist(b,seen)<7&&clearRun(m,b,seen)){b.surge=-.3;this.surgeCool=3.4;b.yaw=Math.atan2(seen.x-b.x,seen.z-b.z);return}
+  }
   // Close in, it gathers itself for a beat, then lunges: a short burst
   // well above its chase speed that punishes standing still.
   if(b.surge<0){if(seen)b.yaw=Math.atan2(seen.x-b.x,seen.z-b.z);if((b.surge+=dt)>=0)b.surge=.62;return}
@@ -1738,6 +2222,7 @@ class Simulation{
   const close=seen&&dist(b,seen)<15
   let d=dist(dest,b),speed=s.level===1?(close?2.3:b.mode==='hunt'?2:b.mode==='investigate'?1.86:1.55):
    (close?3.25+s.level*.29:b.mode==='hunt'?2.0+s.level*.12:b.mode==='investigate'?1.85+s.level*.12:1.55+s.level*.15)+(s.lift>=0?.34:0)
+  if(s.stage===2&&!close&&b.mode!=='hunt')speed+=.25
   if(b.surge>0)speed*=1.55
   if(lured&&!seen){
    // Pace the approach to reach the doorway about three seconds before
@@ -1755,7 +2240,7 @@ class Simulation{
   let step=Math.min(d,speed*dt),dx=Math.sin(b.yaw)*step,dz=Math.cos(b.yaw)*step
   if(lured&&!inside(b)&&inside({x:b.x+dx,z:b.z+dz}))return
   let door=doorAt(m,b.x+dx,b.z+dz,.58)
-  if(door){door.damage=(door.damage||0)+dt;if(door.damage>3.4){door.open=door.broken=true;this.note('A door gave way','hit')}return}
+  if(door){door.damage=(door.damage||0)+dt;if(door.damage>(this.ram>0?2:3.4)){door.open=door.broken=true;this.note('A door gave way','hit')}return}
   walk(m,b,dx,dz,true)
  }
 }
@@ -2111,9 +2596,62 @@ function bake(m){
  }
  let tex=new T.DataTexture(data,N,N);tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;return tex
 }
+const maskPrint=`// Coordinates in the unbent face, shared by the rig and the tube image.
+// The slack mouth hangs a little lower on one side. Lids, stains and teeth
+// stay in the skin as the jaw pulls the bottom of the face down.
+vec3 maskPrint(vec2 p,vec3 skin,float dirt,float openJaw){
+ float x=p.x,y=p.y,k=sign(x),a=abs(x);
+ float grit=dirt-.5;
+ float socketX=a-.057;
+ float socketY=y-.168+.005*k-.055*socketX;
+ float socket=length(vec2(socketX/.046,socketY/.044));
+ float cheek=length(vec2((a-.078)/.038,(y-.112)/.048));
+ float temple=smoothstep(.094,.145,a)+.25*smoothstep(.26,.341,y);
+ skin*=1.-.81*temple;
+ skin*=.72+.24*smoothstep(.01,.22,y)+.18*exp(-cheek*cheek)+.21*grit;
+ float blot=sin(x*41.+3.*sin(y*27.))*sin(y*33.-x*13.+1.7);
+ skin*=.8+.2*blot-.12*smoothstep(.06,.12,a)*smoothstep(.2,.05,y);
+ // Shallow brow shadow and the stain left by the edge of a socket.
+ skin*=.28+.72*smoothstep(.84,1.72,socket+.22*grit);
+ skin*=.69+.31*smoothstep(.003,.022,abs(a-.019)-max(0.,.129-y)*.14);
+ float nostril=length(vec2((a-.012)/.007,(y-.099+.28*(a-.012))/.0045));
+ skin*=.04+.96*smoothstep(.56,1.48,nostril);
+ vec3 dried=vec3(.22,.037,.018)*(.24+skin.r);
+ float track=a-.055+.009*sin(y*35.+k)+.004*sin(y*86.)+.003*grit;
+ float tear=(1.-smoothstep(.003,.009+.006*abs(grit),abs(track)))*smoothstep(-.02+k*.045,.117,y);
+ tear+=.63*(1.-smoothstep(.001,.005,abs(track-.014)))*smoothstep(.062,.12,y);
+ skin=mix(skin,dried,clamp(tear,0.,1.)*(1.-smoothstep(.126,.148,y)));
+ // The sockets swallow most of the eyeball. Leave a broken, wet crescent.
+ vec2 eye=vec2(socketX,socketY+.0015*k);
+ float r=length(eye);
+ vec3 hole=vec3(.0016,.0014,.001);
+ float ring=(1.-smoothstep(.001,.0048,abs(r-.015)))*(.44+.38*smoothstep(-.014,.012,-eye.y));
+ hole+=(skin+vec3(.044,.043,.038))*ring*.5;
+ hole+=vec3(.31,.29,.24)*(1.-smoothstep(.0007,.0039,length(eye-vec2(.005*k,.006))));
+ skin=mix(hole,skin,smoothstep(.78,1.28,socket+.11*grit));
+ // A slack, lipless mouth that hangs a little open, corners dragged down,
+ // with a thin ragged row of pin teeth. It is not a smile.
+ float W=.054+.004*k,u=clamp(a/W,0.,1.);
+ float top=.044-.011*u*u+.002*k*u+.002*grit;
+ float bottom=.011+.022*u*u+.002*k*u+.002*grit;
+ float edge=min(top-y,y-bottom);
+ float lip=max(a-W,-edge);
+ float stain=(1.-smoothstep(.001,.015+.006*grit,abs(lip)))*.87;
+ float chin=a-.037-.013*sin(20.*y+k)+.004*grit;
+ stain+=smoothstep(-.099,-.028,y)*(1.-smoothstep(-.03,.019,y))*(1.-smoothstep(.002,.01,abs(chin)));
+ stain+=(exp(-pow((x+.048)/.032,2.)-pow((y+.006)/.034,2.))+.7*exp(-pow(x/.045,2.)-pow((y+.05)/.022,2.)))*(.62+.38*grit);
+ skin=mix(skin,dried,clamp(stain,0.,1.));
+ float j=x*92.+.25*sin(x*55.);
+ float pin=abs(fract(j)-.5);
+ float tip=(.013+.005*sin(floor(j)*11.))*(1.-u*u)*(.8+.27*grit);
+ float h=(top-y)*(1.+openJaw);
+ float enamel=(1.-smoothstep(.22,.49,pin+.22*h/.014))*(1.-smoothstep(tip,tip+.002,h));
+ vec3 mouth=vec3(.002,.0006,.0003)+vec3(.59,.51,.37)*enamel*(.31+.22*grit)*(.36+.64*smoothstep(.003,.07,skin.r));
+ return mix(skin,mouth,1.-smoothstep(-.004,.0015,lip));
+}`
 const vars=`uniform sampler2D atlas,zone,tv,irradiance,depthTex,contacts,weather,cookie,ident,reflectors,levels;
 uniform vec2 feet[4],carrier;
-uniform float inHand,texel,disturb;
+uniform float inHand,texel,disturb,gape;
 uniform mat4 shadowMatrix;
 uniform float size,clock,signal,flash,show,torch,lit,spark,submerged,hasShadow,monitor,reach,spill,adapt,waterline,tideline,stir;
 uniform vec2 stirAt;
@@ -2140,6 +2678,12 @@ void main(){
  if(waterline<texture2D(levels,(ink.xy+0.5)/size).a+.014){gl_Position=vec4(2.,2.,2.,1.);return;}
  #endif
  #ifdef CARRIER
+ if(ink.a>.94){
+  bounds=vec4(position,1.);
+  // Only the mandible drops. Keep the hinge and base of the skull seated.
+  float pull=(1.-smoothstep(-.036,.057,position.y-.13*abs(position.x)))*smoothstep(-.018,.105,position.z);
+  pos+=(modelMatrix*vec4(0.,-.115,-.051,0.)).xyz*pull*gape;
+ }
  // Interference up close: for a frame or two, bands of the body tear
  // sideways across the view, like a picture losing horizontal hold.
  float near=1.-smoothstep(2.5,7.5,distance(pos,cameraPosition));
@@ -2150,6 +2694,9 @@ void main(){
  gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);
 }`
 const fs=vars+`
+#ifdef CARRIER
+${maskPrint}
+#endif
 float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.005838))));}
 
 const vec3 red=vec3(1.37,.058,.016),blue=vec3(.15,1.02,.93);
@@ -2320,10 +2867,23 @@ void main(){
  vec3 rim=vec3(1.,.065,.015)*(.20*pow(sideLight,4.)+eclipse*(.19+.31*sideLight));
  rim+=vec3(.105,.51,.48)*edge*edge*(eclipse+.12)*.44;
  float power=(.52+.37*live+.19*min(1.,f))*(.91+disturb*.09*sin(clock*22.));
- col=shade.rgb*glancing+.003+rim*power;
+ // The ends of thin wire and limbs still need a rim when subpixel at range.
+ col=shade.rgb*glancing+.003+rim*power*(1.12+1.1*smoothstep(3.,12.,d));
  col*=mix(1.,sparking,disturb*.61);
  col+=vec3(.88,.09,.027)*burst*step(.8,trace)*(.055+.12*loss);
- if(shade.a>.86)col=vec3(2.6,.69,.088)*(1.+disturb*.16*sin(29.*clock));
+ // Only the stretched skin, dried stains and pins reflect the lamp fully.
+ if(shade.a>.55){
+  float pores=texture2D(weather,st*41.).r;
+  float chalk=.58+.42*pores;
+  float key=.073+.085*live+.48*f/(.58+f);
+  col=shade.rgb*key*chalk+rim*power*.24;
+  if(shade.a>.94){
+   vec3 baseSkin=shade.rgb*key*(.56+.44*max(0.,dot(N,normalize(vec3(-.42,.66,.5)-ray))))+rim*power*.1;
+   vec3 face=maskPrint(bounds.xy,baseSkin,pores,gape);
+   float seam=.048+.017*sin(bounds.y*29.)+.009*pores;
+   col=mix(col*.3,face,smoothstep(seam-.03,seam+.045,bounds.z));
+  }
+ }
  #elif defined(FLOOD)
  // Let actual treads and terraces occlude the water by depth. The tile's
  // nominal level can sit well above the sunken studio or pump-room floor.
@@ -2517,7 +3077,7 @@ void main(){
   vec3 mist=(blue*density.r+red*density.g)*(.085+.14*height);
   float fog=1.-exp(-.026*d-.0046*d*d);
   #ifdef CARRIER
-  fog*=.65;
+  fog*=.46;
   #endif
   col=mix(col,vec3(.0012,.0034,.004)*(1.+1.7*adapt)+mist*live*1.1,fog);
   if(torch>.0){
@@ -2539,6 +3099,9 @@ void main(){
    }
    shaft*=march/6.;
    float veil=pow(max(0.,facing),26.)*min(d*.0032,.019);
+   #ifdef CARRIER
+   shaft*=.64;
+   #endif
    col+=vec3(.98,.93,.79)*(shaft*.062+veil)*sqrt(torch);
   }
  }
@@ -4090,7 +4653,7 @@ function glide(mob,p,dt){
 // simulation decides where it goes and what it sees.
 function carrier(scene,mat){
  const mob=new T.Group(),rig=new T.Group(),r=rnd(1243)
- const bone=0x433b36,pitch=0x0d1010,cord=0x352c25,element=0x6b6151,ember=0xff7228
+ const bone=0x433b36,pitch=0x0d1010,cord=0x352c25,element=0x6b6151,scab=0x3a0d08,stain=0x57180e,skin=0x857b64
  const thighs=[],shins=[],uppers=[],fores=[],hands=[],hangs=[],aerials=[]
  scene.add(mob);mob.add(rig)
  const joint=(parent,x,y,z,build)=>{const g=new T.Group(),b=new Batch();g.position.set(x,y,z);parent.add(g);build(b);b.finish(mat,g);return g}
@@ -4106,7 +4669,12 @@ function carrier(scene,mat){
   // A waist thinner than the neck.
   propSphere(b,0,.25,-.06,.07,.17,.055,pitch,'rust')
   propWire(b,[[-.27,.71,.02],[-.13,.77,-.04],[0,.75,-.06],[.13,.77,-.04],[.27,.71,.02]],.022,bone,.04,10)
+  // The shoulder yoke feeds the same twisted bundle as the exposed spine.
+  propSphere(b,0,.744,-.067,.084,.055,.068,iron,'rust',.09)
   for(const k of [-1,1]){
+   propWire(b,[[k*.25,.707,.02],[k*.16,.747,-.014],[k*.092,.785,-.035],[k*.031,.78,-.052]],.015,cord,.09,8)
+   propWire(b,[[k*.18,.63,-.113],[k*.135,.726,-.122],[k*.053,.767,-.102],[0,.771,-.074]],.014,bone,.06,8)
+   propWire(b,[[k*.018,.62,.074],[k*.055,.693,.056],[k*.065,.74,.008],[k*.028,.764,-.031]],.009,iron,.12,7)
    propSphere(b,k*.11,.6,-.155,.075,.11,.025,pitch,'rust',0,0,0,k*.2)
    propSphere(b,k*.27,.71,.01,.065,.06,.06,black,'rust',.08)
    propWire(b,[[k*.2,.7,.02],[k*.13,.42,.09],[k*.06,.18,.06],[k*.11,0,.04]],.012,cord,.05,9)
@@ -4122,44 +4690,96 @@ function carrier(scene,mat){
    for(const k of [-1,1])propWire(b,[[0,y+.03,-.1],[k*w*.85,y+.015,-.08],[k*w,y,.03],[k*w*.65,y-.04,.1],[k*.025,y-.03,.105]],.013-n*.001,n%2?cord:bone,.039,8)
   }
   b.line(0,.11,.11,0,-.11,.102,.017,black,0,.6)
+  propWire(b,[[-.045,.09,.108],[-.05,.03,.116],[-.028,-.055,.11],[-.035,-.14,.084]],.009,scab,.68,7)
   for(const k of [-1,1])propWire(b,[[k*.15,-.01,.05],[k*.27,-.09,.13],[k*.25,-.26,.16]],.007,iron,.15,6)
  })
- // A neck of bundled cable that can pay out, so the head can be thrown at you.
- const neck=joint(torso,0,.74,-.06,b=>{
-  b.line(0,0,0,0,.19,0,.03,black,.03,.75)
-  for(let i=0;i<3;i++){const a=i*2.1;propWire(b,[[Math.cos(a)*.03,0,Math.sin(a)*.03],[Math.cos(a+1.4)*.034,.07,Math.sin(a+1.4)*.034],[Math.cos(a+2.8)*.03,.14,Math.sin(a+2.8)*.03],[0,.19,.01]],.007,i?iron:cord,.1,8)}
-  for(let i=0;i<4;i++)b.tube(0,.03+i*.045,0,.036,.012,i%2?black:bone)
- })
- neck.rotation.x=.75
- const head=joint(torso,0,.88,.08,b=>{
-  propSphere(b,0,.13,.02,.115,.14,.125,pitch,'rust')
-  // Pins for teeth along the upper rim, and a carrier glow in the throat
-  // that only shows when the jaw drops.
-  for(let i=0;i<7;i++){const x=(i-3)*.015;b.line(x,.035,.118-Math.abs(x)*.5,x*1.05,-.005,.122-Math.abs(x)*.5,.0045,iron,.2,.35)}
-  b.box(0,0,.085,.07,.03,.05,ember,'solid',.99)
-  // Wrapped in loose turns of signal wire, more on one side than the other.
-  for(let i=0;i<12;i++){
-   const y=.05+i*.014
-   propWire(b,[[-.085,y+.06,-.06],[-.135,y+.065,.04],[-.09,y,.11],[.02,y,.135],[.115,y+.02,.085],[.075,y-.05,-.04]],.011,i%3?0x1d1b19:0x514340,.05,9)
+ // Short articulated sections let the cables bend behind the skull instead
+ // of taking a straight line through the jaw when the head rolls sideways.
+ function vertebra(b){
+  b.line(0,0,0,0,.1,0,.034,pitch,.04,.9)
+  for(let i=0;i<6;i++){
+   const a=i*PI/3,x=Math.cos(a),z=Math.sin(a)
+   propWire(b,[[.031*x,0,.031*z],[.036*x-.01*z,.045,.036*z+.01*x],[.03*x,.1,.03*z]],i%2?.006:.009,i===2?scab:i%2?cord:iron,.1,4)
   }
-  b.box(0,.15,.137,.15,.035,.02,0x080606,'solid',0,0,0,.27)
+  b.tube(0,.025,0,.042,.011,iron)
+  b.tube(0,.075,0,.039,.006,bone)
+  propSphere(b,0,.099,0,.038,.023,.038,black)
+ }
+ const neck=joint(torso,0,.746,-.064,vertebra)
+ const head=joint(torso,0,.88,.08,b=>{
+  // Skull sections from crown to chin: height, half-width, nape and face.
+  // The cranium ends above the jaw angle. Below it only the chin projects.
+  const rings=[
+   [.307,0,-.026,-.026],[.304,.061,-.083,.048],[.291,.096,-.117,.086],
+   [.267,.117,-.14,.111],[.239,.129,-.154,.128],[.22,.132,-.16,.14],
+   [.207,.132,-.161,.141],[.188,.125,-.159,.14],[.168,.122,-.155,.138],
+   [.149,.124,-.148,.14],[.128,.132,-.133,.145],[.112,.135,-.111,.149],
+   [.099,.13,-.09,.146],[.087,.125,-.069,.14],[.073,.12,-.046,.134],
+   [.058,.115,-.027,.133],[.044,.111,-.02,.14],[.028,.109,-.018,.135],
+   [.008,.104,-.012,.129],[-.009,.097,-.006,.126],[-.024,.088,.008,.126],
+   [-.038,.078,.026,.137],[-.056,.064,.053,.14],[-.071,.047,.085,.132],
+   [-.077,.028,.097,.122],[-.078,0,.109,.109]]
+  const sides=48,skull=new T.SphereGeometry(1,sides,rings.length-1),pts=skull.attributes.position
+  const bump=(x,y)=>Math.exp(-x*x-y*y)
+  for(let i=0;i<pts.count;i++){
+   const [y,width,back,front]=rings[Math.floor(i/(sides+1))]
+   const theta=(i%(sides+1))*2*PI/sides,w=Math.sin(theta)
+   // Starved: the face narrows below the cheekbones into a long jaw.
+   const x=-Math.cos(theta)*width*(y<.12?.85+.15*clamp((y+.078)/.198,0,1):1),a=Math.abs(x),k=Math.sign(x)
+   // Flatten the temples and give the face two distinct cheek planes.
+   const depth=w*(1+.31*(1-w*w))
+   let z=(front+back+(front-back)*depth)*.5
+   if(w>0&&width){
+    const orbit=bump((a-.057)/.039,(y-.168+.005*k)/.039)
+    const brow=bump((a-.057)/.054,(y-.213+.1*a)/.021)
+    const cheek=bump((a-.084)/.041,(y-.112)/.028)
+    const bridge=bump(x/.019,(y-.14)/.061),tip=bump(x/.025,(y-.108)/.019)
+    const hollow=bump((a-.069)/.026,(y-.061)/.045)
+    const lips=bump(x/.055,(y-.03)/.026)
+    z+=clamp(w*2.5,0,1)*(-.047*orbit+.019*brow+.021*cheek+.021*bridge+.018*tip-.036*hollow+.006*lips)
+   }
+   pts.setXYZ(i,x,y,z)
+  }
+  skull.computeVertexNormals();b.shape(skull,0,0,0,1,1,1,skin,'rust',.96)
+  // Dark occipital socket, recessed receiver plates and the jaw hinges.
+  propSphere(b,0,.074,-.066,.087,.064,.072,pitch,'rust',.08)
+  propSphere(b,0,.048,-.078,.064,.047,.058,iron,'rust',.09)
+  for(const k of [-1,1]){
+   propSphere(b,k*.12,.157,-.029,.026,.077,.058,black,'rust',.08,0,0,k*.07)
+   for(const [x,r,h,c] of [[.128,.045,.028,0x776a58],[.143,.035,.012,pitch],[.15,.019,.009,0x978366],[.156,.011,.005,black]])
+    b.tube(k*x,.163,-.027,r,h,c,0,0,PI/2,c===pitch||c===black?.09:.6,1,12)
+   propWire(b,[[k*.125,.221,.03],[k*.15,.201,.016],[k*.157,.175,-.019],[k*.153,.152,-.028]],.005,iron,.15,6)
+   propWire(b,[[k*.145,.158,-.028],[k*.13,.112,-.052],[k*.092,.075,-.092],[k*.042,.046,-.09]],.009,cord,.11,8)
+   propWire(b,[[k*.119,.187,.058],[k*.129,.13,.049],[k*.118,.087,.056],[k*.099,.069,.103]],.005,iron,.13,8)
+   propWire(b,[[k*.125,.123,.01],[k*.121,.079,.004],[k*.103,.025,.023],[k*.084,.005,.054]],.008,cord,.08,7)
+   b.tube(k*.117,.075,.008,.017,.014,bone,0,0,PI/2,.14)
+   for(let j=0;j<3;j++){
+    let x=k*(.102+j*.008),y=.077+j*.013
+    b.line(x,y,.112-j*.004,x+k*.01,y-.009,.106-j*.004,.0028,iron,.15)
+   }
+  }
+  for(let i=0;i<6;i++){
+   const y=.124+i*.023,z=-.17+.005*Math.abs(3-i)
+   propWire(b,[[-.126,y,.009],[-.12,y+.013,-.082],[-.071,y+.004,z+.02],[.021,y,z],[.096,y-.014,z+.044],[.124,y-.02,-.022]],.006,i%3?cord:iron,.1,10)
+  }
+  for(let i=0;i<3;i++)propWire(b,[[-.126,.205+i*.016,.028],[-.086,.254+i*.014,.091],[.033,.247+i*.014,.129],[.124,.214+i*.014,.035]],.004,cord,.08,9)
  })
  head.rotation.order='YXZ';head.rotation.set(.2,0,.35);head.name='carrier-head'
- const slit=joint(head,0,.15,.147,b=>{for(let i=0;i<6;i++)b.box(-.052+i*.021,-.014+.0058*i,0,.019,.008+.003*(i%3),.012,ember,'solid',.99)})
  const jaw=joint(head,0,.035,-.02,b=>{
-  propSphere(b,0,-.035,.09,.07,.04,.075,black,'rust')
-  for(let i=0;i<7;i++){const x=(i-3)*.014;b.line(x,-.03,.14-Math.abs(x)*.5,x*1.05,0,.142-Math.abs(x)*.5,.0045,iron,.2,.35)}
-  propWire(b,[[-.06,-.03,.05],[-.04,-.09,.08],[.02,-.13,.06],[.05,-.2,.03]],.005,black,.15,6)
+  // The outer chin belongs to the face mesh. Keep the inner gum behind it.
+  propSphere(b,0,-.025,.103,.05,.014,.018,scab,'rust',.68)
+  for(let i=0;i<7;i++){const x=(i-3)*.014;b.line(x,-.03,.15-Math.abs(x)*.5,x*1.05,.012-.006*(i%3),.142-Math.abs(x)*.5,.0045,0xb8a885,.62,.35)}
+  propWire(b,[[.021,-.023,.128],[.019,-.05,.133],[.017,-.071,.12],[.01,-.067,.089]],.004,stain,.68,7)
  })
  // Wet black wire that slithers out over the teeth when the jaw comes open.
  const tongue=joint(head,0,0,.07,b=>{
   for(let i=0;i<5;i++){
    const x=(i-2)*.012,s=i%2?1:-1,len=.2+r()*.16
    propWire(b,[[x,0,0],[x+s*.02,-.02,len*.3],[x-s*.03,-.05,len*.62],[x+s*.025,-.1,len]],.0055,i===2?cord:black,.12,10)
-   b.box(x+s*.025,-.1,len,.008,.008,.012,ember,'solid',.99)
+   b.box(x+s*.025,-.1,len,.008,.008,.012,stain,'solid',.68)
   }
  })
- tongue.scale.set(1,1,.05)
+ tongue.scale.set(1,.15,.05)
  for(const k of [-1,1])aerials.push(joint(head,0,.2,-.01,b=>{
   // One half of a fishbone television aerial, driven through the skull.
   const L=k>0?.74:.6,tilt=.1
@@ -4176,7 +4796,9 @@ function carrier(scene,mat){
   }
   for(let j=0;j<(k>0?3:2);j++){
    const x=k*(.25+.16*j+r()*.08),y=x*tilt
-   propWire(b,[[x,y,-.02],[x+k*.03,y-.18-r()*.1,.03],[x-k*.02,y-.38-r()*.25,0]],.006,black,.15,8)
+   const drop=.18+r()*.1,tail=.38+r()*.25
+   if(!j)propWire(b,[[x,y,-.02],[x-k*.018,y-.12,-.127],[k*.169,-.091,-.098],[k*.142,-.05,-.045]],.006,cord,.14,9)
+   else propWire(b,[[x,y,-.02],[x+k*.03,y-drop,-.105],[x-k*.02,y-tail,-.138]],.006,black,.15,8)
   }
   for(let i=0;i<4;i++){const d=.21+r()*.6,y=.05+r()*.25;b.line(k*.06,-.06,-.02,k*d*.45,y,.1,.011,black,.15,.7)}
  }))
@@ -4196,7 +4818,7 @@ function carrier(scene,mat){
    propSphere(b,0,-.02,.005,.032,.055,.028,black)
    for(let j=0;j<4;j++){
     const z=(j-1.5)*.022,sx=(j-1.5)*.015,a=[0,-.05,.005+z*.5],m=[k*.006+sx*.4,-.21,.01+z*1.4],tip=[-k*.02+sx,-.36+Math.abs(j-1.5)*.03,.055+z*1.9]
-    b.line(...a,...m,.011,bone,.06,.75);b.line(...m,...tip,.008,iron,.12,.3)
+    b.line(...a,...m,.011,bone,.06,.75);b.line(...m,...tip,.008,j%3?stain:iron,j%3?.68:.12,.3)
    }
    b.line(0,-.04,.02,-k*.02,-.14,.07,.009,bone,.06,.7);b.line(-k*.02,-.14,.07,-k*.03,-.22,.1,.007,iron,.12,.3)
   })
@@ -4219,32 +4841,140 @@ function carrier(scene,mat){
  }
  const ease=(v,to,rate,dt)=>v+(to-v)*(1-Math.exp(-dt*rate)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
  const elbow=[0,0],elbowAt=[0,0],claw=[0,0],clawAt=[0,0]
- let travel=0,pace=0,fold=0,held=0,sway=0,stoop=0,reach=0,mouth=0,wake=1,notice=0,mode='',body=null
+ let travel=0,pace=0,fold=0,held=0,sway=0,stoop=0,reach=0,mouth=0,notice=0,mode='',body=null
  let stretch=1,roll=0,breath=0,nextSnap=0,aim=[.2,0,.35],look=[.2,0,.35]
+ let lastAct='',actTime=0,still=false,lock=0,crack=0,turn=0
+ const up=new V(0,1,0),span=new V(),anchor=new V(),facing=new T.Quaternion(),inv=new T.Quaternion()
+ const middle=joint(torso,0,0,0,vertebra),upperNeck=joint(torso,0,0,0,vertebra)
+ const socket=new V(),back=new V(),offset=new V()
+ const sinews=[-1,1].map(k=>joint(torso,k*.123,.752,-.028,b=>{
+  propWire(b,[[0,0,0],[k*.009,.038,-.014],[k*.008,.074,-.008],[0,.1,0]],.009,cord,.08,6)
+  propWire(b,[[k*.016,0,.004],[k*.019,.048,-.018],[0,.1,.001]],.004,iron,.14,5)
+ }))
+ function link(part,end){
+  span.subVectors(end,part.position)
+  part.scale.y=Math.max(.001,span.length()/.1)
+  part.quaternion.setFromUnitVectors(up,span.normalize())
+ }
+ // Track the base of the cranium, including the inverted bolt, left and
+ // right bends, and the changing scale during the climb out of a CRT.
+ function nape(){return offset.set(0,.067,-.072).multiplyScalar(head.scale.x).applyQuaternion(head.quaternion)}
+ function bridge(){
+  socket.copy(head.position).add(nape())
+  back.set(0,-.038,-.088).multiplyScalar(head.scale.x).applyQuaternion(head.quaternion)
+  middle.position.lerpVectors(neck.position,socket,.32).addScaledVector(back,.18)
+  middle.position.y+=.034
+  upperNeck.position.lerpVectors(neck.position,socket,.81).addScaledVector(back,.66)
+  link(neck,middle.position);link(middle,upperNeck.position);link(upperNeck,socket)
+  for(let i=0;i<2;i++){
+   offset.set(i?.092:-.092,.086,-.046).multiplyScalar(head.scale.x).applyQuaternion(head.quaternion)
+   link(sinews[i],offset.add(head.position))
+  }
+ }
+ function watchPose(p,peek){
+  const side=Math.sign(p.lean||1),low=peek&&p.low,snap=p.act==='n'
+  const amount=p.act==='w'?1-clamp(actTime/1.05,0,1):1
+  const angle=peek?-(low?1.82:1.51)*side*amount*(snap?0:1):p.act==='s'?.65:-.36
+  rig.position.y=low?-.72:0
+  torso.rotation.set(0,0,0)
+  const y=low?.65:Math.min(peek?2.23:2.43,(mob.room??4)-(peek?.65:.31))
+  const extension=peek?(p.lean||.94)*amount:0
+  head.rotation.set(low?-.13:.09,0,angle)
+  // Counter-rotate the attachment so the sockets hover on the same spot.
+  head.position.set(extension+.15*Math.sin(angle),y-1.42-rig.position.y-.15*Math.cos(angle),peek?.04:.161)
+  bridge()
+  for(let i=0;i<2;i++){
+   const k=i?1:-1,hand=peek&&k===side
+   thighs[i].rotation.x=low?-.99:0;shins[i].rotation.x=low?2.04:0
+   uppers[i].rotation.set(0,0,k*(hand?(low?1.79:2.5)*amount:.06))
+   fores[i].rotation.set(0,0,hand?-k*(low?1.95:2.54)*amount:0)
+   hands[i].rotation.x=hand?-.46:0
+   hangs[i].rotation.set(0,0,0);aerials[i].rotation.set(0,0,0)
+  }
+ }
+ // Solve two hinged links in the sagittal plane for each planted foot.
+ // Fold the heels under the spine and lead with the opposite elbow.
+ function skitter(w){
+  const hips=.74+.075*Math.cos(w*2),tilt=1.31+.085*Math.sin(w*2)
+  rig.position.y=hips-1.42;torso.rotation.set(tilt,.05*Math.sin(w),.05*Math.cos(w))
+  head.rotation.set(-tilt+.13,0,-2.81);head.position.set(0,1.1,.42);bridge()
+  for(let i=0;i<2;i++){
+   const k=i?1:-1,phase=w+i*PI
+   let z=.44*Math.sin(phase)-.11,h=hips-.07-.19*Math.max(0,-Math.cos(phase))
+   let bend=Math.acos(Math.min(1,Math.hypot(h,z)/1.38))
+   thighs[i].rotation.x=-Math.atan2(z,h)-bend;shins[i].rotation.x=bend*2
+   z=.21+.49*Math.sin(phase+2.92);h=hips+.7*Math.cos(tilt)-.25-.14*Math.max(0,-Math.cos(phase+2.92))
+   bend=Math.acos(Math.min(1,Math.hypot(h,z)/1.18))
+   uppers[i].rotation.set(bend-Math.atan2(z,h)-tilt,0,.17*k)
+   fores[i].rotation.set(-2*bend,0,0);hands[i].rotation.x=bend+Math.atan2(z,h)-.55
+   hangs[i].rotation.set(-tilt-.48,0,.08*k);aerials[i].rotation.z=.08*k*Math.cos(phase)
+  }
+ }
  // Set by the view each frame: free height overhead (room), who it hunts
  // (prey) and how far the viewer is (near). Read back: sound cues (events).
+ mob.gape=()=>clamp((jaw.rotation.x-.07)/1.2,0,1)
  mob.events=[]
  const cue=e=>{if(mob.events.length<6)mob.events.push(e)}
  mob.sync=(p,dt,t,agitate=1)=>{
   const d=Math.hypot(p.x-mob.position.x,p.z-mob.position.z),jump=d>3||dt>.1,was={x:mob.position.x,z:mob.position.z}
   glide(mob,p,dt)
-  mob.scale.y=1
+  mob.scale.set(1,1,1);head.scale.setScalar(.91)
   const tx=p.mode==='transmit',hunt=p.mode==='hunt',sleep=p.mode==='dormant'||p.sleep>0,stun=p.stun>0,prey=hunt&&!stun?mob.prey:null
   const gather=hunt&&p.surge<0,strike=hunt&&p.surge>0
+  const act=!(hunt||sleep||stun||tx||p.out>0)&&p.act||'',peek=act==='p'||act==='n'||act==='w'
+  const freeze=peek||(act==='s'||act==='f')&&d<.002,bolt=act==='r'||act==='b'
+  if(lastAct!==act||jump){
+   actTime=0;lastAct=act;still=false;held=crack=lock=turn=0
+   for(const arm of fores)arm.rotation.z=0
+  }else actTime+=dt
   // Speed comes from how far it actually moved, so the stride matches its pace
   // on a guest's screen too. One footfall every 1.54 m, like its footsteps.
   const v=dt>0&&!jump?Math.min(7,Math.hypot(mob.position.x-was.x,mob.position.z-was.z)/dt):0
-  pace=ease(pace,v,5,dt);travel+=pace*dt
+  pace=v<.005?0:ease(pace,v,10,dt);travel+=v*dt
   // The body turns slowly when it stands still, so a look round a room is
   // done with the head alone, further than a neck should turn.
-  if(body==null||jump)body=p.yaw
+  if(body==null||jump||freeze||bolt||act==='v')body=p.yaw
   body+=wrap(p.yaw-body)*(1-Math.exp(-dt*(pace>.3||hunt?12:1.4)))
   mob.rotation.y=body
   if(hunt&&mode!=='hunt'&&dt>0){notice=.85;held=0;cue('snap')}
   mode=p.mode;notice=Math.max(0,notice-dt)
+  if(freeze||bolt){
+   if(freeze)watchPose(p,peek)
+   else skitter(travel*2*PI/2.72)
+   mouth=bolt?.75:act==='n'?.85:act==='s'?.33:.07;jaw.rotation.x=mouth;jaw.position.set(0,.035,-.02)
+   cage.scale.set(1,1,1);tongue.scale.set(1,.15,.05)
+   return
+  }
+  // Pulled out of a machine: limbs first, head last and upside down.
+  if(p.out>0){
+   const k=clamp(1-p.out,0,1),e=k*k*(3-2*k)
+   mob.position.x-=Math.sin(p.yaw)*(1-e)*.8;mob.position.z-=Math.cos(p.yaw)*(1-e)*.8
+   mob.scale.x=mob.scale.z=.45+.55*e
+   rig.position.y=.38*(1-e)
+   torso.rotation.set(1.45-.85*e,.2*Math.sin(t*9),.12*Math.sin(t*37)*agitate)
+   for(let i=0;i<2;i++){
+    const s=i?1:-1
+    uppers[i].rotation.set(-1.75+.5*e+.15*Math.sin(t*21+i),0,s*(.65-.4*e))
+    fores[i].rotation.set(-.15-.3*e,0,0);hands[i].rotation.x=-.8+.35*Math.sin(t*33+i*2)
+    thighs[i].rotation.x=-1.25*(1-e);shins[i].rotation.x=1.9*(1-e)
+   }
+   head.scale.setScalar(.91*Math.max(.02,(k-.5)/.5))
+   head.rotation.set(-.35,0,PI*.96+.1*Math.sin(t*29))
+   stretch=.5+1.3*e;head.position.set(0,.74+.14*stretch,-.05+.13*stretch);bridge()
+   mouth=1.25;jaw.rotation.x=1.25;jaw.position.set(0,-.02,.01);tongue.scale.set(1,1,.9)
+   cage.scale.set(1.12,1.05,1.2)
+   held=0;fold=0;roll=PI*.96
+   return
+  }
   const gaze=prey?Math.hypot(prey.x-p.x,prey.z-p.z):99,close=clamp((5.5-Math.min(gaze,mob.near??99))/3.5,0,1)
   reach=ease(reach,prey&&gaze<2.7&&!notice||strike?1:0,8,dt)
   stoop=ease(stoop,clamp((2.92-(mob.room??9))/.42,0,1),5,dt)
+  // A pause is a held pose. Let a deliberate doorway turn, shock or
+  // transmission take over immediately, even if the feet haven't moved.
+  const idle=!act&&!hunt&&!stun&&!sleep&&!tx&&fold<=.05&&v<.005&&Math.abs(wrap(p.yaw-body))<.01
+  if(idle&&still)return
+  still=idle
+  if(!agitate||idle)held=crack=0
   // Now and then the pose holds for a beat while the body keeps gliding,
   // like a frame dropped from a worn tape. Getting up from a stun is all
   // dropped frames, and so is closing in on someone.
@@ -4252,12 +4982,12 @@ function carrier(scene,mat){
   const rising=!stun&&fold>.05
   if(dt>0&&agitate>0&&!tx&&!gather&&!strike&&reach<.2&&!notice&&Math.random()<dt*(rising?2.6:.18+.5*close))held=(rising?.08:.1)+Math.random()*.2
   fold=ease(fold,stun?1:0,stun?9:2.2,dt)
-  const gait=Math.min(1,pace/1.1),phase=travel/3.08*2*PI,w=phase+.32*Math.sin(2*phase)
+  const gait=Math.min(1,pace/1.1),phase=travel/3.08*2*PI*(act==='v'?-1:1),w=phase+.32*Math.sin(2*phase)
   const knee=.22*stoop+(gather?.25:0),bend=fold*.95+knee,n=notice>0?1:0
   rig.position.y=-1.34*(1-Math.cos(bend))-.06*gait*Math.sin(w)**2
   for(let i=0;i<2;i++){
-   const s=Math.sin(w+i*PI),lift=Math.max(0,Math.cos(w+i*PI)),drag=i?1:.6
-   thighs[i].rotation.x=-s*.56*gait*drag-bend
+   const stride=i?w+PI:w-.76*Math.sin(w),s=Math.sin(stride),lift=Math.max(0,Math.cos(stride)),drag=i?1:.69
+   thighs[i].rotation.x=-s*.68*gait*drag-bend
    shins[i].rotation.x=lift*1.1*gait*drag+bend*2
   }
   const gate=agitate*Math.pow(Math.max(0,Math.sin(t*5.7)+Math.sin(t*2.2)*.4),6)*.118
@@ -4273,10 +5003,8 @@ function carrier(scene,mat){
   cage.scale.set(1+heave,1+heave*.45,1+heave*1.3)
   // The neck pays out to throw the head at its prey, and coils before it does.
   stretch=ease(stretch,strike?3.1:gather?.72:1+.9*reach,strike?22:9,dt)
-  neck.scale.y=stretch
-  head.position.set(0,.74+.14*stretch,-.05+.13*stretch)
   // The head holds an odd angle, then snaps to another, more often near you.
-  if(t>=nextSnap){
+  if(!act&&t>=nextSnap){
    nextSnap=t+(.55+Math.random()*1.9)*(1-.6*close)
    const wild=Math.random()<(.25+.35*close)*agitate
    aim=[(Math.random()-.35)*.55,(Math.random()-.5)*(wild?2.2:.9),(Math.random()<.5?-1:1)*(wild?1.2:.15+Math.random()*.45)]
@@ -4295,18 +5023,31 @@ function carrier(scene,mat){
    az=n?(aim[2]<0?-1.05:1.05):roll+.22*Math.sign(aim[2]||1)*(1-roll/PI)
    snap=n?60:agitate?16:8
   }else roll=ease(roll,0,3,dt)
+  if(act==='f'||act==='s'||act==='v'){ay=0;ax=-torso.rotation.x+.06;az=act==='s'?.65:-.36}
+  // Clocked from shift time so the occasional backwards glance agrees
+  // across machines. A real target immediately overrides it.
+  const patrol=!act&&!sleep&&!stun&&!hunt&&!tx&&v>.4
+  turn=ease(turn,patrol&&(mob.clock||0)%23>21.45?PI:0,agitate?14:7,dt)
+  if(patrol&&turn>.02){ay=turn;az=.25;ax=-.14}
   if(sleep||stun){ax=.85;ay*=.3}
   if(tx){ax=-.95;ay=0;az=Math.sin(t*25)*.25*agitate}
   ax-=.5*stoop;az*=1-.8*stoop
   look=[ease(look[0],ax,snap,dt),ease(look[1],ay,snap,dt),ease(look[2],az,prey&&!n?8:snap,dt)]
   const tremor=agitate*(hunt?.05+.05*close:.02)*Math.sin(t*53)
   head.rotation.set(look[0]+tremor,look[1]+impulse*.19,look[2]+tremor*.6+impulse*.18)
-  // Asleep its face is dark. Waking, the slit stutters on. Spotting someone,
-  // it flares. Stunned, it cuts in and out.
-  wake=ease(wake,sleep?0:1,sleep?3:1.1,dt)
-  const cut=agitate>0&&Math.random()<(stun?.35:hunt?.06+.1*close:.02)
-  slit.visible=!cut&&(wake>.92||Math.random()<wake*.6)
-  slit.scale.y=ease(slit.scale.y,n||gather?2.4:strike?1.8:hunt?1.45:1,20,dt)
+  // A turn pivots at the nape, not the chin. The jaw remains free to drop.
+  head.position.set(0,.768+.155*stretch,-.06+.142*stretch).sub(nape())
+  // Hold a world-space transform while the shoulders walk on. Only the
+  // cable stretches. Release after a fraction of a stride, never in a chase.
+  if(patrol&&agitate&&(mob.clock||0)%3.7<.16&&!jump){
+   if(!lock){head.getWorldPosition(anchor);head.getWorldQuaternion(facing);lock=1}
+   else{
+    torso.worldToLocal(head.position.copy(anchor))
+    torso.getWorldQuaternion(inv)
+    head.quaternion.copy(inv.invert().multiply(facing))
+   }
+  }else lock=0
+  bridge()
   // Slack while it sleeps, chattering on a chase. Close in, the jaw comes
   // off its hinge and the wire inside it slides out.
   const chatter=hunt?agitate*(.09+.08*close)*(Math.sin(t*38)>0?1:0):0
@@ -4315,6 +5056,7 @@ function carrier(scene,mat){
   jaw.rotation.x=mouth+chatter
   jaw.position.set(0,.035-.07*unhinge,-.02+.03*unhinge)
   tongue.scale.z=ease(tongue.scale.z,.05+Math.max(0,mouth-.35)*(strike?2.1:1.3),strike?16:6,dt)
+  tongue.scale.y=Math.min(1,.1+tongue.scale.z)
   tongue.rotation.set(.18+.1*Math.sin(t*7.3),.25*Math.sin(t*4.1),.2*Math.sin(t*5.7))
   for(let i=0;i<2;i++){
    const k=i?1:-1,sw=Math.sin(w+i*PI+.8)*gait
@@ -4342,8 +5084,203 @@ function carrier(scene,mat){
   }
   sway=ease(sway,gait*(hunt?.5:.3)+(strike?.6:0),2.2,dt)
   for(let i=0;i<2;i++){hangs[i].rotation.x=sway+.06*Math.sin(t*1.7+i*2);hangs[i].rotation.z=.08*Math.sin(t*1.3+i)*(1+gait)}
+  // A short, isolated double joint. Restore the pose on the next frame.
+  if(agitate&&patrol&&crack===0&&(mob.clock||0)%8.2>8.14){crack=2;cue('snap')}
+  if(crack>0&&agitate&&patrol){fores[0].rotation.z=-1.18;if(!--crack)crack=-1}
+  if((mob.clock||0)%8.2<8.14)crack=0
  }
  return mob
+}
+// The Carrier coming through a room's wiring. A cable sags from the ceiling
+// and something bulges along it toward a machine. Every screen in the room
+// fills with snow, then one shows its face, bows outward and fingers press
+// against the glass from inside, until the glass bursts. Everything here is
+// presentation: the simulation picks the room, the machine and the timing
+// (s.wire), and the view only reads it.
+function wiringFx(scene,mat,m){
+ const group=new T.Group();scene.add(group)
+ const plane=new T.PlaneGeometry(1,1,18,18)
+ // Two hands pressing against the glass from inside, fingers splayed.
+ const fingers=`float seg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.));}
+  float fing(vec2 p,float t,float w){float d=9.;
+   for(int k=0;k<2;k++){float s=k==0?-1.:1.;vec2 base=vec2(s*.26,-.66);
+    for(int i=0;i<4;i++){float a=s*(.5-.24*float(i))+.05*sin(t*2.3+float(i)+float(k)*3.);
+     d=min(d,seg(p,base,base+(.45+.05*sin(float(i)*2.1+1.))*vec2(sin(a),cos(a))));}
+    d=min(d,length(p-base)-.1);}
+   return 1.-smoothstep(w,w+.02,d);}`
+ const screens=[]
+ for(let i=0;i<4;i++){
+  const sm=new T.ShaderMaterial({side:T.DoubleSide,
+   uniforms:{time:{value:0},mode:{value:0},bulge:{value:0},press:{value:0},seed:{value:i*7.31+1.7},alpha:{value:1}},
+   vertexShader:`uniform float bulge,press,time;varying vec2 v;${fingers}
+    void main(){v=uv;vec3 q=position;
+     q.z+=bulge*.14*max(0.,1.-dot(q.xy,q.xy)*3.4)+press*.05*fing(q.xy,time,.03);
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`,
+   fragmentShader:`uniform float time,mode,bulge,press,seed,alpha;varying vec2 v;${fingers}
+    ${maskPrint}
+    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+seed)*43758.5453);}
+    void main(){
+     float n=h(floor(v*vec2(96.,72.))+floor(time*30.)),lines=.7+.3*sin(v.y*260.+time*50.);
+     float on=mode>1.5?1.:step(.32,h(vec2(floor(time*15.),seed)));
+     vec3 c=vec3(n*lines)*on*.8;
+     if(mode>1.5){
+      vec2 u=v;
+      float tear=(h(vec2(floor(v.y*36.),floor(time*24.)))-.5)*(.03+.09*bulge);
+      u.x+=tear*step(.55,h(vec2(floor(v.y*9.),floor(time*8.))));
+      // The picture rolls, then holds still as it pushes out of the glass.
+      u.y=fract(u.y+time*.4*(1.-min(1.,bulge*1.6)));
+      // A head and shoulders, tilted too far, jaw hanging open, growing
+      // as it comes up against the glass.
+      vec2 p=u-.5;float an=.38+.06*sin(time*1.7);
+      p=mat2(cos(an),-sin(an),sin(an),cos(an))*p;p/=.62+.5*bulge;
+      vec2 q=p-vec2(0.,.07);float ang=atan(q.y,q.x);
+      float rim=1.+.05*sin(ang*9.+time*4.)+.04*sin(ang*3.-time*2.);
+      float head=1.-smoothstep(rim-.05,rim+.03,length(q/vec2(.19,.28)));
+      float neck=(1.-smoothstep(.06,.09,abs(p.x)))*step(p.y,-.12);
+      float body=smoothstep(-.29,-.36,p.y)*(1.-smoothstep(.4,.46,abs(p.x)-(p.y+.36)*.5));
+      float shape=max(head,max(neck,body));
+      vec3 glow=vec3(1.,.93,.82)*(.6+.4*n)*lines;
+      c=mix(glow,vec3(.03,0.,0.),shape);
+      vec2 facePoint=q*vec2(.75,.74)+vec2(0.,.119);
+      c=mix(c,maskPrint(facePoint,glow*.78,n,bulge),head);
+      c*=.78+.22*sin(time*55.);
+      // Fingertips go pale where they press on the glass.
+      float f=fing(v-.5,time,.028)*press,halo=fing(v-.5,time,.05)*press-f;
+      c=mix(c,vec3(.015,.005,.005),f*.95);
+      c+=vec3(1.,.84,.72)*halo*.9;
+     }
+     gl_FragColor=vec4(c*alpha,1.);
+    }`})
+  const mesh=new T.Mesh(plane,sm);mesh.visible=false;mesh.renderOrder=2;group.add(mesh);screens.push(mesh)
+ }
+ // Where each kind of machine shows a picture: local x, y, z and the size.
+ // Decks with a tube sit just in front of the bulge of the glass; the
+ // receivers and reel decks show it over their front panel.
+ const faceSpot=type=>type==='breaker'?[0,1.31,.168,.5,.74]:type==='pump'?[0,.9,.44,.52,.42]:
+  ['vhs','pa','source'].includes(type)?[-.089,1.466,.291,.66,.54]:[0,1.41,.305,.94,.64]
+ const at=(unit,type)=>{
+  unit.updateMatrixWorld()
+  const [x,y,z,w,h]=faceSpot(type.replace('husk-',''))
+  // The cable feeds into the machine from above and behind its face.
+  return {pos:unit.localToWorld(new V(x,y,z)),top:unit.localToWorld(new V(x,y+h/2+.16,z-.3)),quat:unit.quaternion,w,h}
+ }
+ // Sparks along the cable and glass when it bursts out.
+ const N=160,pos=new Float32Array(N*3),col=new Float32Array(N*3),life=new Float32Array(N),vel=new Float32Array(N*3)
+ const pgeo=new T.BufferGeometry()
+ pgeo.setAttribute('position',new T.BufferAttribute(pos,3));pgeo.setAttribute('color',new T.BufferAttribute(col,3))
+ const points=new T.Points(pgeo,new T.PointsMaterial({size:.035,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+ points.frustumCulled=false;group.add(points)
+ let next=0
+ const emit=(x,y,z,vx,vy,vz,r,g,b,t)=>{const i=next++%N;pos.set([x,y,z],i*3);vel.set([vx,vy,vz],i*3);col.set([r,g,b],i*3);life[i]=t}
+ let cable=null,lump=null,path=null,fake=null,key=null,burstSeen=null,cutSeen=null
+ const lumpMesh=(()=>{const b=new Batch();propSphere(b,0,0,0,.11,.085,.11,0x3a120a,'rust',.45);return b.finish(mat)})()
+ lumpMesh.visible=false;group.add(lumpMesh)
+ function route(from,to){
+  const y0=roofAt(m,from.x,from.z)-.12,y1=roofAt(m,to.x,to.z)-.12
+  const curve=new T.CatmullRomCurve3([new V(from.x,y0,from.z),new V((from.x*2+to.x)/3,y0-.22,(from.z*2+to.z)/3),new V((from.x+to.x*2)/3,y1-.18,(from.z+to.z*2)/3),new V(to.x,y1,to.z),new V(to.x,to.y+.35,to.z),new V(to.x,to.y,to.z)])
+  return curve
+ }
+ function build(...curves){
+  const b=new Batch()
+  for(const curve of curves){
+   const pts=curve.getPoints(30)
+   for(let i=1;i<pts.length;i++){const a=pts[i-1],c=pts[i];b.line(a.x,a.y,a.z,c.x,c.y,c.z,.019,0x141210,.03,1)}
+  }
+  const s=curves[0].getPoint(0);b.box(s.x,s.y+.04,s.z,.18,.12,.18,0x2a2622,'rust',.04)
+  const mesh=b.finish(mat);group.add(mesh);return mesh
+ }
+ function clear(){if(cable){group.remove(cable);cable.geometry.dispose();cable=null}lumpMesh.visible=false;key=null;path=fake=null}
+ // How bright a room's lights are while this is happening, from 0 to 1.
+ function lights(s,t,wt,reduce){
+  const w=s.wire,buzz=s.buzz,dip=s.dip>0?1-.72*Math.sin(Math.PI*Math.min(1,(1.5-s.dip)/1.5)):1
+  return room=>{
+   let k=dip
+   if(w&&room===w.room){
+    const f=wt/w.warn
+    if(f>=0&&f<.08&&w.dip)k*=.18
+    else if(f>=.25&&f<.5)k*=reduce?.85:.8+.2*(Math.sin(t*31)>.6?0:1)
+    else if(f>=.5&&f<.75)k*=reduce?.45:.28+.3*Math.abs(Math.sin(t*7.3+Math.sin(t*23)))
+    else if(f>=.75)k*=reduce?.3:Math.sin(t*19)>.2?.08:.85
+   }
+   if(buzz&&room===buzz.room&&!reduce&&Math.sin(t*47+Math.sin(t*9))>.94-.12*buzz.k)k*=.55
+   return k
+  }
+ }
+ function update(s,units,t,wt,dt,reduce){
+  const w=s.wire
+  for(const sc of screens){sc.visible=false;sc.material.uniforms.time.value=t}
+  if(w){
+   const dev=units.get(w.dev),f=wt/w.warn
+   if(dev){
+    const k=w.room+':'+w.dev+':'+w.fake
+    if(k!==key){
+     clear();key=k
+     const face=at(dev,dev.userData.modelName),to={x:face.top.x,y:face.top.y,z:face.top.z}
+     path=route(w.from,to)
+     const fd=w.fake>=0&&units.get(w.fake)
+     if(fd){const ff=at(fd,fd.userData.modelName);fake=route(w.from,{x:ff.top.x,y:ff.top.y,z:ff.top.z})}
+     cable=fake?build(path,fake):build(path)
+    }
+    // The cable sags down from the ceiling when the hum starts, and twitches.
+    cable.visible=f>=.25
+    cable.position.set(reduce?0:(Math.random()-.5)*.012*(f>=.5?2:1),f<.25?.3:Math.max(0,.3-(f-.25)*3),0)
+    const c=crawl(w,wt)
+    lumpMesh.visible=!!c
+    if(c){
+     const curve=c.to===w.dev?path:fake||path,q=curve.getPoint(Math.min(1,c.u))
+     lumpMesh.position.copy(q).add(cable.position)
+     const s1=1+.35*Math.sin(t*26)+.2*Math.sin(t*61)
+     lumpMesh.scale.set(s1,1/s1+.2,s1)
+     if(Math.random()<dt*(reduce?6:18))emit(q.x,q.y,q.z,(Math.random()-.5)*1.2,Math.random()*.6,(Math.random()-.5)*1.2,1,.62,.25,.25+Math.random()*.3)
+    }
+    // Every screen and panel in the room flickers once the lights brown out.
+    const list=s.items.filter(o=>wired.includes(o.type)&&roomID(m,o)===w.room).map(o=>[o.id,units.get(o.id)]).filter(([,u])=>u)
+    let n=0
+    if(f>=.5)for(const [id,u] of list){
+     if(n>=screens.length)break
+     const sc=screens[n++],face=at(u,u.userData.modelName),uni=sc.material.uniforms
+     sc.position.copy(face.pos);sc.quaternion.copy(face.quat);sc.scale.set(face.w,face.h,1)
+     const real=id===w.dev,shown=f>=.75&&(real||id===w.two)
+     uni.mode.value=shown?2:1
+     const g=shown?Math.min(1,(f-.75)/.25):0
+     uni.bulge.value=real?g*g:g*.4;uni.press.value=real?Math.max(0,(g-.25)/.75):0
+     uni.alpha.value=shown?1:.65
+     sc.visible=true
+    }
+   }
+  }else clear()
+  // The glass bursts and it pulls itself out.
+  const burst=s.burst
+  if(burst&&burst.n!==burstSeen){
+   burstSeen=burst.n
+   const u=units.get(burst.id)
+   if(u){
+    const face=at(u,u.userData.modelName),out=new V(0,0,1).applyQuaternion(face.quat)
+    for(let i=0;i<(reduce?40:110);i++){
+     const sp=1.5+Math.random()*3.4,glass=i%3>0
+     emit(face.pos.x+(Math.random()-.5)*face.w*.8,face.pos.y+(Math.random()-.5)*face.h*.8,face.pos.z+(Math.random()-.5)*.1,
+      out.x*sp+(Math.random()-.5)*2,out.y*sp+Math.random()*1.8,out.z*sp+(Math.random()-.5)*2,
+      glass?.75:1,glass?.85:.55,glass?.9:.2,.6+Math.random()*.9)
+    }
+   }
+  }
+  if(s.cut&&s.cut.n!==cutSeen){
+   cutSeen=s.cut.n
+   const r=m.rooms[s.cut.room]
+   if(r)for(let i=0;i<40;i++)emit(r.x+(Math.random()-.5)*5,roofAt(m,r.x,r.z)-.2,r.z+(Math.random()-.5)*5,(Math.random()-.5)*2,-Math.random()*2,(Math.random()-.5)*2,1,.5,.2,.4+Math.random()*.5)
+  }
+  for(let i=0;i<N;i++){
+   if(life[i]<=0){pos[i*3+1]=-99;continue}
+   life[i]-=dt;vel[i*3+1]-=9.8*dt
+   for(let k=0;k<3;k++)pos[i*3+k]+=vel[i*3+k]*dt
+   const fl=Math.max(0,Math.min(1,life[i]*3));col[i*3]*=.995;col[i*3+1]*=.99
+   if(life[i]<=0)pos[i*3+1]=-99
+   else if(pos[i*3+1]<floorY(m,pos[i*3],pos[i*3+2])+.01){pos[i*3+1]=floorY(m,pos[i*3],pos[i*3+2])+.01;vel[i*3]*=.3;vel[i*3+1]*=-.15;vel[i*3+2]*=.3}
+   if(fl<1)for(let k=0;k<3;k++)col[i*3+k]*=.97
+  }
+  pgeo.attributes.position.needsUpdate=true;pgeo.attributes.color.needsUpdate=true
+ }
+ return {update,lights,dispose(){clear();plane.dispose();pgeo.dispose();for(const sc of screens)sc.material.dispose()}}
 }
 function actor(scene,mat,player){
  if(!player)return carrier(scene,mat)
@@ -4790,7 +5727,7 @@ return class View{
   u.depthTex={value:this.depth.depthTexture};u.shadowMatrix={value:new T.Matrix4()}
   u.cookie={value:torchPattern()};u.levels={value:levelMap(m)};u.waterline={value:m.water??-9};u.tideline={value:(m.water??-9)+.62};u.reach={value:8.5};u.spill={value:.045};u.adapt={value:0};u.stir={value:0};u.stirAt={value:new T.Vector2()};u.contacts={value:bakeContacts(m)};u.weather={value:patina()}
   u.feet={value:Array.from({length:4},()=>new T.Vector2(-10,-10))};u.carrier={value:new T.Vector2()}
-  u.disturb={value:1};u.texel={value:1/640};u.inHand={value:0}
+  u.gape={value:0};u.disturb={value:1};u.texel={value:1/640};u.inHand={value:0}
   u.hasShadow={value:0};u.monitor={value:0};this.post=finishFilm(u)
   this.mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u})
   this.wet=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,defines:{FLOOD:1},
@@ -4813,6 +5750,7 @@ return class View{
   this.renderer.setRenderTarget(this.ident);this.renderer.render(card,lens)
   this.renderer.setRenderTarget(null);card.overrideMaterial.dispose()
   scene.add(this.carrier);u.ident={value:this.ident.texture};this.post.uniforms.ident.value=this.ident.texture
+  this.wire=wiringFx(scene,this.mat,m);this.wireT=0;this.wireKey=null
   this.phase=0;this.t=0;this.lastFeed=-1;this.height=1.59;this.i=0
  }
  sync(s,p,dt,remote){
@@ -4867,10 +5805,13 @@ return class View{
   // at 2.61 m) instead of passing its aerial through them.
   const under=s.doors.some(d=>!d.broken&&dist(d,b)<1.7)
   this.carrier.room=Math.min(roofAt(this.m,b.x,b.z)-ground,under?2.61:9)
+  this.carrier.visible=b.mode!=='wire'
   const prey=b.mode==='hunt'&&s.players.find(q=>q.id===b.target)
   this.carrier.prey=prey?{x:prey.x,z:prey.z,y:floorY(this.m,prey.x,prey.z)+(prey.crouch?1.05:1.55)-ground}:null
   this.carrier.near=remote?99:dist(p,b)
+  this.carrier.clock=s.duration-s.time
   this.carrier.sync(b,dt,this.t,this.u.disturb.value)
+  this.u.gape.value=this.carrier.gape()
   const body=this.carrier.position
   body.y=floorY(this.m,body.x,body.z)
   if(stride>.03&&stride<2&&wl>body.y+.04&&dist(body,p)<7)wade.set(body.x,body.z,1.04)
@@ -4914,6 +5855,11 @@ return class View{
   if(Math.abs(c.fov-narrow)>.01){c.fov=narrow;c.updateProjectionMatrix()}
   c.updateMatrixWorld()
   u.disturb.value=reduce?0:1;this.sync(s,p,dt,!!monitor)
+  // The Carrier in the wiring: a smooth local clock between updates.
+  const wr=s.wire
+  if(wr){const k=wr.room+':'+wr.dev+':'+wr.fake;if(k!==this.wireKey||Math.abs(this.wireT-wr.t)>.35){this.wireKey=k;this.wireT=wr.t}else this.wireT=Math.min(wr.t+.15,this.wireT+dt)}else this.wireKey=null
+  this.wire.update(s,this.units,t,this.wireT,dt,reduce)
+  const lightK=this.wire.lights(s,t,this.wireT,reduce)
   u.carrier.value.set(this.carrier.position.x,this.carrier.position.z)
   for(let f of u.feet.value)f.set(-10,-10)
   for(let q of s.players)if(!q.lost&&q.hide==null&&q.id!==p.id)u.feet.value[q.id].set(q.x,q.z)
@@ -4928,6 +5874,8 @@ return class View{
   }
   u.clock.value=t;u.submerged.value=under&&!monitor?1:0
   u.torch.value=(p.light===2?8.6:p.light===1?3:0)*(under||monitor?0:1)*(!reduce&&Math.sin(t*36)>1-.37*danger?.28:1)
+  // A hot tape in your hands makes the lamp stutter.
+  if(p.carry?.live&&!p.caseOn&&Math.sin(t*17.3)+Math.sin(t*5.9+1)>1.55)u.torch.value*=reduce?.7:.22
   const bright=p.light===2,sc=this.shadowCam,fov=bright?36:62,far=bright?29:10.5
   u.reach.value=bright?27:8.5;u.spill.value=bright?.0055:.045
   if(sc.fov!==fov){sc.fov=fov;sc.far=far;sc.updateProjectionMatrix()}
@@ -4943,7 +5891,7 @@ return class View{
   for(let a of m.tiles){
    let ix=(a.i+a.j*m.w)*4,room=a.id-1,z=s.zones[room]
    const failing=!reduce&&m.rooms[room]?.kind==='office'&&Math.sin(9*t+room*7)>.49&&Math.sin(t*37)>.54
-   data[ix+1]=z&&!z.on?0:room<0?130:room===0?255:failing?49:202
+   data[ix+1]=Math.round((z&&!z.on?0:room<0?130:room===0?255:failing?49:202)*lightK(room))
    data[ix+3]=z?.shock>0?255:z?.arming>0?88:0
   }
   this.zone.needsUpdate=true
@@ -4953,7 +5901,7 @@ return class View{
   this.floor.visible=false;this.falling.visible=false;this.dust.visible=false
   if(show&&t-this.lastFeed>.097){
    this.lastFeed=t
-   this.carrier.visible=false
+   const body=this.carrier.visible;this.carrier.visible=false
    this.eyes.position.set(b.x,this.carrier.position.y+2.34*this.carrier.scale.y,b.z)
    this.eyes.rotation.set(-.22,b.yaw+PI,0,'YXZ')
    let saveTorch=u.torch.value;u.torch.value=0;u.tv.value=this.tex.map
@@ -4961,7 +5909,7 @@ return class View{
    if(local&&!p.lost&&p.hide==null)local.visible=true
    r.setRenderTarget(this.frame);r.render(this.scene,this.eyes);r.setRenderTarget(null)
    if(local)local.visible=before
-   this.carrier.visible=true;u.tv.value=this.frame.texture;u.torch.value=saveTorch
+   this.carrier.visible=body;u.tv.value=this.frame.texture;u.torch.value=saveTorch
   }
   u.show.value=show?1:0
   if(!monitor&&u.torch.value>.01){
@@ -5005,6 +5953,7 @@ return class View{
   this.post.run(r,quality,reduce,gamma,{dread,spike,neg})
  }
  dispose(){
+  this.wire.dispose()
   this.scene.traverse(x=>x.geometry?.dispose())
   this.hand.scene.traverse(x=>x.geometry?.dispose());this.windowMesh.material.dispose();this.falling.material.dispose();this.glow.material.dispose();this.dust.material.dispose()
   this.models.forEach(x=>x.geometry.dispose())
@@ -5167,12 +6116,30 @@ class StationMix {
  }
  silence(){
   if(!this.c)return
+  if(this.hum){try{this.hum.o.stop();this.hum.o2.stop()}catch{}this.hum=null}
   for(const b of Object.values(this.beds))b.src.stop()
   this.beds={}
   for(const x of this.playing)try{x.stop()}catch{}
   this.playing.clear()
   this.stopSpeech()
   this.room=null;this.active=false
+ }
+ // A mains hum in the walls: 50 Hz and a buzzing harmonic, low-passed.
+ humAt(level,pan=0){
+  const c=this.c
+  if(!c)return
+  if(!this.hum){
+   if(!level)return
+   const o=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),g2=c.createGain(),side=c.createStereoPanner()
+   o.type='sawtooth';o.frequency.value=50;o2.type='square';o2.frequency.value=100.7
+   f.type='lowpass';f.frequency.value=380;f.Q.value=3;g.gain.value=0;g2.gain.value=.3
+   o.connect(f);o2.connect(g2).connect(f);f.connect(g).connect(side).connect(this.bus)
+   o.start();o2.start();this.hum={o,o2,f,g,side}
+  }
+  const t=c.currentTime
+  this.hum.g.gain.setTargetAtTime(Math.min(1.3,level)*.09,t,.12)
+  this.hum.f.frequency.setTargetAtTime(240+level*520,t,.2)
+  this.hum.side.pan.setTargetAtTime(clamp(pan,-1,1),t,.1)
  }
  point(a,range=24){
   const p=this.me
@@ -5238,6 +6205,15 @@ class StationMix {
   const step=this.footprints[id]??={x:p.x,z:p.z,d:0,t,i:0}
   const d=Math.hypot(p.x-step.x,p.z-step.z)
   step.x=p.x;step.z=p.z;step.d+=Math.min(d,1.5)
+  if(heavy&&p.act){
+   if(p.act!=='b'){step.d=0;return}
+   if(step.d<.68||t-step.t<.105)return
+   step.d=0;step.t=t;step.i++
+   const [g,a]=this.point(p,26)
+   this.play('dry'+(1+step.i%3),.32*g,a,1.42)
+   this.play('tick',.23*g,a,1.7,.044)
+   return
+  }
   if(step.d<(heavy?1.54:p.run?1.75:p.crouch?.73:1.18)||t-step.t<.19)return
   step.d=0;step.t=t;step.i++
   let [v,a,blocked]=this.point(p,heavy?34:17)
@@ -5576,6 +6552,27 @@ class Sound extends StationMix{
    case 'ping':this.play('tick',.33*v,a,.83);this.play('tick',.15*v,a,.91,.11);break
    case 'cell':this.play('switch',.13*v,a,.95);break
    case 'tune':this.play('tape',.21*v,a,.89);break
+   case 'burst':
+    // The glass gives and it pulls itself out.
+    v=Math.max(v,.3)
+    this.play('metal2',.7*v,a,.42);this.play('relay',.6*v,a,.36,.02)
+    for(let i=0;i<6;i++)this.play('switch',(.3-i*.035)*v,a+(Math.random()-.5)*.3,2.2+Math.random()*1.3,.03+i*.045)
+    this.play('squeak',.55*v,a,.4,.08,'radio',{len:1,fade:.4})
+    this.play('wet1',.5*v,a,.5,.2)
+    this.play('hiss',.4*v,a,.6,0,'bus',{len:.7,fade:.35})
+    break
+   case 'cut':
+    // Something screams in the wiring as the power is cut under it.
+    v=Math.max(v,.25)
+    this.play('relay',.55*v,a,.5)
+    this.play('squeak',.5*v,a,.62,.04,'radio',{len:1.4,fade:.9})
+    this.play('squeak',.38*v,a,.41,.1,'tape',{len:1.6,fade:1})
+    this.play('hiss',.35*v,a,.5,.05,'radio',{len:1.2,fade:.8})
+    break
+   case 'dip':case 'stage':
+    // The whole floor sags for a moment.
+    this.play('relay',.3,0,.42);this.play('motor',.22,0,.32,.05,'bus',{len:1.3,fade:.8,low:420})
+    break
   }
  }
  update(s,m,p,keys={}){
@@ -5589,7 +6586,7 @@ class Sound extends StationMix{
   this.bus.frequency.setTargetAtTime(active&&p.under?388:19000,now,.07)
   if(!active){
    if(this.active){
-    this.stopSpeech()
+    this.stopSpeech();this.humAt(0)
     for(const b of Object.values(this.beds))b.amp.gain.setTargetAtTime(0,now,.1)
     if(s?.phase==='lost'||s?.phase==='win')for(const store of this.voices.values())this.forget(store)
    }
@@ -5607,6 +6604,8 @@ class Sound extends StationMix{
    this.transmitting=false;this.ten=false;this.near=false
   }
   const b=s.beast,tx=b.mode==='transmit',hunt=b.mode==='hunt'
+  if(b.act==='n'&&this.lastAct!=='n')this.fx('snap',b)
+  this.lastAct=b.act
   const room=roomID(m,p),kind=m.rooms[room]?.kind||'hall',mix=acoustic[kind]
   this.reverb(kind)
   const quiet=s.mod==='Dead Air'||kind==='booth',zone=s.zones[room]
@@ -5618,7 +6617,7 @@ class Sound extends StationMix{
    this.nextCrackle=now+.32
   }
   if(s.lift>0&&s.lift<=10&&!this.ten){this.ten=true;this.fragment('ten',.34)}
-  if(!this.near&&near>.46&&!tx){
+  if(!this.near&&near>.46&&!tx&&!b.act){
    const [,pan]=this.point(b,32)
    this.play('rattle',.33,pan,.9);this.play('wet1',.26,pan,.6,.21)
   }
@@ -5699,13 +6698,68 @@ class Sound extends StationMix{
   this.foot(b,true)
   // Something moving in the ducts: distant creaks while it walks 12-34 m away.
   const away=dist(p,b)
-  if(!tx&&!quiet&&b.mode!=='dormant'&&!(b.sleep>0)&&!(b.stun>0)&&away>12&&away<34&&now>(this.nextDuct||0)){
+  if(!b.act&&!tx&&!quiet&&b.mode!=='dormant'&&!(b.sleep>0)&&!(b.stun>0)&&away>12&&away<34&&now>(this.nextDuct||0)){
    const [v,a]=this.point(b,40)
    this.play('creak',(.07+.12*(1-away/34))*Math.max(.35,v),a,.36+Math.random()*.14,0,'bus',{low:620})
    this.nextDuct=now+(b.mode==='wander'?3.4:1.8)+Math.random()*2.4
   }
   if(!tx&&now>this.nextMimic&&(s.level===3||s.players.some(q=>q.copy))){
    this.mimic();this.nextMimic=now+15+Math.random()*16
+  }
+  // The Carrier in the wiring. Cues fall at the same shares of the warning
+  // as the picture: a dip, a hum and a crawl in the walls, every screen in
+  // the room, then its face.
+  const w=s.wire,wt=keys.wireT??w?.t??0
+  let humLevel=0,humPan=0
+  if(w){
+   const area=m.rooms[w.room],f=wt/w.warn,key=w.room+':'+w.dev+':'+w.fake
+   if(key!==this.wireKey){this.wireKey=key;this.wireCue=-1}
+   const dev=s.items.find(o=>o.id===w.dev),[v,a]=this.point(area,30)
+   const step=f<0?-1:f<.25?0:f<.5?1:f<.75?2:3
+   if(step>this.wireCue){
+    this.wireCue=step
+    if(step===0&&w.dip){this.play('relay',.42*Math.max(v,.05),a,.5);this.play('switch',.2*v,a,.6,.05)}
+    if(step===2)for(const o of s.items)if(wired.includes(o.type)&&roomID(m,o)===w.room){const [vo,ao]=this.point(o,26);this.squelch(ao,.3*vo);this.play('switch',.25*vo,ao,1.6+Math.random()*.4,Math.random()*.1)}
+    if(step===3&&dev){
+     // A slowed, garbled bit of tape, then its rasp, from the machine itself.
+     const [vd,ad]=this.point(dev,30)
+     this.play('pa'+(1+Math.floor(Math.random()*4)),.32*vd,ad,.48,0,'tape',{offset:.5,len:1.4,low:900})
+     this.play('wet2',.5*vd,ad,.38,.45,'bus',{len:1,low:1600})
+     this.play('creak',.36*vd,ad,1.9,.3,'bus',{len:.9})
+     const two=w.two>=0&&s.items.find(o=>o.id===w.two)
+     if(two){const [v2,a2]=this.point(two,30);this.play('pa'+(1+Math.floor(Math.random()*4)),.24*v2,a2,.46,.1,'tape',{offset:1.2,len:1.3,low:900})}
+    }
+   }
+   // The crawl: crackling that travels along the cable toward the machine.
+   const c=crawl(w,wt)
+   if(c&&now>(this.nextCrawl||0)){
+    const to=s.items.find(o=>o.id===c.to)
+    if(to){
+     const at={x:w.from.x+(to.x-w.from.x)*c.u,z:w.from.z+(to.z-w.from.z)*c.u},[vc,ac]=this.point(at,28)
+     this.play('radio',(.14+.22*c.u)*vc,ac,.8+Math.random()*.6,0,'radio',{offset:Math.random()*5,len:.05+Math.random()*.06,fade:.02})
+     if(Math.random()<.35)this.play('tick',.3*vc,ac,1.6+Math.random(),.02)
+    }
+    this.nextCrawl=now+.06+Math.random()*.09
+   }
+   humLevel=f<.25?0:Math.min(1.2,.3+(f-.25)*1.8)*Math.max(v,.06);humPan=a
+  }else this.wireKey=null
+  // Shift three: a faint buzz where the crew has stayed too long.
+  if(s.buzz){const [v,a]=this.point(m.rooms[s.buzz.room],22),b=(.12+.3*s.buzz.k)*v;if(b>humLevel){humLevel=b;humPan=a}}
+  this.humAt(humLevel,humPan)
+  if(s.burst&&s.burst.n!==this.burstN){this.burstN=s.burst.n;this.fx('burst',s.burst)}
+  if(s.cut&&s.cut.n!==this.cutN){this.cutN=s.cut.n;this.fx('cut',m.rooms[s.cut.room])}
+  if((s.dip||0)>(this.dipWas||0)+.2)this.fx('dip')
+  this.dipWas=s.dip||0
+  // The PA hiss grows as the Carrier does.
+  this.bed('grown','hiss',quiet?0:[0,.014,.034][s.stage||0],-.3,.78,'radio')
+  // Carrying a hot tape, your own walkie leaks static.
+  if(p.carry?.live&&!p.caseOn&&powered&&now>(this.nextHot||0)){this.squelch(0,.13);this.nextHot=now+1.1+Math.random()*2.2}
+  // A hot tape someone put down keeps whispering for a while.
+  for(const item of s.items)if(item.type==='tape'&&item.whisper&&now>(this.decoys.get('w'+item.id)||0)){
+   const [v,a]=this.point(item,18)
+   this.play('hiss',.12*v,a,.65,0,'tape',{len:.53,attack:.12})
+   this.play('pa3',.09*v,a,.79,.17,'radio',{offset:.72,len:.79})
+   this.decoys.set('w'+item.id,now+2.4+Math.random()*2.4)
   }
   for(const item of s.items){
    if(item.type!=='decoy'||item.delay>0)continue
@@ -6161,7 +7215,7 @@ let sentSeq=0,sent=null,base=null,baseSeq=-1,asked=-1e9
 // version and that it understands compact snapshots. A guest that does not
 // (an older page from the browser cache) still gets full ones, and both
 // sides are told to reload.
-const BUILD='10.4',caps=new Map(),joined=new Map(),warnedOld=new Set()
+const BUILD='10.5',caps=new Map(),joined=new Map(),warnedOld=new Set()
 let capsSent=0,hostBuild=null,versionTold=false
 function versionCheck(now){
  if(!net||!s)return
@@ -6377,7 +7431,8 @@ $('again').onclick=()=>begin(s.phase==='clear')
 let torchHint=true,reelHint=true,ctrlHint=true,crouchOn=false,holdId=null,explored,atCell
 function enter(){
  m=sim?.m||station(s.seed,s.level);m.items=s.items;m.doors=s.doors
- explored=new Uint8Array(m.w*m.w);atCell=-1;charted=0;pulsed=false;leftSpot=null;crouchOn=false
+ explored=new Uint8Array(m.w*m.w);atCell=-1;charted=0;pulsed=false;leftSpot=null;crouchOn=false;lastFix=null
+ for(const t of m.tiles)if(t.id===1)explored[t.i+t.j*m.w]=1
  $('keys').classList.toggle('learned',s.level>1)
  show('caption',false)
  pitch=sel=0;keys={};chosen=[];noteUntil=0;show('modal',false);resetLook();page('play');echo=null;closePanel(false);show('chat',false);scanView=0
@@ -6696,30 +7751,19 @@ addEventListener('mousemove',e=>{
 
 
 const canvas=$('floorplan'),ctx=canvas.getContext('2d')
-// Each receiver remembers the rooms its owner has visited. There is no
-// full floor plan: evacuation plans on hall walls chart their own wing, and
-// a scanner pulse sketches the rooms around you while it tracks the Carrier.
-let charted=0,pulsed=false
+// The receiver only knows what the crew has charted. Walking into a room
+// does not add it: the evacuation plans on the hall walls chart their own
+// wing, and the lift lobby is known from the start. Off the chart, the
+// receiver cannot place you.
+let charted=0,pulsed=false,lastFix=null,hotHint=true,wireTold=false
 function reveal(x,z,radius){
  const i=cell(x),j=cell(z)
  for(const t of m.tiles)if(Math.abs(t.i-i)<=radius&&Math.abs(t.j-j)<=radius)explored[t.i+t.j*m.w]=1
 }
 function survey(p){
- const here=cell(p.x)+cell(p.z)*m.w,room=roomID(m,p)+1
  if(s.plans.length!==charted){
   charted=s.plans.length
   for(const id of s.plans){const q=s.items.find(o=>o.id===id);if(q)reveal(q.x,q.z,5)}
- }
- if(p.scan>8&&!pulsed){pulsed=true;reveal(p.x,p.z,2)}
- if(p.scan<=8)pulsed=false
- if(atCell===here||p.lost)return
- atCell=here
- for(const t of m.tiles){
-  // Stepping into a room charts that whole room, never the wing beyond it.
-  if(room>0&&t.id===room||Math.abs(cell(p.x)-t.i)<=1&&Math.abs(cell(p.z)-t.j)<=1){
-   explored[t.i+t.j*m.w]=1
-   if(t.id>0)for(const [dx,dz] of dirs)if(m.g[t.j+dz]?.[t.i+dx]===-1)explored[t.i+dx+(t.j+dz)*m.w]=1
-  }
  }
 }
 function drawMap(p,noise){
@@ -6772,23 +7816,29 @@ function drawMap(p,noise){
  }
  for(const o of s.items){
   if(o.type==='plan'&&seen(o))glyph(o,'▤','#e9c46a',0,18)
+  if(o.type==='chalk')glyph(o,o.text==='EXIT'?'→':o.text==='DEAD END'?'✕':'!','#f2efe6',0,17)
   if(o.type==='cache'&&!o.searched&&s.marks.includes(o.id)){glyph(o,'◎','#ffd475',0,26);glyph(o,o.tape?.master?'MASTER':'TAPE','#ffd475',scale*.85,14)}
  }
- if(power)glyph(s.beast,'◆','#ff5544',0,25)
+ if(power&&s.beast.mode!=='wire')glyph(s.beast,'◆','#ff5544',0,25)
+ if(power&&s.wire&&Math.sin(performance.now()/90)>0)glyph(m.rooms[s.wire.room],'◆','#ff5544',0,25)
  for(let q of s.pings)glyph(q,'!',q.color,0,26)
- for(let q of s.players)if(!q.lost)glyph(q,q.down?'×':q.id+1,ink[q.id],0,24)
- ctx.save();ctx.translate(p.x*unit+scale*.5,p.z*unit+scale*.5);ctx.rotate(-p.yaw)
- ctx.fillStyle='#e94333';ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(7,-13);ctx.lineTo(-7,-13);ctx.fill();ctx.restore()
- ctx.textAlign='left';ctx.fillStyle='#e94333';ctx.font='15px Plex';ctx.fillText('▲ YOU ARE HERE',14,626)
+ for(let q of s.players)if(!q.lost&&seen(q))glyph(q,q.down?'×':q.id+1,ink[q.id],0,24)
+ const fixed=seen(p)
+ if(fixed)lastFix={x:p.x,z:p.z}
+ if(fixed){
+  ctx.save();ctx.translate(p.x*unit+scale*.5,p.z*unit+scale*.5);ctx.rotate(-p.yaw)
+  ctx.fillStyle='#e94333';ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(7,-13);ctx.lineTo(-7,-13);ctx.fill();ctx.restore()
+ }else if(lastFix)glyph(lastFix,'?','#e94333',0,26)
+ ctx.textAlign='left';ctx.fillStyle='#e94333';ctx.font='15px Plex';ctx.fillText(fixed?'▲ YOU ARE HERE':'POSITION UNKNOWN · read a wall plan'+(lastFix?' · ? last fix':''),14,626)
  for(let i=0;i<noise*160;i++){ctx.fillStyle='#d9cfb430';ctx.fillRect(0,Math.random()*640,640,1)}
- txt('scaninfo',(!p.kit.includes('Scanner')?'No scanner · check the crate':power?'Pulse · nearby rooms and the Carrier':p.energy<=5?'Low battery · memory only':p.scan>0?'Charging · '+Math.ceil(p.scan)+'s':'Space · loud pulse')+'  /  Arrows show one-way doors')
+ txt('scaninfo',(!p.kit.includes('Scanner')?'No scanner · check the crate':power?'Pulse · finds the Carrier':p.energy<=5?'Low battery · memory only':p.scan>0?'Charging · '+Math.ceil(p.scan)+'s':'Space · loud pulse')+'  /  Arrows show one-way doors')
 }
 // Marker heights above the floor for each kind of target.
 const aimAt={cache:.78,note:.14,plan:1.45,hide:1.05,gear:.18,tape:.18,helmet:.18,crate:.78,lift:1.25,breaker:1.25,pump:.95,pa:.95,radio:.85,reel:.95,vhs:.8,mainframe:1.3,source:1.2,door:1.25}
 function hud(now){
  let p=me(),id=roomID(m,p),zone=s.zones[id],risk=Math.max(0,1-dist(p,s.beast)/15),reduce=$('reduce').checked
  survey(p)
- const b=s.beast,awake=b.sleep<=0&&b.stun<=0&&b.mode!=='transmit'
+ const b=s.beast,awake=b.sleep<=0&&b.stun<=0&&b.mode!=='transmit'&&b.mode!=='wire'
  if(!awake)risk=0
  let a=action(s,m,p),flash=clamp(p.flash*2-1.3,0,1)
  if(p.down&&panel)closePanel(false)
@@ -6802,7 +7852,17 @@ function hud(now){
  // when it is hunting you. A spike marks the moment it spots you or lunges.
  const fdt=Math.min(.1,(now-stale)/1000),gap=dist(eye,b),hunted=awake&&!p.lost&&b.mode==='hunt'&&b.target===p.id
  const here=roomID(m,eye),close=awake&&!p.lost&&(here>=0&&here===roomID(m,b)||gap<13&&sight(m,b,eye))
- const want=Math.max(hunted?.3+.7*clamp(1-gap/14,0,1):0,close?.9*clamp(1-gap/9,0,1):0)
+ let want=Math.max(hunted?.3+.7*clamp(1-gap/14,0,1):0,close?.9*clamp(1-gap/9,0,1):0)
+ // Coming through the wiring: the room goes wrong around you.
+ const wr=s.wire,wf=wr?view.wireT/wr.warn:0,inWire=!!wr&&!p.lost&&here===wr.room
+ if(inWire&&wf>=.25)want=Math.max(want,.12+.62*Math.min(1,(wf-.25)/.75)**1.3)
+ else if(wr&&!p.lost&&wf>=.5&&dist(eye,m.rooms[wr.room])<12)want=Math.max(want,.2)
+ if(inWire&&wf>=.75&&fear.faced!==view.wireKey){fear.faced=view.wireKey;fear.spike=Math.max(fear.spike,.75)}
+ if(s.burst&&s.burst.n!==fear.burst){fear.burst=s.burst.n;if(!p.lost&&dist(eye,s.burst)<14){fear.spike=1;fear.spotted=now}}
+ if(!wireTold&&!p.lost&&(s.burst&&dist(eye,s.burst)<20||s.cut&&dist(eye,m.rooms[s.cut.room])<20)){
+  wireTold=true
+  setTimeout(()=>toast('It travels through the wiring. When the lights dip and the walls hum, leave the room, or cut that grid at its breaker before a screen shows its face.'),2600)
+ }
  fear.dread+=(want-fear.dread)*(1-Math.exp(-fdt*(want>fear.dread?4:1.1)))
  if(hunted&&!fear.hunted&&now-fear.spotted>2500){fear.spike=1;fear.spotted=now;audio.fx('spotted',b)}
  if(hunted&&b.surge<0&&!(fear.surge<0)){fear.spike=Math.max(fear.spike,.8);audio.fx('gather',b)}
@@ -6812,7 +7872,7 @@ function hud(now){
  else if(!reduce&&cam==null&&fear.dread>.55&&Math.random()<fdt*(fear.dread-.45)*4)fear.hold=2+Math.floor(Math.random()*3)
  const neg=!reduce&&(fear.spike>.86||b.surge>0&&gap<3.2&&Math.random()<.15)
  const shake=reduce?0:Math.min(1,fear.spike*.9+(b.surge>0&&gap<4?.5:0)+(fear.dread>.7?.15:0))
- audio.dread=awake?fear.dread:0
+ audio.dread=awake||inWire?fear.dread:0
  if(fear.dread>.4&&!reduceTold&&reduce&&reduceAuto()){reduceTold=true;toast('Reduced motion is on from your system settings, so the Carrier\'s full distortion is off. Settings, Picture to change it.')}
  view.render(s,eye,fdt,{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under,gamma:1.45-+$('bright').value/100,dread:cam==null?fear.dread:0,spike:cam==null?fear.spike:0,neg:cam==null&&neg,hold:cam==null&&fear.hold>0,shake})
  for(const e of view.carrier.events.splice(0))if(awake)audio.fx(e,b)
@@ -6826,19 +7886,21 @@ function hud(now){
  $('scanlines').style.transform=!reduce&&risk>.25?'translateY('+Math.random()*risk*6+'px)':''
  
  $('hud').style.textShadow=!reduce&&risk>.12?risk*3+'px 0 #f3180499, -'+risk*3+'px 0 #1eefff88, 1px 2px 3px black':''
- let obj=s.bank<s.quota?'Airtime  '+s.bank+' / '+s.quota+'s':s.level===3&&!s.source?'Resolve the source · MAST':s.lift<0?'Call lift · side panel':s.lift>0?'Hold out · '+Math.ceil(s.lift)+'s':'Car here · depart at panel'
+ let obj=s.bank<s.quota||(s.hot||0)<(s.need||0)?'Airtime  '+s.bank+' / '+s.quota+'s'+(s.need?'  ·  hot '+Math.min(s.hot||0,s.need)+'/'+s.need:''):s.level===3&&!s.source?'Resolve the source · MAST':s.lift<0?'Call lift · side panel':s.lift>0?'Hold out · '+Math.ceil(s.lift)+'s':'Car here · depart at panel'
  txt('objective',s.time>s.duration-1.8?'Descending  /  B0'+s.level:obj)
  txt('sector','0'+s.level+'  /  '+(id===0?(inside(p)?'Service lift':'Lift lobby'):roomAt(m,p))+(id>0?'  ·  G'+(m.rooms[id].sector+1):''))
  txt('timer',clock(Math.ceil(s.time)))
  html('party',s.players.map(t=>'<div style="color:'+ink[t.id]+'">'+(t.id+1)+' '+esc(t.name)+(t.lost?' × LOST':t.down?' + DOWN '+Math.max(0,Math.ceil(t.bleed))+'s':t.carry?' ▪ '+t.carry.value+'s':'')+(t.speaking>0||t.id!==my&&audio.heard(t.id)?' )))':'')+'</div>').join(''))
  if(sel>=p.bag.length)sel=0
  let gear=p.bag[sel],hand=p.carry
- txt('kit',hand?(hand.live?'LIVE ':'')+titles[hand.type]+' · '+hand.grade+'  [P] Play  [T] Drop':(gear?'['+(sel+1)+'] '+gear:'Empty')+'   [I] Pack '+p.bag.length+'/6')
+ const mate=!p.down&&!p.lost&&passTo(s,p)
+ txt('kit',hand?(hand.live?'HOT ':'')+titles[hand.type]+' · '+hand.grade+'  [P] Play  [T] '+(mate?'Pass':'Drop'):(gear?'['+(sel+1)+'] '+gear:'Empty')+'   [I] Pack '+p.bag.length+'/6')
  $('bar').firstElementChild.style.width=100*(p.under?p.breath/12:p.stamina/6)+'%'
  txt('landmark',id>0?m.rooms[id].landmark.toUpperCase():'')
  $('battery').style.setProperty('--e',Math.max(0,p.energy)/100);$('battery').classList.toggle('low',p.energy<20)
  txt('stance',p.under?'AIR '+Math.ceil(p.breath)+'s':Math.ceil(p.energy)+'% · '+(heavy(p)?'HANDS FULL':['DARK','DIM','BRIGHT'][p.light])+' · '+p.bag.filter(q=>q==='Flash').length+' FLASH')
  // The darkness on the walk back is deliberate. Say why the first time.
+ if(hotHint&&p.carry?.live&&now>noteUntil){hotHint=false;note('Hot tape · worth double, and it can hear it · T hands it to a teammate in front of you');noteUntil=now+7000}
  if(reelHint&&p.carry&&heavy(p)&&now>noteUntil){reelHint=false;note('Reels take both hands · lamp off until you set it down with T');noteUntil=now+6500}
  // Say plainly whether you can be heard, and why the radio is silent.
  const radioOK=audio.powered(p)&&s.beast.mode!=='transmit',crewCh=s.players.filter(q=>q!==p&&!q.lost&&q.channel).map(q=>q.channel)
@@ -6848,6 +7910,7 @@ function hud(now){
  $('talk').classList.toggle('warn',!solo&&!mic||mic&&keys.KeyV&&!radioOK)
  txt('keys',mic?'B Whisper · V Radio · C Channel · O Menu':'Tab Map · Q Ping · F Lamp · R Flash · O Menu')
  let message=p.lost?'Lost signal · F flickers TVs · voice via radio':p.down?'Crawl to crew · '+Math.ceil(p.bleed)+'s · F wave light'+(p.revive?' · recovering '+Math.floor(p.revive/1.8*100)+'%':''):p.drag!=null?'H · Set teammate down':a?(a.kind==='revive'?a.label:(a.q.heavy&&!a.q.open&&!s.override?'':'[E]  ')+a.label):zone?.shock&&inWater?'Live water!':p.carry?'Return to lift to bank '+p.carry.value+'s':inside(p)?s.level===3&&!s.source&&s.bank>=s.quota?'Locate MAST · Tab Map':s.bank>=s.quota?'Find the CALL panel on the side wall':'WASD Move  ·  E Interact  ·  Tab Map':''
+ if(mate&&!a&&p.hide==null)message='[T] Pass '+(p.carry.live?'the hot tape':'the tape')+' to '+mate.name
  if(p.down&&s.selfRevive)message='Self-revive in '+Math.max(1,Math.ceil(3-p.revive))+'s · once per shift'
  if(a?.kind==='cache'||a?.kind==='door'&&a.label.startsWith('Jammed'))message=a.label
  if(a?.kind==='lift'&&!inside(p))message='Step inside the service lift to use the panel'
@@ -6941,7 +8004,7 @@ function frame(now){
  let dt=Math.min(.35,Math.max(0,(now-lastFrame)/1000));lastFrame=now
  txt('counter','00:'+clock((now-t0)/1000))
  if(!s||!me())return
- audio.update(s,m,me(),{whisper:keys.KeyB,radio:keys.KeyV})
+ audio.update(s,m,me(),{whisper:keys.KeyB,radio:keys.KeyV,wireT:view?.wireT})
  let lines=messages.filter(t=>now-t.t<9500||mode==='lobby'||!$('chat').hidden).map(t=>t.str).join('<br>')
  if($('messages').innerHTML!==lines)html('messages',lines)
  versionCheck(now)
