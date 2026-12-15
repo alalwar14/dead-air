@@ -343,7 +343,7 @@ body.reduce #cover::after,body.reduce nav button::before{display:none}
 <h3>Call out landmarks</h3><p>Your display names a landmark in each room. The control room overlooks the studio through glass. The Carrier can see your light through the windows and must travel around them to reach you. On the map, thin teal lines mark glass and gold marks the pump catwalk. A teammate can stay dry on the catwalk during a power surge. The studio floor is lower than the hall and floods first.</p>
 <h3>Watch the water</h3><p>The corner breakers affect every room on the same grid. Restoring power takes a fuse. Get out of the water within three seconds. Flooded rooms then stay electrified for six seconds. Lure the Carrier in to stun it. The pumps drain the whole floor by almost a metre, then need a minute to prime. Hold crouch in deep water to hide until you need air. Dropped tapes lose quality in water.</p>
 <h3>Hot tapes</h3><p>Some recordings are hot. They are worth double, and the lift will not run until the crew banks enough of them. The Carrier can hear a hot tape in your hands, your lamp stutters and your walkie leaks static. A lead case muffles it. Press T facing a teammate to hand it over, or put it down: a hot tape left behind whispers for a while and draws the Carrier to it. The more airtime you bank, the stronger it gets: it hears further, searches longer, and late in a shift it checks hiding spots the crew has already used.</p>
-<h3>It comes through the wiring</h3><p>The Carrier can travel through the wiring and climb out of any machine, panel or pump in a powered room. Stay too long in one room and it notices. On the first shift this is rare. Later it happens more, and on the last shift it happens whenever someone lingers: a faint buzz is the warning. When the lights dip, the walls hum and crackling crawls toward a machine, leave. Cutting that grid at its breaker stops it, but only before a screen shows its face. A flash at its face sends it back in, briefly. Hiding in that room does not work.</p>
+<h3>It comes through the wiring</h3><p>The Carrier can travel through the wiring and climb out of any machine, panel or pump in a powered room. Stay too long in one room and it notices. On the first shift this is rare. Later it happens more, and on the last shift it happens whenever someone lingers: a faint buzz is the warning. It starts small: the lights sag, something ticks inside the wall, a screen hiccups. Then the walls hum and crackling crawls along a cable toward a machine, the screens fill with snow, and its face comes up against the glass. Leave while it is still building. Cutting that grid at its breaker stops it, but only before a screen shows its face. A flash at its face sends it back in, briefly. Hiding in that room does not work.</p>
 <h3>Work in pairs</h3><p>On later shifts, hold E together on heavy doors or use an override learned from a recording. At a mainframe, one player holds H while the other threads the reel. In the control room, check cameras and broadcast a decoy. No one needs to stay there.</p>
 <h3>Talk</h3><p>Turn on your mic in the lobby, or press M at any time. Your voice carries about 20 m through the building and is muffled by walls. Hold V to talk to the whole crew on the walkie, from anywhere, as long as everyone is on the same channel (C changes it). Hold B to whisper. The Carrier hears talking, and hears the radio further.</p>
 <h3>Stay quiet</h3><p>The Carrier walks. It only runs at someone it can see up close, and it lunges when it gets near. Once it has seen you it keeps you in sight a long way and follows your trail for a moment after you break away, so get distance or hide. A torch on bright can be seen from far away. Hide in a locker or under a desk with E, but not while it is watching you, and not once the water rises over it. Your mic is optional. Hold B to whisper. V transmits to the same radio channel. Press C during a sweep or the Carrier will lock on. Rising static, stuttering lights, glitching screens and creaks in the ducts mean it is near. Dark vocal booths block sound.</p>
@@ -912,21 +912,27 @@ const hotPicks=[[],[2],[2,3],[2,3,4]],hotNeed=[0,1,1,2]
 function stage(s){const f=s.bank/Math.max(1,s.quota);return f>=2/3?2:f>=1/3?1:0}
 // It can travel through the wiring and come out of any machine, panel or
 // pump in a powered room. warn is the time from the first cue to it bursting
-// out; the cues inside it fall at fixed shares (dip 0, hum .25, every screen
-// .5, its face .75). linger is how long someone can stay in one room.
+// out. It builds from almost nothing, and each phase starts at a share of
+// warn: first a stir (the lights sag, something ticks in the wall, one
+// screen hiccups), then the hum (the walls hum, a cable sags from the
+// ceiling and something crawls along it), then snow (the lights brown out
+// and the screens catch it), then static (every screen full of snow), then
+// its face on the glass, then its hands pressing until the glass cracks.
+// linger is how long someone can stay in one room.
+const WIRE={hum:.3,snow:.5,static:.65,face:.8,press:.9}
 const wireRules=[null,
- {warn:6,linger:60,first:180,max:2,gap:120},
- {warn:6,linger:40,roll:90,gap:45},
- {warn:4.5,linger:35,buzz:22,gap:20}]
+ {warn:16,linger:60,first:180,max:2,gap:120},
+ {warn:14,linger:40,roll:90,gap:45},
+ {warn:12,linger:35,buzz:22,gap:20}]
 const wired=['radio','reel','vhs','mainframe','husk','pa','source','breaker','pump']
 // Where the crawl is inside the walls at time t: which machine it heads for
 // and how far along the cable from where it enters the room. Sometimes it
 // heads for one machine, then doubles back to the real one.
 function crawl(w,t){
- const a=w.warn*.25,b=w.warn*.75
+ const a=w.warn*WIRE.hum,b=w.warn*WIRE.face
  if(t<a||t>=w.warn)return null
  if(w.fake<0)return {to:w.dev,u:clamp((t-a)/(b-a),0,1)}
- const f1=w.warn*.45,f2=w.warn*.55
+ const f1=a+(b-a)*.4,f2=a+(b-a)*.6
  if(t<f1)return {to:w.fake,u:.7*(t-a)/(f1-a)}
  if(t<f2)return {to:w.fake,u:.7*(1-(t-f1)/(f2-f1))}
  return {to:w.dev,u:clamp((t-f2)/(b-f2),0,1)}
@@ -1559,7 +1565,7 @@ class Simulation{
   }
   if(k==='flash'&&p.flash<=0&&take(p,'Flash')){
    p.flash=1.2;s.habits.flash++;say(p.name+' fired a flash','flash')
-   const w=s.wire,face=w&&w.t>=w.warn*.75&&s.items.find(o=>o.id===w.dev)
+   const w=s.wire,face=w&&w.t>=w.warn*WIRE.face&&s.items.find(o=>o.id===w.dev)
    if(face&&dist(p,face)<10&&sight(m,p,face))this.pushBack(w.room,face.id)
    else if(b.out>0&&dist(p,b)<10&&sight(m,p,b))this.pushBack(roomID(m,b),-1)
    else if(b.mode!=='wire'&&dist(p,b)<10&&sight(m,p,b)){b.stun=s.adapt==='flash'?2.7:5;this.wait=0;this.giveUp()}
@@ -2065,7 +2071,7 @@ class Simulation{
    w.t+=dt
    // Cut the room's power before it picks its way out and it is thrown back
    // where it came from. Once a screen shows its face, the dark is no help.
-   if(!dev||!s.zones[w.room]?.on&&w.t<w.warn*.75){
+   if(!dev||!s.zones[w.room]?.on&&w.t<w.warn*WIRE.face){
     s.wire=null;b.mode='wander';b.stun=2.5
     if(this.wireHome){b.x=this.wireHome.x;b.z=this.wireHome.z}
     this.wireHome=null;this.cuts=(this.cuts||0)+1;s.cut={room:w.room,t:2,n:this.cuts};this.wireCool=wireRules[s.level].gap
@@ -5111,17 +5117,18 @@ function wiringFx(scene,mat,m){
  const screens=[]
  for(let i=0;i<4;i++){
   const sm=new T.ShaderMaterial({side:T.DoubleSide,
-   uniforms:{time:{value:0},mode:{value:0},bulge:{value:0},press:{value:0},seed:{value:i*7.31+1.7},alpha:{value:1}},
+   uniforms:{time:{value:0},mode:{value:0},bulge:{value:0},press:{value:0},seed:{value:i*7.31+1.7},alpha:{value:1},steady:{value:0},crack:{value:0}},
    vertexShader:`uniform float bulge,press,time;varying vec2 v;${fingers}
     void main(){v=uv;vec3 q=position;
      q.z+=bulge*.14*max(0.,1.-dot(q.xy,q.xy)*3.4)+press*.05*fing(q.xy,time,.03);
      gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`,
-   fragmentShader:`uniform float time,mode,bulge,press,seed,alpha;varying vec2 v;${fingers}
+   fragmentShader:`uniform float time,mode,bulge,press,seed,alpha,steady,crack;varying vec2 v;${fingers}
     ${maskPrint}
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+seed)*43758.5453);}
     void main(){
      float n=h(floor(v*vec2(96.,72.))+floor(time*30.)),lines=.7+.3*sin(v.y*260.+time*50.);
-     float on=mode>1.5?1.:step(.32,h(vec2(floor(time*15.),seed)));
+     // Snow cuts in and out at first, then holds.
+     float on=mode>1.5?1.:step(.32*(1.-steady),h(vec2(floor(time*15.),seed)));
      vec3 c=vec3(n*lines)*on*.8;
      if(mode>1.5){
       vec2 u=v;
@@ -5148,6 +5155,15 @@ function wiringFx(scene,mat,m){
       float f=fing(v-.5,time,.028)*press,halo=fing(v-.5,time,.05)*press-f;
       c=mix(c,vec3(.015,.005,.005),f*.95);
       c+=vec3(1.,.84,.72)*halo*.9;
+      // The glass gives under its hands: cracks spread out from the fingertips.
+      if(crack>0.){
+       vec2 o=vec2(.07,.13),d=v-.5-o;float r=length(d),a=atan(d.y,d.x);
+       float jag=a+.06*sin(r*61.+seed)+.04*sin(r*137.);
+       float spoke=abs(fract(jag*1.27+.13*floor(jag*1.27))-.5);
+       float line=(1.-smoothstep(.0,.022+.03*r,spoke*r*6.))*step(r,.06+.62*crack);
+       line=max(line,(1.-smoothstep(.0,.006,abs(r-.05-.09*crack)))*step(.3,crack));
+       c=mix(c,vec3(.92,.94,.96),line*.85);
+      }
      }
      gl_FragColor=vec4(c*alpha,1.);
     }`})
@@ -5195,12 +5211,19 @@ function wiringFx(scene,mat,m){
   const w=s.wire,buzz=s.buzz,dip=s.dip>0?1-.72*Math.sin(Math.PI*Math.min(1,(1.5-s.dip)/1.5)):1
   return room=>{
    let k=dip
-   if(w&&room===w.room){
+   if(w&&room===w.room&&wt>=0){
     const f=wt/w.warn
-    if(f>=0&&f<.08&&w.dip)k*=.18
-    else if(f>=.25&&f<.5)k*=reduce?.85:.8+.2*(Math.sin(t*31)>.6?0:1)
-    else if(f>=.5&&f<.75)k*=reduce?.45:.28+.3*Math.abs(Math.sin(t*7.3+Math.sin(t*23)))
-    else if(f>=.75)k*=reduce?.3:Math.sin(t*19)>.2?.08:.85
+    if(f<WIRE.hum){
+     // The stir: the lights sag once as it enters, then stutter now and
+     // then, a little more often as it settles in.
+     if(w.dip&&wt<.8)k*=1-.5*Math.sin(Math.PI*wt/.8)
+     else if(!reduce&&Math.sin(t*5.3+3*Math.sin(t*1.7))>.986-.05*f/WIRE.hum)k*=.42
+    }
+    // The hum: a flutter. Snow: they brown out. Static: deeper. Its face: a strobe.
+    else if(f<WIRE.snow)k*=reduce?.85:.8+.2*(Math.sin(t*31)>.6+.25*(1-(f-WIRE.hum)/(WIRE.snow-WIRE.hum))?0:1)
+    else if(f<WIRE.static)k*=reduce?.6:.48+.32*Math.abs(Math.sin(t*7.3+Math.sin(t*23)))
+    else if(f<WIRE.face)k*=reduce?.45:.26+.3*Math.abs(Math.sin(t*7.3+Math.sin(t*23)))
+    else k*=reduce?.3:Math.sin(t*19)>.2?.08:.85
    }
    if(buzz&&room===buzz.room&&!reduce&&Math.sin(t*47+Math.sin(t*9))>.94-.12*buzz.k)k*=.55
    return k
@@ -5222,8 +5245,8 @@ function wiringFx(scene,mat,m){
      cable=fake?build(path,fake):build(path)
     }
     // The cable sags down from the ceiling when the hum starts, and twitches.
-    cable.visible=f>=.25
-    cable.position.set(reduce?0:(Math.random()-.5)*.012*(f>=.5?2:1),f<.25?.3:Math.max(0,.3-(f-.25)*3),0)
+    cable.visible=f>=WIRE.hum
+    cable.position.set(reduce?0:(Math.random()-.5)*.012*(f>=WIRE.snow?2:1),f<WIRE.hum?.3:Math.max(0,.3-(f-WIRE.hum)*2),0)
     const c=crawl(w,wt)
     lumpMesh.visible=!!c
     if(c){
@@ -5233,18 +5256,32 @@ function wiringFx(scene,mat,m){
      lumpMesh.scale.set(s1,1/s1+.2,s1)
      if(Math.random()<dt*(reduce?6:18))emit(q.x,q.y,q.z,(Math.random()-.5)*1.2,Math.random()*.6,(Math.random()-.5)*1.2,1,.62,.25,.25+Math.random()*.3)
     }
-    // Every screen and panel in the room flickers once the lights brown out.
+    // The screens. In the stir the real one hiccups once in a while; in the
+    // hum they all do; then snow cuts in and out; then it holds; then its face.
+    // The machines that matter come first, so their screen is always drawn.
     const list=s.items.filter(o=>wired.includes(o.type)&&roomID(m,o)===w.room).map(o=>[o.id,units.get(o.id)]).filter(([,u])=>u)
+    list.sort((a,b)=>(b[0]===w.dev)-(a[0]===w.dev)||(b[0]===w.two)-(a[0]===w.two))
     let n=0
-    if(f>=.5)for(const [id,u] of list){
-     if(n>=screens.length)break
+    for(const [id,u] of list){
+     if(n>=screens.length||f<0)break
+     const real=id===w.dev,shown=f>=WIRE.face&&(real||id===w.two)
+     let alpha=0,steady=0
+     if(f<WIRE.snow){
+      // A brief, rare hiccup: a fifth of a second of snow every few seconds.
+      if(f<WIRE.hum&&!real)continue
+      const rate=f<WIRE.hum?.3:.5,width=f<WIRE.hum?.06:.1
+      if(((t*rate+id*.618)%1)>width)continue
+      alpha=f<WIRE.hum?.3:.45
+     }else if(f<WIRE.static){alpha=.55;steady=(f-WIRE.snow)/(WIRE.static-WIRE.snow)*.5}
+     else{alpha=.8;steady=1}
      const sc=screens[n++],face=at(u,u.userData.modelName),uni=sc.material.uniforms
      sc.position.copy(face.pos);sc.quaternion.copy(face.quat);sc.scale.set(face.w,face.h,1)
-     const real=id===w.dev,shown=f>=.75&&(real||id===w.two)
      uni.mode.value=shown?2:1
-     const g=shown?Math.min(1,(f-.75)/.25):0
-     uni.bulge.value=real?g*g:g*.4;uni.press.value=real?Math.max(0,(g-.25)/.75):0
-     uni.alpha.value=shown?1:.65
+     const g=shown?Math.min(1,(f-WIRE.face)/(1-WIRE.face)):0
+     const press=real?clamp((f-WIRE.press)/(1-WIRE.press),0,1):0
+     uni.bulge.value=real?g*g:g*.4;uni.press.value=Math.max(press,real?Math.max(0,(g-.5)*.6):0)
+     uni.crack.value=press;uni.steady.value=steady
+     uni.alpha.value=shown?1:alpha
      sc.visible=true
     }
    }
@@ -5599,8 +5636,8 @@ function finishFilm(u){
  const halo=new T.WebGLRenderTarget(1,1,{depthBuffer:false})
  const cam=new T.Camera(),quad=new T.Mesh(new T.PlaneGeometry(2,2))
  quad.frustumCulled=false
- const base=`varying vec2 t;uniform sampler2D pic,soft,ident;uniform vec2 px;uniform float clock,amount,stability,gamma,dread,spike,neg;`
- let uniforms={pic:{value:frame.texture},soft:{value:halo.texture},px:{value:new T.Vector2()},clock:u.clock,amount:{value:1},stability:{value:1},gamma:{value:1},dread:{value:0},spike:{value:0},neg:{value:0},ident:{value:null}}
+ const base=`varying vec2 t;uniform sampler2D pic,soft,ident;uniform vec2 px;uniform float clock,amount,stability,gamma,dread,spike,neg,hush;`
+ let uniforms={pic:{value:frame.texture},soft:{value:halo.texture},px:{value:new T.Vector2()},clock:u.clock,amount:{value:1},stability:{value:1},gamma:{value:1},dread:{value:0},spike:{value:0},neg:{value:0},hush:{value:0},ident:{value:null}}
  const mat=f=>new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:base+f,depthWrite:false,depthTest:false})
  const down=mat(`
  vec3 bright(vec2 a){vec3 c=texture2D(pic,t+a*px).rgb;return c*smoothstep(.42,.94,max(c.r,max(c.g,c.b)));}
@@ -5668,6 +5705,14 @@ function finishFilm(u){
   c*=1.-(.38*dread+.3*spike+.3*dread*beat)*smoothstep(.04,.32,dot(d,d));
   // A bright interference bar crawls up the frame.
   c+=smoothstep(.97,1.,sin((t.y-clock*.35)*11.))*.07*fear;
+  // The quiet: nothing tears. The colour drains, the dark corners close in
+  // and the blacks sink, so the eye goes to what is moving.
+  if(hush>.001){
+   float grey=Y(c);
+   c=mix(c,vec3(grey)*vec3(.97,1.,1.04),.42*hush);
+   c*=1.-.42*hush*smoothstep(.03,.36,dot(d,d));
+   c=max(vec3(0.),c-.012*hush)*(1.+.05*hush);
+  }
 
   float noise=hash(gl_FragCoord.xy+floor(clock*26.*stability));
   c+=(noise-.5)*.019*(1.+5.*dread+4.*spike)*smoothstep(.002,.08,max(c.r,max(c.g,c.b)));
@@ -5682,7 +5727,7 @@ function finishFilm(u){
   uniforms,
   run(r,quality,reduce,gamma=1,fx={}){
    uniforms.gamma.value=gamma
-   uniforms.dread.value=fx.dread||0;uniforms.spike.value=fx.spike||0;uniforms.neg.value=fx.neg?1:0
+   uniforms.dread.value=fx.dread||0;uniforms.spike.value=fx.spike||0;uniforms.neg.value=fx.neg?1:0;uniforms.hush.value=fx.hush||0
    uniforms.amount.value=quality<.65?0:1
    uniforms.stability.value=reduce?0:1
    if(quality>=.65){quad.material=down;r.setRenderTarget(halo);r.render(quad,cam)}
@@ -5817,7 +5862,7 @@ return class View{
   if(stride>.03&&stride<2&&wl>body.y+.04&&dist(body,p)<7)wade.set(body.x,body.z,1.04)
   this.carrier.scale.y*=Math.min(1,(roofAt(this.m,body.x,body.z)-body.y-.06)/2.5)
  }
- render(s,p,dt,{cam=null,pitch=0,quality=.8,flash=0,move=0,reduce=false,under=false,gamma=1,dread=0,spike=0,neg=false,hold=false,shake=0}={}){
+ render(s,p,dt,{cam=null,pitch=0,quality=.8,flash=0,move=0,reduce=false,under=false,gamma=1,dread=0,spike=0,hush=0,neg=false,hold=false,shake=0}={}){
   const c=this.camera,m=this.m,u=this.u,r=this.renderer,b=s.beast,t=this.t+=dt
   const awake=b.mode!=='dormant'&&!(b.sleep>0)&&!(b.stun>0)
   const monitor=m.rooms[cam],danger=awake?Math.max(0,1-dist(p,b)/11):0,wl=s.waterline??-9
@@ -5851,7 +5896,8 @@ return class View{
    if(shake&&!reduce){c.rotation.x+=(Math.random()-.5)*.03*shake;c.rotation.z+=(Math.random()-.5)*.045*shake;c.position.y+=(Math.random()-.5)*.03*shake}
   }
   // Up close the view narrows onto it, as if pulled in.
-  const narrow=monitor||reduce?72:72*(1-.1*dread-.06*spike)
+  // The quiet pushes in, slowly, on what you are looking at.
+  const narrow=monitor||reduce?72:72*(1-.1*dread-.06*spike-.07*hush)
   if(Math.abs(c.fov-narrow)>.01){c.fov=narrow;c.updateProjectionMatrix()}
   c.updateMatrixWorld()
   u.disturb.value=reduce?0:1;this.sync(s,p,dt,!!monitor)
@@ -5950,7 +5996,7 @@ return class View{
    u.inHand.value=1;r.render(hand.scene,c);u.inHand.value=0
    r.autoClear=true
   }
-  this.post.run(r,quality,reduce,gamma,{dread,spike,neg})
+  this.post.run(r,quality,reduce,gamma,{dread,spike,neg,hush})
  }
  dispose(){
   this.wire.dispose()
@@ -6117,12 +6163,26 @@ class StationMix {
  silence(){
   if(!this.c)return
   if(this.hum){try{this.hum.o.stop();this.hum.o2.stop()}catch{}this.hum=null}
+  if(this.ring){try{for(const o of this.ring.tones)o.stop()}catch{}this.ring=null}
   for(const b of Object.values(this.beds))b.src.stop()
   this.beds={}
   for(const x of this.playing)try{x.stop()}catch{}
   this.playing.clear()
   this.stopSpeech()
   this.room=null;this.active=false
+ }
+ // The ring in your ears when the room goes quiet around it: two faint high
+ // tones a few hertz apart, so it wavers.
+ ringAt(level){
+  const c=this.c
+  if(!c)return
+  if(!this.ring){
+   if(!level)return
+   const g=c.createGain();g.gain.value=0;g.connect(this.bus)
+   const tones=[6120,6127].map(hz=>{const o=c.createOscillator();o.type='sine';o.frequency.value=hz;o.connect(g);o.start();return o})
+   this.ring={g,tones}
+  }
+  this.ring.g.gain.setTargetAtTime(.0028*level*level,c.currentTime,.5)
  }
  // A mains hum in the walls: 50 Hz and a buzzing harmonic, low-passed.
  humAt(level,pan=0){
@@ -6586,7 +6646,7 @@ class Sound extends StationMix{
   this.bus.frequency.setTargetAtTime(active&&p.under?388:19000,now,.07)
   if(!active){
    if(this.active){
-    this.stopSpeech();this.humAt(0)
+    this.stopSpeech();this.humAt(0);this.ringAt(0)
     for(const b of Object.values(this.beds))b.amp.gain.setTargetAtTime(0,now,.1)
     if(s?.phase==='lost'||s?.phase==='win')for(const store of this.voices.values())this.forget(store)
    }
@@ -6624,12 +6684,15 @@ class Sound extends StationMix{
   this.near=near>.46
   if(!zone?.on&&zone&&!this.blackout)this.play('relay',.37,0,.56)
   this.blackout=zone&&!zone.on
-  const space=quiet?0:tx?.09:hunt?.32:1
+  // The hush: when it is near and not yet coming for you, the room drains
+  // of sound so that what it does is all you hear.
+  const hush=tx?0:this.hush||0,still=hush>.35
+  const space=(quiet?0:tx?.09:hunt?.32:1)*(1-.85*hush)
   this.bed('air','hvac',zone?.on?mix[3]*space:0,0,.78+.014*room,'bus',840)
   this.bed('drain','water',p.under?.92:space*(mix[4]+(waterDepth(m,s,p)>.09?.11:0)),.29,.84,'bus',2950)
   this.bed('radio','radio',space*mix[5]*(.72+.28*Math.sin(now*.37)),.38,.76,'radio')
   this.bed('rf','hiss',powered?.076*near*near+(s.mod==='Heavy Interference'?.013:0):0,0,1.03,'radio')
-  if(now>this.nextBleed&&!quiet&&!tx){
+  if(now>this.nextBleed&&!quiet&&!tx&&!still){
    if(mix[5]>.011)this.play('pa'+(this.serial%4+1),.044,-.68,.74,0,'radio',{len:1.46,low:1200,attack:.31,fade:.35})
    this.nextBleed=now+26+19*Math.random()
   }
@@ -6642,7 +6705,7 @@ class Sound extends StationMix{
    side+=a*v;hum+=v
   }
   const pan=hum?side/hum:0
-  this.bed('engine','motor',Math.min(1,hum)*.175,pan,.58,'bus',1290)
+  this.bed('engine','motor',Math.min(1,hum)*.175*(1-.7*hush),pan,.58,'bus',1290)
   // A pair of detuned recorded chime tails beats against itself in the
   // nearest powered receiver. Follow the listener as they cross a doorway.
   let speaker=p,closest=19
@@ -6651,7 +6714,7 @@ class Sound extends StationMix{
    if(d<closest&&s.zones[roomID(m,o)]?.on){closest=d;speaker=o}
   }
   const [,bearing]=this.point(speaker,21)
-  const warning=tx?0:near*near*(hunt?.23:.125)*(speaker===p?.74:1)
+  const warning=tx?0:near*near*(hunt?.23:.125)*(speaker===p?.74:1)*(1-.75*hush)
   this.bed('danger','bell',warning,bearing,1.5+near*.41,'radio')
   this.bed('beat','bell',warning*.81,bearing,1.503+near*.418,'radio')
   // Close to it: teeth chattering, a wet rasp, and a pulse in the ears that
@@ -6664,7 +6727,15 @@ class Sound extends StationMix{
    this.play('dry1',.18+.34*dread,0,.42,0,'bus',{low:150})
    this.play('dry2',.12+.26*dread,0,.4,.14,'bus',{low:130})
    this.nextBeat=now+60/(62+100*dread)
+  }else if(hush>.25&&now>(this.nextBeat||0)){
+   // In the quiet, a slow pulse you feel more than hear.
+   this.play('dry1',.07+.12*hush,0,.4,0,'bus',{low:120})
+   this.play('dry2',.05+.08*hush,0,.38,.16,'bus',{low:110})
+   this.nextBeat=now+60/(54+18*hush)
   }
+  // Pressure in the ears, and a thin ring above it.
+  this.bed('press','hvac',hush*.15,0,.2,'bus',110)
+  this.ringAt(hush)
   if(tx&&!this.transmitting){this.squelch(0,.28);this.play('relay',.29)}
   this.transmitting=tx
   // Two different playback speeds of the same struck bell. No synthesized siren.
@@ -6672,11 +6743,11 @@ class Sound extends StationMix{
   this.bed('txA','bell',pulse*.14,-.22,1.10,'radio')
   this.bed('txB','bell',pulse*.126,.22,1.39,'radio')
   this.bed('txNoise','radio',pulse*.093,0,.84,'radio')
-  if(!quiet&&now>this.nextKnock){
+  if(!quiet&&!still&&now>this.nextKnock){
    this.play('creak',.066+Math.random()*.055,Math.random()*1.6-.8,.45+Math.random()*.32,0,'bus',{low:1750})
    this.nextKnock=now+mix[6]*(.67+Math.random())
   }
-  if(!quiet&&now>this.nextProgram&&!tx&&!hunt){
+  if(!quiet&&!still&&now>this.nextProgram&&!tx&&!hunt){
    this.program(speaker)
    this.nextProgram=now+(s.mod==='Live Broadcast'?14:47)+Math.random()*(s.mod==='Live Broadcast'?10:39)
   }
@@ -6707,20 +6778,31 @@ class Sound extends StationMix{
    this.mimic();this.nextMimic=now+15+Math.random()*16
   }
   // The Carrier in the wiring. Cues fall at the same shares of the warning
-  // as the picture: a dip, a hum and a crawl in the walls, every screen in
-  // the room, then its face.
+  // as the picture (WIRE in game.js). It starts almost below hearing: a
+  // sag in the lights, ticks inside the wall. Then the hum and the crawl,
+  // then every screen squelching into snow, the static swelling, its face,
+  // and the glass creaking and cracking under its hands.
   const w=s.wire,wt=keys.wireT??w?.t??0
   let humLevel=0,humPan=0
   if(w){
    const area=m.rooms[w.room],f=wt/w.warn,key=w.room+':'+w.dev+':'+w.fake
    if(key!==this.wireKey){this.wireKey=key;this.wireCue=-1}
    const dev=s.items.find(o=>o.id===w.dev),[v,a]=this.point(area,30)
-   const step=f<0?-1:f<.25?0:f<.5?1:f<.75?2:3
+   const step=f<0?-1:f<WIRE.hum?0:f<WIRE.snow?1:f<WIRE.static?2:f<WIRE.face?3:f<WIRE.press?4:5
    if(step>this.wireCue){
-    this.wireCue=step
-    if(step===0&&w.dip){this.play('relay',.42*Math.max(v,.05),a,.5);this.play('switch',.2*v,a,.6,.05)}
-    if(step===2)for(const o of s.items)if(wired.includes(o.type)&&roomID(m,o)===w.room){const [vo,ao]=this.point(o,26);this.squelch(ao,.3*vo);this.play('switch',.25*vo,ao,1.6+Math.random()*.4,Math.random()*.1)}
-    if(step===3&&dev){
+    const last=this.wireCue;this.wireCue=step
+    if(step===0&&w.dip){this.play('relay',.2*Math.max(v,.05),a,.48);this.play('switch',.08*v,a,.6,.05)}
+    // A slow groan in the ceiling as the cable comes down.
+    if(step===1){const [vf,af]=this.point(w.from,26);this.play('creak',.24*vf,af,.42,0,'bus',{low:900});this.play('tick',.14*vf,af,.6,.3)}
+    if(step===2||step===3&&last<2)for(const o of s.items)if(wired.includes(o.type)&&roomID(m,o)===w.room){const [vo,ao]=this.point(o,26);this.squelch(ao,(step===2?.18:.3)*vo);this.play('switch',(step===2?.12:.25)*vo,ao,1.6+Math.random()*.4,Math.random()*.1)}
+    if(step===3&&last===2)for(const o of s.items)if(wired.includes(o.type)&&roomID(m,o)===w.room){const [vo,ao]=this.point(o,26);this.squelch(ao,.26*vo,Math.random()*.15)}
+    if(step===5&&dev){
+     // The glass creaks, then cracks under its hands.
+     const [vd,ad]=this.point(dev,30)
+     this.play('creak',.38*vd,ad,2.5,0,'bus',{len:.5,low:5200})
+     for(let i=0;i<4;i++)this.play('tick',(.26+.06*i)*vd,ad,.55+Math.random()*.3,.25+i*.13+Math.random()*.05)
+    }
+    if(step>=4&&last<4&&dev){
      // A slowed, garbled bit of tape, then its rasp, from the machine itself.
      const [vd,ad]=this.point(dev,30)
      this.play('pa'+(1+Math.floor(Math.random()*4)),.32*vd,ad,.48,0,'tape',{offset:.5,len:1.4,low:900})
@@ -6741,8 +6823,19 @@ class Sound extends StationMix{
     }
     this.nextCrawl=now+.06+Math.random()*.09
    }
-   humLevel=f<.25?0:Math.min(1.2,.3+(f-.25)*1.8)*Math.max(v,.06);humPan=a
-  }else this.wireKey=null
+   // In the stir, something taps inside the wall now and then, very quietly.
+   if(step===0&&now>(this.nextStir||0)){
+    const [vs,as]=this.point(w.from,24)
+    this.play('tick',(.05+.07*f/WIRE.hum)*vs,as,.45+Math.random()*.4,0,'bus',{low:2200})
+    if(dev&&Math.random()<.35){const [vd,ad]=this.point(dev,24);this.play('switch',.05*vd,ad,1.7+Math.random()*.5)}
+    this.nextStir=now+1.2+Math.random()*1.8
+   }
+   // The screens' snow, swelling until the glass gives.
+   const [vd,ad]=dev?this.point(dev,28):[0,0]
+   const snow=f<WIRE.snow?0:f<WIRE.static?.03+.05*(f-WIRE.snow)/(WIRE.static-WIRE.snow):f<WIRE.face?.1+.06*(f-WIRE.static)/(WIRE.face-WIRE.static):.2
+   this.bed('wiresnow','hiss',snow*Math.max(vd,.08),ad,1.08,'radio',8500)
+   humLevel=(f<WIRE.hum?.12*f/WIRE.hum:f<WIRE.face?.2+.8*(f-WIRE.hum)/(WIRE.face-WIRE.hum):1.2)*Math.max(v,.06);humPan=a
+  }else{this.wireKey=null;if(this.beds.wiresnow)this.bed('wiresnow','hiss',0)}
   // Shift three: a faint buzz where the crew has stayed too long.
   if(s.buzz){const [v,a]=this.point(m.rooms[s.buzz.room],22),b=(.12+.3*s.buzz.k)*v;if(b>humLevel){humLevel=b;humPan=a}}
   this.humAt(humLevel,humPan)
@@ -7215,7 +7308,7 @@ let sentSeq=0,sent=null,base=null,baseSeq=-1,asked=-1e9
 // version and that it understands compact snapshots. A guest that does not
 // (an older page from the browser cache) still gets full ones, and both
 // sides are told to reload.
-const BUILD='10.5',caps=new Map(),joined=new Map(),warnedOld=new Set()
+const BUILD='10.6',caps=new Map(),joined=new Map(),warnedOld=new Set()
 let capsSent=0,hostBuild=null,versionTold=false
 function versionCheck(now){
  if(!net||!s)return
@@ -7470,7 +7563,7 @@ function results(){
 
 let replay=null,playbackStart=0
 // How close the Carrier is and whether it knows you are there.
-const fear={dread:0,spike:0,hunted:false,surge:0,hold:0,spotted:-9}
+const fear={dread:0,spike:0,hush:0,hunted:false,surge:0,hold:0,spotted:-9}
 let downs=new Map(),downFlash=0,micNag=false
 let chalk='DANGER',record='steps',lastNoise='steps',lastHand=0
 const descriptions=['Z · Recharge your tools','R · Stun within 10 m','E · Restore grid power','Z · Leave a trail light','Z · Mark a route','P · Listen privately','Silence a live tape','Wade quietly at full speed','Z · Lure after 8 seconds']
@@ -7848,22 +7941,42 @@ function hud(now){
  if(panel&&panel!=='tune')renderPanel()
  if(p.move&&performance.now()>noteUntil)lastNoise='steps'
  let eye=p.lost?s.players.find(t=>!t.down)||p:p
- // Dread rises as it gets near, in the same room or in view, and further
- // when it is hunting you. A spike marks the moment it spots you or lunges.
+ // Two kinds of fear, never both at once.
+ // Raw horror (hush): it is near but has not come for you, it is stalking
+ // you, or you are hiding from it. The picture stays clean so you can watch
+ // it move. The room's sound drains away, the edges darken, the colour
+ // goes, and a slow pulse comes up.
+ // Adrenaline (dread): it is coming for you. The picture tears, splits and
+ // reddens, harder the closer it gets. A spike marks the moment it spots
+ // you, lunges or bursts out of a screen, and it breaks the silence at once.
  const fdt=Math.min(.1,(now-stale)/1000),gap=dist(eye,b),hunted=awake&&!p.lost&&b.mode==='hunt'&&b.target===p.id
- const here=roomID(m,eye),close=awake&&!p.lost&&(here>=0&&here===roomID(m,b)||gap<13&&sight(m,b,eye))
- let want=Math.max(hunted?.3+.7*clamp(1-gap/14,0,1):0,close?.9*clamp(1-gap/9,0,1):0)
- // Coming through the wiring: the room goes wrong around you.
+ const hidden=eye.hide!=null,here=roomID(m,eye),inView=awake&&!p.lost&&gap<(b.act?30:16)&&sight(m,b,eye)
+ const near=awake&&!p.lost&&(inView||here>=0&&here===roomID(m,b))
+ let rush=hunted&&!hidden?.25+.75*clamp(1-gap/14,0,1):0
+ // Someone else chased right past you, it gathering itself, or pulling
+ // free of the glass.
+ if(awake&&!p.lost&&!hidden&&b.mode==='hunt'&&gap<6)rush=Math.max(rush,.2+.55*clamp(1-gap/6,0,1))
+ if(awake&&!p.lost&&!hidden&&b.surge&&gap<9)rush=Math.max(rush,.85)
+ if(awake&&!p.lost&&b.out>0&&gap<14)rush=Math.max(rush,.9)
+ let hush=near?(b.act?.85:.3+.6*clamp(1-gap/12,0,1)):0
+ // A stalker you have not seen yet: the room goes a little too quiet.
+ if(awake&&!p.lost&&b.act&&!inView&&gap<18)hush=Math.max(hush,.4)
+ if(hidden&&awake&&gap<12)hush=Math.max(hush,.5+.45*clamp(1-gap/8,0,1))
+ // Coming through the wiring: the room holds its breath, then the picture
+ // starts to go with the screens.
  const wr=s.wire,wf=wr?view.wireT/wr.warn:0,inWire=!!wr&&!p.lost&&here===wr.room
- if(inWire&&wf>=.25)want=Math.max(want,.12+.62*Math.min(1,(wf-.25)/.75)**1.3)
- else if(wr&&!p.lost&&wf>=.5&&dist(eye,m.rooms[wr.room])<12)want=Math.max(want,.2)
- if(inWire&&wf>=.75&&fear.faced!==view.wireKey){fear.faced=view.wireKey;fear.spike=Math.max(fear.spike,.75)}
+ if(inWire&&wf>=0){
+  hush=Math.max(hush,.2+.55*clamp(wf/WIRE.snow,0,1))
+  if(wf>=WIRE.snow)rush=Math.max(rush,.6*clamp((wf-WIRE.snow)/(WIRE.face-WIRE.snow),0,1)**1.6+(wf>=WIRE.face?.15:0))
+ }else if(wr&&!p.lost&&wf>=WIRE.static&&dist(eye,m.rooms[wr.room])<12)rush=Math.max(rush,.15)
+ if(inWire&&wf>=WIRE.face&&fear.faced!==view.wireKey){fear.faced=view.wireKey;fear.spike=Math.max(fear.spike,.75)}
  if(s.burst&&s.burst.n!==fear.burst){fear.burst=s.burst.n;if(!p.lost&&dist(eye,s.burst)<14){fear.spike=1;fear.spotted=now}}
  if(!wireTold&&!p.lost&&(s.burst&&dist(eye,s.burst)<20||s.cut&&dist(eye,m.rooms[s.cut.room])<20)){
   wireTold=true
-  setTimeout(()=>toast('It travels through the wiring. When the lights dip and the walls hum, leave the room, or cut that grid at its breaker before a screen shows its face.'),2600)
+  setTimeout(()=>toast('It travels through the wiring. When a room\'s lights stutter and its walls start to hum, leave, or cut that grid at its breaker before a screen shows its face.'),2600)
  }
- fear.dread+=(want-fear.dread)*(1-Math.exp(-fdt*(want>fear.dread?4:1.1)))
+ fear.dread+=(rush-fear.dread)*(1-Math.exp(-fdt*(rush>fear.dread?4:1.1)))
+ fear.hush+=(hush-fear.hush)*(1-Math.exp(-fdt*(hush>fear.hush?1.4:.8)))
  if(hunted&&!fear.hunted&&now-fear.spotted>2500){fear.spike=1;fear.spotted=now;audio.fx('spotted',b)}
  if(hunted&&b.surge<0&&!(fear.surge<0)){fear.spike=Math.max(fear.spike,.8);audio.fx('gather',b)}
  if(awake&&b.surge>0&&!(fear.surge>0)&&gap<9)audio.fx('lunge',b)
@@ -7872,14 +7985,21 @@ function hud(now){
  else if(!reduce&&cam==null&&fear.dread>.55&&Math.random()<fdt*(fear.dread-.45)*4)fear.hold=2+Math.floor(Math.random()*3)
  const neg=!reduce&&(fear.spike>.86||b.surge>0&&gap<3.2&&Math.random()<.15)
  const shake=reduce?0:Math.min(1,fear.spike*.9+(b.surge>0&&gap<4?.5:0)+(fear.dread>.7?.15:0))
+ // Adrenaline breaks the silence at once.
+ const quiet=fear.hush*clamp(1-2.2*Math.max(fear.dread,fear.spike),0,1)
  audio.dread=awake||inWire?fear.dread:0
+ audio.hush=quiet
  if(fear.dread>.4&&!reduceTold&&reduce&&reduceAuto()){reduceTold=true;toast('Reduced motion is on from your system settings, so the Carrier\'s full distortion is off. Settings, Picture to change it.')}
- view.render(s,eye,fdt,{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under,gamma:1.45-+$('bright').value/100,dread:cam==null?fear.dread:0,spike:cam==null?fear.spike:0,neg:cam==null&&neg,hold:cam==null&&fear.hold>0,shake})
+ view.render(s,eye,fdt,{cam:cam??(p.lost?Math.max(0,roomID(m,eye)):null),pitch,quality:+$('quality').value,move:+!!eye.move,flash,reduce,under:eye.under,gamma:1.45-+$('bright').value/100,dread:cam==null?fear.dread:0,spike:cam==null?fear.spike:0,hush:cam==null?quiet:0,neg:cam==null&&neg,hold:cam==null&&fear.hold>0,shake})
  for(const e of view.carrier.events.splice(0))if(awake)audio.fx(e,b)
  // The HUD loses its hold too.
  const hudStyle=$('hud').style
  hudStyle.transform=!reduce&&fear.dread+fear.spike>.35?'translate('+((Math.random()-.5)*(fear.dread*3+fear.spike*10)).toFixed(1)+'px,'+((Math.random()-.5)*fear.spike*6).toFixed(1)+'px)':''
  hudStyle.textShadow=!reduce&&fear.dread>.3?((fear.dread*3).toFixed(1)+'px 0 #ff2b1c99,-'+(fear.dread*3).toFixed(1)+'px 0 #2be0ff66'):''
+ // In the quiet, the camera's readouts fade back and leave you with it.
+ // Prompts, alerts and the downed bar stay.
+ const calm=quiet>.02?(1-.6*quiet).toFixed(2):''
+ for(const id of ['gameinfo','timer','gear','controls','rec','viewfinder'])$(id).style.opacity=calm
  stale=now
  $('damage').style.background=p.down?'radial-gradient(transparent,#65000088)':p.under?'radial-gradient(#00697e15,#00697e55)':flash?'rgba(255,246,213,'+flash*(reduce?.14:.64)+')':'transparent'
  $('scanlines').style.opacity=reduce?.2:.43+.55*risk
